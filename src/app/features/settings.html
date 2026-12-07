@@ -1,0 +1,242 @@
+<div class="page">
+  <div class="page-head">
+    <a routerLink="/" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    <h1 tabindex="-1">{{ 'settings.title' | transloco }}</h1>
+  </div>
+
+  <a routerLink="/help" class="btn block" style="margin-bottom: 1rem">{{
+    'help.title' | transloco
+  }}</a>
+
+  <section class="card stack" aria-labelledby="s-appearance">
+    <h2 id="s-appearance">{{ 'settings.appearance' | transloco }}</h2>
+    <div>
+      <p class="small muted" id="l-theme">{{ 'settings.theme' | transloco }}</p>
+      <div class="segmented" role="group" aria-labelledby="l-theme">
+        @for (o of themes; track o.v) {
+          <button
+            type="button"
+            [attr.aria-pressed]="settings.settings().theme === o.v"
+            (click)="setTheme(o.v)"
+          >
+            {{ o.k | transloco }}
+          </button>
+        }
+      </div>
+    </div>
+    <div>
+      <p class="small muted" id="l-lang">{{ 'settings.language' | transloco }}</p>
+      <div class="segmented" role="group" aria-labelledby="l-lang">
+        @for (o of langs; track o.v) {
+          <button
+            type="button"
+            [attr.lang]="o.v"
+            [attr.aria-pressed]="settings.language() === o.v"
+            (click)="setLanguage(o.v)"
+          >
+            {{ o.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="card stack" aria-labelledby="s-pin">
+    <h2 id="s-pin">{{ 'settings.security' | transloco }}</h2>
+    <p>{{ (vault.hasPin() ? 'settings.pinOn' : 'settings.pinOff') | transloco }}</p>
+    @if (pinFormOpen()) {
+      <p class="notice small warn">{{ 'settings.pinWarning' | transloco }}</p>
+      <form class="stack" (submit)="$event.preventDefault(); savePin()">
+        <label class="field">
+          <span class="label">{{ 'settings.newPin' | transloco }}</span>
+          <input
+            class="input"
+            type="password"
+            autocomplete="new-password"
+            [value]="pin1()"
+            (input)="pin1.set($any($event.target).value)"
+            aria-describedby="pin-error"
+          />
+        </label>
+        <label class="field">
+          <span class="label">{{ 'settings.repeatPin' | transloco }}</span>
+          <input
+            class="input"
+            type="password"
+            autocomplete="new-password"
+            [value]="pin2()"
+            (input)="pin2.set($any($event.target).value)"
+            aria-describedby="pin-error"
+          />
+        </label>
+        <p id="pin-error" class="error small status" aria-live="polite">
+          @if (pinError()) {
+            {{ pinError() | transloco }}
+          }
+        </p>
+        <div class="row">
+          <button type="button" class="btn" (click)="pinFormOpen.set(false)">
+            {{ 'common.cancel' | transloco }}
+          </button>
+          <button class="btn primary" [disabled]="!pinValid() || busy()">
+            {{ 'common.save' | transloco }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="row">
+        <button type="button" class="btn" (click)="pinFormOpen.set(true)">
+          {{ (vault.hasPin() ? 'settings.changePin' : 'settings.setPin') | transloco }}
+        </button>
+        @if (vault.hasPin()) {
+          <button type="button" class="btn ghost" [disabled]="busy()" (click)="removePin()">
+            {{ 'settings.removePin' | transloco }}
+          </button>
+        }
+      </div>
+    }
+    @if (vault.hasPin()) {
+      <div>
+        <p class="small muted" id="l-lock">{{ 'settings.autoLock' | transloco }}</p>
+        <div class="segmented" role="group" aria-labelledby="l-lock">
+          @for (m of lockOptions; track m) {
+            <button
+              type="button"
+              [attr.aria-pressed]="settings.settings().autoLockMinutes === m"
+              (click)="setAutoLock(m)"
+            >
+              {{
+                m === 0
+                  ? ('settings.autoLockNow' | transloco)
+                  : ('settings.autoLockMin' | transloco: { n: m })
+              }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="s-tags">
+    <h2 id="s-tags">{{ 'settings.tags' | transloco }}</h2>
+    <p class="small muted">{{ 'settings.tagsHint' | transloco }}</p>
+    <ul class="tags">
+      @for (t of store.tags(); track t) {
+        <li>
+          <label class="visually-hidden" [attr.for]="'tag-' + $index"
+            >{{ 'settings.renameTag' | transloco }}: {{ t }}</label
+          >
+          <input
+            class="input"
+            [id]="'tag-' + $index"
+            [value]="t"
+            (change)="renameTag(t, $any($event.target).value)"
+          />
+          <button
+            type="button"
+            class="icon-btn"
+            [attr.aria-label]="('common.remove' | transloco) + ': ' + t"
+            (click)="removeTag(t)"
+          >
+            <app-icon name="close" />
+          </button>
+        </li>
+      }
+    </ul>
+    <form class="row" style="flex-wrap: nowrap" (submit)="$event.preventDefault(); addTag()">
+      <label style="flex: 1">
+        <span class="visually-hidden">{{ 'settings.newTag' | transloco }}</span>
+        <input
+          class="input"
+          [value]="newTag()"
+          (input)="newTag.set($any($event.target).value)"
+          [placeholder]="'settings.newTag' | transloco"
+        />
+      </label>
+      <button class="btn" [disabled]="!newTag().trim()">{{ 'common.add' | transloco }}</button>
+    </form>
+  </section>
+
+  <section class="card stack" aria-labelledby="s-backup">
+    <h2 id="s-backup">{{ 'settings.backup' | transloco }}</h2>
+    <p class="small">{{ 'settings.backupHint' | transloco }}</p>
+    <p class="muted small">
+      @if (lastBackup(); as d) {
+        {{ 'settings.lastBackup' | transloco: { date: d } }}
+      } @else {
+        {{ 'settings.noBackup' | transloco }}
+      }
+    </p>
+    <div class="row">
+      <button type="button" class="btn primary" (click)="exportBackup()">
+        {{ 'settings.export' | transloco }}
+      </button>
+      <button type="button" class="btn" (click)="file.click()">
+        {{ 'settings.import' | transloco }}
+      </button>
+      <input #file type="file" accept="application/json,.json" hidden (change)="pickBackup(file)" />
+    </div>
+    @if (pendingImport(); as f) {
+      <form class="stack" (submit)="$event.preventDefault(); restore(f, importSecret())">
+        <label class="field">
+          <span class="label">{{ 'settings.importSecret' | transloco }}</span>
+          <input
+            class="input"
+            type="password"
+            [value]="importSecret()"
+            (input)="importSecret.set($any($event.target).value)"
+          />
+        </label>
+        <div class="row">
+          <button type="button" class="btn" (click)="pendingImport.set(null)">
+            {{ 'common.cancel' | transloco }}
+          </button>
+          <button class="btn primary" [disabled]="!importSecret()">
+            {{ 'settings.import' | transloco }}
+          </button>
+        </div>
+      </form>
+    }
+    <p class="status small" [class.error]="status()?.error" aria-live="polite">
+      @if (status(); as s) {
+        {{ s.key | transloco }}
+      }
+    </p>
+  </section>
+
+  <section class="card stack" aria-labelledby="s-reminder">
+    <h2 id="s-reminder">{{ 'settings.reminder' | transloco }}</h2>
+    <p class="small muted">{{ 'settings.reminderHint' | transloco }}</p>
+    <div class="row">
+      <label class="field">
+        <span class="label small">{{ 'settings.reminderTime' | transloco }}</span>
+        <input
+          class="input"
+          type="time"
+          [value]="reminderTime()"
+          (change)="reminderTime.set($any($event.target).value)"
+        />
+      </label>
+      <button type="button" class="btn" style="align-self: flex-end" (click)="addReminder()">
+        {{ 'settings.reminderAdd' | transloco }}
+      </button>
+    </div>
+  </section>
+
+  <section class="card stack" aria-labelledby="s-privacy">
+    <h2 id="s-privacy">{{ 'settings.privacy' | transloco }}</h2>
+    <p class="small">{{ 'settings.privacyText' | transloco }}</p>
+    <button type="button" class="btn danger" (click)="wipe()">
+      {{ 'settings.wipe' | transloco }}
+    </button>
+  </section>
+
+  <section class="card" aria-labelledby="s-about">
+    <h2 id="s-about">{{ 'settings.about' | transloco }}</h2>
+    <p class="small muted">{{ 'settings.disclaimer' | transloco }}</p>
+  </section>
+
+  <app-confirm-dialog />
+</div>

@@ -1,0 +1,220 @@
+{
+  "app": {
+    "name": "Cogito"
+  },
+  "common": {
+    "next": "Next",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "done": "Done",
+    "add": "Add",
+    "remove": "Remove",
+    "help": "Explanation",
+    "skip": "Skip",
+    "optional": "optional",
+    "backTo": "Back"
+  },
+  "nav": {
+    "home": "Overview",
+    "fiveG": "Records",
+    "challenge": "Challenge",
+    "circle": "Circle",
+    "settings": "Settings"
+  },
+  "emotions": {
+    "ashamed": "Ashamed",
+    "afraid": "Afraid",
+    "sad": "Sad",
+    "angry": "Angry",
+    "happy": "Happy"
+  },
+  "behaviourTags": {
+    "avoiding": "avoiding",
+    "worrying": "worrying",
+    "distracting": "distracting",
+    "seekingSupport": "seeking support"
+  },
+  "home": {
+    "newEntry": "New thought record",
+    "quickNote": "Quick note",
+    "last7Days": "Last 7 days",
+    "entryCount": "{{count}} records",
+    "entryCountOne": "1 record",
+    "noneThisWeek": "No records this week yet.",
+    "thoughts": "Thoughts",
+    "stillToChallenge": "Still to challenge",
+    "belief": "belief {{value}}%",
+    "nothingToChallenge": "Thoughts you strongly believe (60% or more) appear here.",
+    "unfinished": "To finish",
+    "emptyTitle": "Welcome to Cogito",
+    "emptyText": "Write down a moment that stayed with you. Good moments count too.",
+    "legend": "Colour and shape show the strongest feeling of each record."
+  },
+  "fiveG": {
+    "title": "Thought record",
+    "listTitle": "Your records",
+    "search": "Search your records",
+    "filterSituation": "Situation",
+    "filterBehaviour": "Behaviour",
+    "all": "All",
+    "empty": "No records yet. Good moments count too.",
+    "noResults": "No records match these filters.",
+    "incomplete": "To finish",
+    "stepOf": "Step {{step}} of {{total}}",
+    "finish": "Finish",
+    "summary": "Summary",
+    "steps": {
+      "event": {
+        "title": "Situation",
+        "hint": "What happened? Describe it factually, as a camera would see it.",
+        "help": "The situation is the event itself: what happened, where and with whom. Leave out your opinion or explanation; those go under thoughts.",
+        "placeholder": "For example: my manager postponed our meeting",
+        "when": "When",
+        "tags": "Situation",
+        "newTag": "New situation"
+      },
+      "thoughts": {
+        "title": "Thoughts",
+        "hint": "What went through your mind? Write each thought separately.",
+        "help": "Thoughts are what you told yourself about the situation. For each one, rate how strongly you believed it at that moment, from 0 to 100%.",
+        "placeholder": "For example: she thinks my work isn't good enough",
+        "add": "Add thought",
+        "belief": "How strongly do you believe this?",
+        "none": "No thoughts yet."
+      },
+      "feelings": {
+        "title": "Feelings",
+        "hint": "How strong was each feeling? 0 means: not felt.",
+        "help": "The five basic feelings are ashamed, afraid, sad, angry and happy. Rate each from 0 to 10. Feeling several at once is very normal."
+      },
+      "behaviour": {
+        "title": "Behaviour",
+        "hint": "What did you do? Or what did you hold back from doing?",
+        "help": "Behaviour is what you did as a result of your thoughts and feelings. The labels are optional and help you filter later.",
+        "placeholder": "For example: avoided colleagues and went home early",
+        "tags": "Labels"
+      },
+      "consequences": {
+        "title": "Consequences",
+        "hint": "What did your behaviour lead to?",
+        "help": "In the short term, behaviour often feels good, like relief after avoiding something. In the long term it can work against you. That contrast is often the insight.",
+        "short": "Short term",
+        "long": "Long term",
+        "shortPlaceholder": "For example: briefly relieved",
+        "longPlaceholder": "For example: more worrying about the conversation"
+      }
+    },
+    "quick": {
+      "title": "Quick note",
+      "hint": "Only write down what happened and how you felt. You can finish the rest later."
+    },
+    "detail": {
+      "confirmDelete": "Delete this record? This cannot be undone.",
+      "complete": "Finish",
+      "lockedScores": "The original scores are locked because you challenged a thought from this record.",
+      "helpLine": "Strong feelings? Talk to someone you trust.",
+      "helpLink": "Need help?"
+    },
+    "intro": {
+      "title": "The thought record",
+      "p1": "A thought record helps you untangle a moment that stayed with you, in five steps: situation, thoughts, feelings, behaviour and consequences.",
+      "p2": "The idea: it is not the situation itself but your thoughts about it that largely shape how you feel and what you do.",
+      "p3": "Fill it in as soon as you can after the moment. Short is fine, and good moments count too."
+    }
+  },
+  "soon": {
+    "challengeTitle": "Challenge a thought",
+    "circleTitle": "Circle of influence",
+    "text": "Coming in a next version."
+  },
+  "help": {
+    "title": "Need help?",
+    "lead": "Talk to someone you know and trust. You don't have to do this alone.",
+    "fallback": "Is nobody around right now?",
+    "line113": "Netherlands: 113 Suicide Prevention, call 113 or free 0800-0113, or chat at 113.nl. Day and night. Elsewhere, contact your local crisis line.",
+    "gp": "Your GP, or an out-of-hours GP service.",
+    "emergency": "In an emergency: call 112 (or your local emergency number).",
+    "note": "Cogito never calls or sends anything for you."
+  },
+  "welcome": {
+    "title": "Welcome to Cogito",
+    "local": "Everything stays on this device. Nothing is sent to the internet.",
+    "disclaimer": "Cogito supports your exercises, but does not replace treatment.",
+    "installTitle": "Add Cogito to your home screen",
+    "installText": "That way the app works offline and your data is kept. On iPhone, Safari can delete data of websites you haven't used for 7 days; an installed app is not affected.",
+    "installIos": "iPhone: tap Share and choose 'Add to Home Screen'.",
+    "installAndroid": "Android: open the menu and choose 'Install app'.",
+    "start": "Start"
+  },
+  "lock": {
+    "title": "Cogito is locked",
+    "label": "Pincode or password",
+    "unlock": "Unlock",
+    "wrong": "That's not right. Try again.",
+    "forgot": "Forgotten? Then your data cannot be recovered. You can wipe Cogito and start over, or restore a backup.",
+    "reset": "Wipe everything and start over",
+    "confirmReset": "Are you sure? All data on this device will be permanently deleted."
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeAuto": "Automatic",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "language": "Language",
+    "security": "Pincode",
+    "pinOff": "No pincode set.",
+    "pinOn": "Cogito is protected with a pincode.",
+    "setPin": "Set pincode",
+    "changePin": "Change pincode",
+    "removePin": "Remove pincode",
+    "newPin": "New pincode or password",
+    "repeatPin": "Repeat",
+    "pinMismatch": "The two entries don't match.",
+    "pinTooShort": "Use at least 4 characters.",
+    "pinWarning": "Note: if you forget your pincode, your data cannot be recovered. There is no recovery code. A short pincode keeps curious eyes out; a long password also protects you if someone copies the data off your device.",
+    "autoLock": "Lock after",
+    "autoLockNow": "Immediately",
+    "autoLockMin": "{{n}} min",
+    "tags": "Situations",
+    "tagsHint": "Labels for the situations in your records.",
+    "renameTag": "Rename",
+    "newTag": "New situation",
+    "backup": "Backup",
+    "backupHint": "A backup is a file you keep yourself. It leaves the app, so store it somewhere safe. With a pincode, the file is encrypted.",
+    "lastBackup": "Last backup: {{date}}",
+    "noBackup": "No backup made yet.",
+    "export": "Make backup",
+    "import": "Restore backup",
+    "importConfirm": "Restoring replaces all current data with the backup's. Continue?",
+    "importSecret": "This backup is encrypted. Enter the pincode you used back then.",
+    "importInvalid": "This is not a valid Cogito backup.",
+    "importWrong": "That pincode doesn't match this backup.",
+    "importDone": "Backup restored.",
+    "reminder": "Reminder",
+    "reminderHint": "Optional. Cogito can't send notifications without a server, but you can add a recurring reminder to your own calendar.",
+    "reminderTime": "Time",
+    "reminderTitle": "A moment to reflect",
+    "reminderAdd": "Add to calendar",
+    "privacy": "Privacy",
+    "privacyText": "Everything stays on this device. Cogito has no server, no account and no analytics, and sends nothing. If you clear your browser or app data, everything is gone unless you have a backup.",
+    "wipe": "Delete all data",
+    "wipeConfirm": "All records and settings on this device will be permanently deleted. Are you sure?",
+    "about": "About Cogito",
+    "disclaimer": "Cogito supports your exercises, but does not replace treatment."
+  },
+  "update": {
+    "ready": "New version available.",
+    "apply": "Update"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "radar": "Feelings: {{list}}",
+    "strongest": "Strongest feeling: {{emotion}}"
+  }
+}

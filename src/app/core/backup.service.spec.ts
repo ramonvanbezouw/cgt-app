@@ -1,0 +1,58 @@
+import { TestBed } from '@angular/core/testing';
+import { BackupError, BackupService } from './backup.service';
+import { EntriesStore } from './entries.store';
+import { idbClearAll } from './storage/idb';
+import { VaultService } from './storage/vault.service';
+
+async function settle(store: EntriesStore): Promise<void> {
+  for (let i = 0; i < 50 && !store.loaded(); i++) {
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
+
+describe('BackupService', () => {
+  let vault: VaultService;
+  let store: EntriesStore;
+  let backup: BackupService;
+
+  beforeEach(async () => {
+    await idbClearAll();
+    vault = TestBed.inject(VaultService);
+    store = TestBed.inject(EntriesStore);
+    backup = TestBed.inject(BackupService);
+    await vault.init();
+    await settle(store);
+  });
+
+  it('round-trips a plain backup', async () => {
+    await store.save(store.create({ event: 'Overleg verzet', incomplete: false }));
+    const file = await backup.buildFile();
+    expect(file.encrypted).toBe(false);
+
+    const parsed = backup.parse(JSON.stringify(file));
+    await store.delete(store.entries()[0].id);
+    await backup.restore(await backup.decrypt(parsed));
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(store.entries().map((e) => e.event)).toEqual(['Overleg verzet']);
+  });
+
+  it('encrypts the backup with the pincode and refuses a wrong one', async () => {
+    await store.save(store.create({ event: 'Geheim' }));
+    await vault.setPin('1357');
+    const file = await backup.buildFile();
+    expect(file.encrypted).toBe(true);
+    expect(JSON.stringify(file)).not.toContain('Geheim');
+
+    await expect(backup.decrypt(file)).rejects.toEqual(new BackupError('needsSecret'));
+    await expect(backup.decrypt(file, '0000')).rejects.toEqual(new BackupError('wrongSecret'));
+    const data = await backup.decrypt(file, '1357');
+    expect(data.entries[0].event).toBe('Geheim');
+  }, 30_000);
+
+  it('rejects files that are not a Cogito backup', () => {
+    expect(() => backup.parse('nope')).toThrow(BackupError);
+    expect(() => backup.parse('{"app":"other"}')).toThrow(BackupError);
+  });
+});

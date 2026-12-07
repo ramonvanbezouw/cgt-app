@@ -1,0 +1,41 @@
+@if (update.available()) {
+  <div class="update" role="status">
+    <span>{{ 'update.ready' | transloco }}</span>
+    <button type="button" class="btn primary" (click)="update.apply()">
+      {{ 'update.apply' | transloco }}
+    </button>
+  </div>
+}
+
+@switch (vault.state()) {
+  @case ('locked') {
+    <app-lock />
+  }
+  @case ('open') {
+    @if (!settings.settings().onboarded) {
+      <app-welcome />
+    } @else {
+      <a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">{{
+        'a11y.skip' | transloco
+      }}</a>
+      <main id="main" #main tabindex="-1">
+        <router-outlet />
+      </main>
+      @if (!fullscreen()) {
+        <nav class="tabs" [attr.aria-label]="'app.name' | transloco">
+          @for (t of tabs; track t.path) {
+            <a
+              [routerLink]="t.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: t.exact }"
+              ariaCurrentWhenActive="page"
+            >
+              <app-icon [name]="t.icon" />
+              <span>{{ t.label | transloco }}</span>
+            </a>
+          }
+        </nav>
+      }
+    }
+  }
+}

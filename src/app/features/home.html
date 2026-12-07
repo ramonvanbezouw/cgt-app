@@ -1,0 +1,105 @@
+<div class="page">
+  <div class="page-head">
+    <h1 class="visually-hidden" tabindex="-1">{{ 'nav.home' | transloco }}</h1>
+    <span class="spacer"></span>
+    <a routerLink="/settings" class="icon-btn" [attr.aria-label]="'nav.settings' | transloco">
+      <app-icon name="cog" />
+    </a>
+  </div>
+
+  <div class="actions">
+    <a routerLink="/5g/new" class="btn primary big">
+      <app-icon name="plus" />
+      {{ 'home.newEntry' | transloco }}
+    </a>
+    <a routerLink="/5g/quick" class="btn quick">
+      <app-icon name="quick" />
+      {{ 'home.quickNote' | transloco }}
+    </a>
+  </div>
+
+  @if (!hasEntries()) {
+    <section class="card">
+      <h2>{{ 'home.emptyTitle' | transloco }}</h2>
+      <p class="muted">{{ 'home.emptyText' | transloco }}</p>
+    </section>
+  }
+
+  <section class="card" aria-labelledby="week-title">
+    <div class="row between">
+      <h2 id="week-title">{{ 'home.last7Days' | transloco }}</h2>
+      <span class="muted small">
+        {{
+          weekCount() === 1
+            ? ('home.entryCountOne' | transloco)
+            : ('home.entryCount' | transloco: { count: weekCount() })
+        }}
+      </span>
+    </div>
+    <ol class="week">
+      @for (d of week(); track d.key) {
+        <li [class.today]="d.today">
+          <span class="visually-hidden"
+            >{{ d.label }}:
+            {{
+              d.dots.length === 1
+                ? ('home.entryCountOne' | transloco)
+                : ('home.entryCount' | transloco: { count: d.dots.length })
+            }}
+            @for (e of d.dots; track $index) {
+              @if (e) {
+                , {{ 'emotions.' + e | transloco }}
+              }
+            }
+          </span>
+          <span class="wd" aria-hidden="true">{{ d.short }}</span>
+          <span class="dn" aria-hidden="true">{{ d.day }}</span>
+          <span class="dots" aria-hidden="true">
+            @for (e of d.dots; track $index) {
+              @if (e) {
+                <app-emotion-shape [emotion]="e" [size]="14" />
+              } @else {
+                <span class="none"></span>
+              }
+            }
+          </span>
+        </li>
+      }
+    </ol>
+    @if (weekCount() > 0) {
+      <p class="small muted legend">{{ 'home.legend' | transloco }}</p>
+    }
+  </section>
+
+  @if (unfinished().length) {
+    <section class="card" aria-labelledby="unfinished-title">
+      <h2 id="unfinished-title">{{ 'home.unfinished' | transloco }}</h2>
+      <ul class="links">
+        @for (e of unfinished(); track e.id) {
+          <li>
+            <a [routerLink]="['/5g', e.id, 'complete']">{{ e.event || '…' }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="card" aria-labelledby="thoughts-title">
+    <h2 id="thoughts-title">{{ 'home.thoughts' | transloco }}</h2>
+    <h3 class="muted">{{ 'home.stillToChallenge' | transloco }}</h3>
+    @if (toChallenge().length) {
+      <ul class="links">
+        @for (x of toChallenge(); track x.thought.id) {
+          <li>
+            <a [routerLink]="['/5g', x.entry.id]">{{ x.thought.text }}</a>
+            <span class="muted small">
+              · {{ 'home.belief' | transloco: { value: x.thought.belief } }}</span
+            >
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted small">{{ 'home.nothingToChallenge' | transloco }}</p>
+    }
+  </section>
+</div>

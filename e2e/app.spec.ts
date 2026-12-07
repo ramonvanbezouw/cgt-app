@@ -1,0 +1,114 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, Page, test } from '@playwright/test';
+
+async function expectAccessible(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+  ).toEqual([]);
+}
+
+async function startApp(page: Page): Promise<void> {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Welcome to Cogito' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Start' }).click();
+}
+
+test.use({ locale: 'en-GB' });
+
+test('writes a thought record step by step', async ({ page }) => {
+  await startApp(page);
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Situation' })).toBeVisible();
+  await page
+    .getByRole('textbox', { name: 'Situation', exact: true })
+    .fill('My manager postponed our meeting');
+  await page.getByRole('button', { name: 'work', exact: true }).click();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('button', { name: 'Add thought' }).click();
+  await page
+    .getByRole('textbox', { name: 'Thoughts 1' })
+    .fill("She thinks my work isn't good enough");
+  await page.getByRole('slider', { name: /How strongly/ }).fill('80');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Feelings' })).toBeVisible();
+  await page.getByRole('slider', { name: /Afraid/ }).fill('9');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('textbox', { name: 'Behaviour' }).fill('Went home early');
+  await page.getByRole('button', { name: 'avoiding' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  const finish = page.getByRole('button', { name: 'Finish' });
+  await expect(finish).toBeDisabled();
+  await page.getByRole('textbox', { name: 'Short term' }).fill('Relieved');
+  await finish.click();
+
+  // Summary: radar plus the quiet pointer to help, because a feeling scored 8 or more.
+  await expect(page.getByText('My manager postponed our meeting')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Need help?' }).first()).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByText('1 record', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: "She thinks my work isn't good enough" }),
+  ).toBeVisible();
+});
+
+test('quick note ends up under "To finish" and survives a reload', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Argument at dinner');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('slider', { name: /Angry/ }).fill('6');
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByText('To finish').first()).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByRole('link', { name: 'Argument at dinner' })).toBeVisible();
+});
+
+test('settings, help page and pincode lock', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expectAccessible(page);
+
+  await page.getByRole('button', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Need help?' }).click();
+  await expect(page.getByText('Talk to someone you know and trust.')).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Back' }).click();
+
+  await page.getByRole('button', { name: 'Set pincode' }).click();
+  await page.getByLabel('New pincode or password').fill('2468');
+  await page.getByLabel('Repeat').fill('2468');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByLabel('Pincode or password').fill('0000');
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await expect(page.getByText("That's not right. Try again.")).toBeVisible();
+  await page.getByLabel('Pincode or password').fill('2468');
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+});

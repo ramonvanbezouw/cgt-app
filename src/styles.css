@@ -1,0 +1,320 @@
+@import '@fontsource/nunito/latin-400.css';
+@import '@fontsource/nunito/latin-600.css';
+@import '@fontsource/nunito/latin-700.css';
+
+/* ---------- Theme ---------- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5f2;
+  --card: #ffffff;
+  --ink: #1f2629;
+  --soft: #5c666b;
+  --line: #e2e5e1;
+  --acc: #3d7a80;
+  --acc-soft: #e3efef;
+  --on-acc: #ffffff;
+  --track: #e6e9e5;
+  --today: #eef3f2;
+  --danger: #a33a2a;
+
+  /* Emotion colours: colour-blind checked, and always paired with a shape. */
+  --emo-ashamed: #c27ba0;
+  --emo-afraid: #e0a21a;
+  --emo-sad: #1f5e99;
+  --emo-angry: #9e3a12;
+  --emo-happy: #7cc4e4;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #14181a;
+  --card: #1d2225;
+  --ink: #e7ebec;
+  --soft: #a3adb1;
+  --line: #2c3337;
+  --acc: #86c0c4;
+  --acc-soft: #22373a;
+  --on-acc: #0f1416;
+  --track: #2c3337;
+  --today: #222b2d;
+  --danger: #ef8b78;
+
+  --emo-ashamed: #d99cbf;
+  --emo-afraid: #f0b848;
+  --emo-sad: #5e9ad6;
+  --emo-angry: #e0703f;
+  --emo-happy: #a9ddf2;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* rem-based sizes follow the system text size. */
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.125rem;
+}
+h3 {
+  font-size: 1rem;
+}
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--acc);
+}
+
+:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Layout helpers ---------- */
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 6rem;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  margin-bottom: 0.75rem;
+}
+.page-head h1 {
+  flex: 1;
+  margin: 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.muted {
+  color: var(--soft);
+}
+.small {
+  font-size: 0.9rem;
+}
+
+.stack > * + * {
+  margin-top: 0.75rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- Controls ---------- */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn.primary {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--on-acc);
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.danger {
+  color: var(--danger);
+}
+.btn.block {
+  width: 100%;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+}
+.icon-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+label.field,
+.field {
+  display: block;
+}
+.field > .label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.input,
+textarea.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+textarea.input {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chip {
+  min-height: 36px;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.chip[aria-pressed='true'] {
+  background: var(--acc-soft);
+  border-color: var(--acc);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--acc);
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.segmented button {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: none;
+  background: var(--card);
+  cursor: pointer;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--acc);
+  color: var(--on-acc);
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--ink);
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--acc-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Teal on the soft teal background is below 4.5:1, so links there use the text colour. */
+.notice a:not(.btn) {
+  color: var(--ink);
+  font-weight: 600;
+}
