@@ -60,6 +60,12 @@ describe('BackupService', () => {
     });
     const data = await backup.decrypt(await backup.buildFile());
     expect(data.challenges?.[0].helpfulThought).toBe('helpend');
+    await store.saveCircle({
+      ...store.createCircle(e),
+      items: [{ id: 'i', text: 'iets', ring: 'control' }],
+    });
+    const withCircle = await backup.decrypt(await backup.buildFile());
+    expect(withCircle.circles?.[0].items[0].text).toBe('iets');
 
     await backup.restore({ entries: data.entries, tags: data.tags });
     TestBed.tick();

@@ -1,6 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { CHALLENGE_PREFIX, EntriesStore, ENTRY_PREFIX, TAGS_KEY } from './entries.store';
-import { Challenge, FiveGEntry } from './models';
+import {
+  CHALLENGE_PREFIX,
+  CIRCLE_PREFIX,
+  EntriesStore,
+  ENTRY_PREFIX,
+  TAGS_KEY,
+} from './entries.store';
+import { Challenge, Circle, FiveGEntry } from './models';
 import { SettingsService } from './settings.service';
 import { Sealed, deriveKey, open, seal } from './storage/crypto';
 import { VaultService } from './storage/vault.service';
@@ -9,6 +15,7 @@ export interface BackupData {
   entries: FiveGEntry[];
   /** Missing in backups made before challenging existed. */
   challenges?: Challenge[];
+  circles?: Circle[];
   tags: string[];
 }
 
@@ -97,6 +104,7 @@ export class BackupService {
     const items = new Map<string, unknown>();
     for (const e of data.entries) items.set(ENTRY_PREFIX + e.id, e);
     for (const c of data.challenges ?? []) items.set(CHALLENGE_PREFIX + c.id, c);
+    for (const c of data.circles ?? []) items.set(CIRCLE_PREFIX + c.id, c);
     items.set(TAGS_KEY, data.tags);
     await this.vault.replaceAll(items);
   }

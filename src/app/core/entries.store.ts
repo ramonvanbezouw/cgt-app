@@ -1,11 +1,20 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Challenge, FiveGEntry, HIGH_BELIEF, Thought, emptyEmotions, newId } from './models';
+import {
+  Challenge,
+  Circle,
+  FiveGEntry,
+  HIGH_BELIEF,
+  Thought,
+  emptyEmotions,
+  newId,
+} from './models';
 import { VaultService } from './storage/vault.service';
 import { SettingsService } from './settings.service';
 
 const ENTRY_PREFIX = 'entry:';
 const TAGS_KEY = 'tags';
 const CHALLENGE_PREFIX = 'challenge:';
+const CIRCLE_PREFIX = 'circle:';
 
 const DEFAULT_TAGS = {
   nl: ['werk', 'thuis', 'relatie', 'familie', 'sociaal', 'gezondheid'],
@@ -20,6 +29,7 @@ export class EntriesStore {
 
   private readonly _entries = signal<FiveGEntry[]>([]);
   private readonly _challenges = signal<Challenge[]>([]);
+  private readonly _circles = signal<Circle[]>([]);
   private readonly _tags = signal<string[]>([]);
   private readonly _loaded = signal(false);
 
@@ -34,6 +44,11 @@ export class EntriesStore {
   readonly challenges = computed(() =>
     [...this._challenges()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
   );
+  /** Newest first. */
+  readonly circles = computed(() =>
+    [...this._circles()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  );
+
   /** The most recently pinned helpful thought, shown on the overview. */
   readonly pinned = computed(
     () =>
@@ -60,6 +75,7 @@ export class EntriesStore {
       } else {
         this._entries.set([]);
         this._challenges.set([]);
+        this._circles.set([]);
         this._tags.set([]);
         this._loaded.set(false);
       }
@@ -110,12 +126,55 @@ export class EntriesStore {
     this._entries.update((list) => [...list.filter((e) => e.id !== next.id), next]);
   }
 
-  /** Deletes the entry together with the challenges of its thoughts. */
+  /**
+   * Deletes the entry together with the challenges of its thoughts. Circles made from it are kept,
+   * since they stand on their own; they just lose the link.
+   */
   async delete(id: string): Promise<void> {
+    for (const c of this.circlesFor(id)) await this.saveCircle({ ...c, entryId: null });
     for (const c of this.challengesFor(id)) await this.vault.remove(CHALLENGE_PREFIX + c.id);
     this._challenges.update((list) => list.filter((c) => c.entryId !== id));
     await this.vault.remove(ENTRY_PREFIX + id);
     this._entries.update((list) => list.filter((e) => e.id !== id));
+  }
+
+  getCircle(id: string): Circle | undefined {
+    return this._circles().find((c) => c.id === id);
+  }
+
+  circlesFor(entryId: string): Circle[] {
+    return this.circles().filter((c) => c.entryId === entryId);
+  }
+
+  createCircle(entry?: FiveGEntry): Circle {
+    const now = new Date().toISOString();
+    return {
+      id: newId(),
+      topic: entry?.event ?? '',
+      entryId: entry?.id ?? null,
+      items: [],
+      steps: [],
+      createdAt: now,
+      updatedAt: now,
+      incomplete: true,
+    };
+  }
+
+  async saveCircle(c: Circle): Promise<void> {
+    // Steps only make sense for items that still exist and sit in a ring you can act on.
+    const actionable = new Set(c.items.filter((i) => i.ring !== 'none').map((i) => i.id));
+    const next = {
+      ...c,
+      steps: c.steps.filter((s) => actionable.has(s.itemId)),
+      updatedAt: new Date().toISOString(),
+    };
+    await this.vault.write(CIRCLE_PREFIX + next.id, next);
+    this._circles.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+  }
+
+  async deleteCircle(id: string): Promise<void> {
+    await this.vault.remove(CIRCLE_PREFIX + id);
+    this._circles.update((list) => list.filter((x) => x.id !== id));
   }
 
   getChallenge(id: string): Challenge | undefined {
@@ -206,20 +265,33 @@ export class EntriesStore {
   }
 
   /** All user data, for backups. */
-  snapshot(): { entries: FiveGEntry[]; challenges: Challenge[]; tags: string[] } {
-    return { entries: this._entries(), challenges: this._challenges(), tags: this._tags() };
+  snapshot(): {
+    entries: FiveGEntry[];
+    challenges: Challenge[];
+    circles: Circle[];
+    tags: string[];
+  } {
+    return {
+      entries: this._entries(),
+      challenges: this._challenges(),
+      circles: this._circles(),
+      tags: this._tags(),
+    };
   }
 
   private async load(): Promise<void> {
     const all = await this.vault.readAll();
     const entries: FiveGEntry[] = [];
     const challenges: Challenge[] = [];
+    const circles: Circle[] = [];
     for (const [k, v] of all) {
       if (k.startsWith(ENTRY_PREFIX)) entries.push(v as FiveGEntry);
       else if (k.startsWith(CHALLENGE_PREFIX)) challenges.push(v as Challenge);
+      else if (k.startsWith(CIRCLE_PREFIX)) circles.push(v as Circle);
     }
     this._entries.set(entries);
     this._challenges.set(challenges);
+    this._circles.set(circles);
     const tags = all.get(TAGS_KEY) as string[] | undefined;
     if (tags) {
       this._tags.set(tags);
@@ -230,4 +302,4 @@ export class EntriesStore {
   }
 }
 
-export { CHALLENGE_PREFIX, ENTRY_PREFIX, TAGS_KEY };
+export { CHALLENGE_PREFIX, CIRCLE_PREFIX, ENTRY_PREFIX, TAGS_KEY };
