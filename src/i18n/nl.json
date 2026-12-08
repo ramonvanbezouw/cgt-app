@@ -130,10 +130,6 @@
       "p3": "Vul het zo snel mogelijk na het moment in. Kort mag, en fijne momenten tellen ook."
     }
   },
-  "soon": {
-    "circleTitle": "Cirkel van invloed",
-    "text": "Komt in een volgende versie."
-  },
   "help": {
     "title": "Hulp nodig?",
     "lead": "Praat met iemand die je kent en vertrouwt. Je hoeft het niet alleen te doen.",
@@ -368,6 +364,58 @@
         "desc": "Alleen de negatieve details zien.",
         "example": "Ik onthoud alleen die ene kritische opmerking."
       }
+    }
+  },
+  "circle": {
+    "title": "Cirkel van invloed",
+    "new": "Nieuwe cirkel",
+    "empty": "Nog geen cirkels.",
+    "fromRecordHint": "Je kunt ook een cirkel maken vanuit een 5G-schema. De gebeurtenis wordt dan het onderwerp.",
+    "inProgress": "Bezig",
+    "fromRecord": "Uit je schema van {{date}}",
+    "topic": "Waar gaat het over?",
+    "topicPlaceholder": "Bijvoorbeeld: presentatie op werk",
+    "item": "Wat speelt er mee?",
+    "itemPlaceholder": "Typ iets wat meespeelt",
+    "whereTo": "Waar hoort dit bij?",
+    "hint": "Schrijf op wat er allemaal meespeelt, en zet elk ding in een ring.",
+    "help": "In het midden staat wat je zelf in de hand hebt: wat je doet, zegt en denkt. Daaromheen staat waar je invloed op hebt, maar wat je niet alleen bepaalt. Buiten staat waar je geen invloed op hebt. Door dit te ordenen zie je waar je energie het meeste verschil maakt.",
+    "counts": "{{control}} controle · {{influence}} invloed · {{none}} geen invloed",
+    "move": "Verplaatsen",
+    "now": "nu",
+    "confirmDelete": "Deze cirkel verwijderen? Dit kan niet ongedaan worden.",
+    "make": "Cirkel maken",
+    "makeHint": "Wat heb je hierin zelf in de hand?",
+    "rings": {
+      "control": {
+        "name": "Controle",
+        "desc": "wat je zelf doet, denkt of zegt"
+      },
+      "influence": {
+        "name": "Invloed",
+        "desc": "waar je wat aan kunt bijdragen"
+      },
+      "none": {
+        "name": "Geen invloed",
+        "desc": "wat buiten jou ligt"
+      }
+    },
+    "steps": {
+      "title": "Wat ga je doen?",
+      "optional": "Optioneel",
+      "hint": "Kies één of twee dingen waar je iets mee kunt, en schrijf op wat je gaat doen.",
+      "help": "Een kleine, concrete stap werkt het best: wat precies, en wanneer. Loslaten wat buiten jou ligt hoort er ook bij.",
+      "placeholder": "Wat ga je precies doen, en wanneer?",
+      "none": "Er staat nog niets in Controle of Invloed, dus er is geen stap te kiezen. Dat is ook goed.",
+      "done": "Gedaan",
+      "count": "{{done}} van {{total}} stappen gedaan",
+      "noSteps": "Geen stappen"
+    },
+    "intro": {
+      "title": "De cirkel van invloed",
+      "p1": "Als iets je bezighoudt, kan het voelen alsof alles even zwaar weegt. De cirkel helpt je dat te ordenen.",
+      "p2": "Je schrijft op wat er meespeelt en zet elk ding in een ring: wat je zelf in de hand hebt, waar je invloed op hebt, en wat buiten jou ligt.",
+      "p3": "Daarna kun je één of twee stappen kiezen. Dat is optioneel."
     }
   }
 }

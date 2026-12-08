@@ -1,0 +1,177 @@
+<div class="page">
+  @if (showIntro()) {
+    <app-tool-intro ns="circle.intro" (done)="closeIntro()" />
+  } @else if (circle(); as c) {
+    <div class="page-head">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="close()"
+      >
+        <app-icon name="close" />
+      </button>
+      @if (stage() === 'steps') {
+        <span class="muted small">{{ 'circle.steps.optional' | transloco }}</span>
+      }
+    </div>
+
+    @if (stage() === 'place') {
+      @if (from()) {
+        <p class="muted small meta">{{ 'circle.fromRecord' | transloco: { date: from() } }}</p>
+      }
+      <div class="row head">
+        <h1 tabindex="-1" class="grow">{{ c.entryId ? c.topic : ('circle.title' | transloco) }}</h1>
+        <app-help-toggle [text]="'circle.help' | transloco" />
+      </div>
+      @if (!c.entryId) {
+        <label class="field topic">
+          <span class="label">{{ 'circle.topic' | transloco }}</span>
+          <input
+            class="input"
+            [value]="c.topic"
+            [placeholder]="'circle.topicPlaceholder' | transloco"
+            (input)="patch({ topic: $any($event.target).value })"
+          />
+        </label>
+      }
+      <p class="hint">{{ 'circle.hint' | transloco }}</p>
+
+      <app-circle-rings [items]="c.items" [size]="250" />
+
+      <label class="field add">
+        <span class="visually-hidden">{{ 'circle.item' | transloco }}</span>
+        <input
+          #itemInput
+          class="input"
+          [value]="draft()"
+          [placeholder]="'circle.itemPlaceholder' | transloco"
+          (input)="draft.set($any($event.target).value)"
+        />
+      </label>
+      <p class="small muted where" id="where">{{ 'circle.whereTo' | transloco }}</p>
+      <div class="ring-buttons" role="group" aria-labelledby="where">
+        @for (r of rings; track r) {
+          <button type="button" class="ring-btn" [disabled]="!draft().trim()" (click)="addItem(r)">
+            <span class="name"
+              ><span class="swatch" [class]="'swatch ' + r"></span
+              >{{ 'circle.rings.' + r + '.name' | transloco }}</span
+            >
+            <span class="desc">{{ 'circle.rings.' + r + '.desc' | transloco }}</span>
+          </button>
+        }
+      </div>
+
+      @for (g of groups(); track g.ring) {
+        <section class="group" [attr.aria-labelledby]="'g-' + g.ring">
+          <h2 [id]="'g-' + g.ring">
+            <span [class]="'swatch ' + g.ring"></span
+            >{{ 'circle.rings.' + g.ring + '.name' | transloco }}
+            <span class="muted">· {{ g.items.length }}</span>
+          </h2>
+          <ul>
+            @for (i of g.items; track i.id) {
+              <li>
+                <button
+                  type="button"
+                  (click)="openMove(i)"
+                  [attr.aria-label]="('circle.move' | transloco) + ': ' + i.text"
+                >
+                  {{ i.text }}
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <div class="foot">
+        <button type="button" class="btn primary" [disabled]="!c.items.length" (click)="toSteps()">
+          {{ 'common.next' | transloco }}
+        </button>
+      </div>
+
+      <dialog #moveDialog class="sheet" aria-labelledby="move-title" (close)="moving.set(null)">
+        @if (moving(); as m) {
+          <p class="muted small">{{ 'circle.move' | transloco }}</p>
+          <h2 id="move-title">{{ m.text }}</h2>
+          <div class="stack">
+            @for (r of rings; track r) {
+              <button
+                type="button"
+                class="ring-option"
+                [attr.aria-pressed]="m.ring === r"
+                (click)="moveTo(r)"
+              >
+                <span [class]="'swatch ' + r"></span>
+                <span
+                  ><strong>{{ 'circle.rings.' + r + '.name' | transloco }}</strong>
+                  @if (m.ring === r) {
+                    <span class="muted small"> · {{ 'circle.now' | transloco }}</span>
+                  }
+                  <span class="desc">{{ 'circle.rings.' + r + '.desc' | transloco }}</span></span
+                >
+              </button>
+            }
+          </div>
+          <div class="row between">
+            <button type="button" class="btn ghost danger" (click)="removeMoving()">
+              {{ 'common.delete' | transloco }}
+            </button>
+            <button type="button" class="btn primary" (click)="closeMove()">
+              {{ 'common.done' | transloco }}
+            </button>
+          </div>
+        }
+      </dialog>
+    } @else {
+      <div class="row head">
+        <h1 tabindex="-1" class="grow">{{ 'circle.steps.title' | transloco }}</h1>
+        <app-help-toggle [text]="'circle.steps.help' | transloco" />
+      </div>
+      <p class="hint">{{ 'circle.steps.hint' | transloco }}</p>
+      @if (actionable().length) {
+        <ul class="options">
+          @for (i of actionable(); track i.id) {
+            <li class="card" [class.on]="stepFor(i.id) !== null">
+              <button
+                type="button"
+                class="option"
+                [attr.aria-pressed]="stepFor(i.id) !== null"
+                (click)="toggleStep(i)"
+              >
+                <span class="check" aria-hidden="true"></span>
+                <span class="grow">{{ i.text }}</span>
+                <span [class]="'swatch ' + i.ring" aria-hidden="true"></span>
+              </button>
+              @if (stepFor(i.id) !== null) {
+                <label class="field step">
+                  <span class="visually-hidden"
+                    >{{ 'circle.steps.title' | transloco }}: {{ i.text }}</span
+                  >
+                  <input
+                    class="input"
+                    [value]="stepFor(i.id)"
+                    [placeholder]="'circle.steps.placeholder' | transloco"
+                    (input)="setStepText(i.id, $any($event.target).value)"
+                  />
+                </label>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="notice">{{ 'circle.steps.none' | transloco }}</p>
+      }
+      <div class="foot">
+        <button type="button" class="btn" (click)="back()">{{ 'common.back' | transloco }}</button>
+        <button type="button" class="btn" (click)="finish(true)">
+          {{ 'common.skip' | transloco }}
+        </button>
+        <button type="button" class="btn primary" (click)="finish(false)">
+          {{ 'fiveG.finish' | transloco }}
+        </button>
+      </div>
+    }
+  }
+</div>

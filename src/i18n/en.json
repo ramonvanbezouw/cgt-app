@@ -130,10 +130,6 @@
       "p3": "Fill it in as soon as you can after the moment. Short is fine, and good moments count too."
     }
   },
-  "soon": {
-    "circleTitle": "Circle of influence",
-    "text": "Coming in a next version."
-  },
   "help": {
     "title": "Need help?",
     "lead": "Talk to someone you know and trust. You don't have to do this alone.",
@@ -368,6 +364,58 @@
         "desc": "Only seeing the negative details.",
         "example": "I only remember that one critical remark."
       }
+    }
+  },
+  "circle": {
+    "title": "Circle of influence",
+    "new": "New circle",
+    "empty": "No circles yet.",
+    "fromRecordHint": "You can also make a circle from a thought record. Its situation then becomes the topic.",
+    "inProgress": "In progress",
+    "fromRecord": "From your record of {{date}}",
+    "topic": "What is it about?",
+    "topicPlaceholder": "For example: presentation at work",
+    "item": "What plays a part?",
+    "itemPlaceholder": "Type something that plays a part",
+    "whereTo": "Where does this belong?",
+    "hint": "Write down everything that plays a part, and place each thing in a ring.",
+    "help": "In the middle is what you control yourself: what you do, say and think. Around it is what you can influence but don't decide alone. Outside is what you have no influence on. Sorting it shows where your energy makes the most difference.",
+    "counts": "{{control}} control · {{influence}} influence · {{none}} no influence",
+    "move": "Move",
+    "now": "now",
+    "confirmDelete": "Delete this circle? This cannot be undone.",
+    "make": "Make a circle",
+    "makeHint": "What is in your own hands here?",
+    "rings": {
+      "control": {
+        "name": "Control",
+        "desc": "what you do, think or say yourself"
+      },
+      "influence": {
+        "name": "Influence",
+        "desc": "what you can contribute to"
+      },
+      "none": {
+        "name": "No influence",
+        "desc": "what lies outside you"
+      }
+    },
+    "steps": {
+      "title": "What will you do?",
+      "optional": "Optional",
+      "hint": "Choose one or two things you can act on, and write down what you will do.",
+      "help": "A small, concrete step works best: what exactly, and when. Letting go of what lies outside you is part of it too.",
+      "placeholder": "What exactly will you do, and when?",
+      "none": "There is nothing in Control or Influence yet, so there is no step to choose. That's fine too.",
+      "done": "Done",
+      "count": "{{done}} of {{total}} steps done",
+      "noSteps": "No steps"
+    },
+    "intro": {
+      "title": "The circle of influence",
+      "p1": "When something is on your mind, it can feel as if everything weighs the same. The circle helps you sort it out.",
+      "p2": "You write down what plays a part and put each thing in a ring: what you control, what you can influence, and what lies outside you.",
+      "p3": "Then you can choose one or two steps. That's optional."
     }
   }
 }

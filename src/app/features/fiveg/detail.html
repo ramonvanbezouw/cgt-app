@@ -118,6 +118,38 @@
       </dl>
     </section>
 
+    <section class="card" aria-labelledby="circle-title">
+      <h2 id="circle-title">{{ 'circle.title' | transloco }}</h2>
+      @for (c of store.circlesFor(e.id); track c.id) {
+        <a
+          class="circle-link"
+          [routerLink]="c.incomplete ? ['/circle', c.id, 'edit'] : ['/circle', c.id]"
+        >
+          <app-mini-rings [size]="48" />
+          <span>
+            <span class="what">{{ 'circle.counts' | transloco: counts(c) }}</span>
+            <span class="muted small">
+              @if (c.incomplete) {
+                {{ 'circle.inProgress' | transloco }}
+              } @else if (c.steps.length) {
+                {{
+                  'circle.steps.count' | transloco: { done: doneCount(c), total: c.steps.length }
+                }}
+              } @else {
+                {{ 'circle.steps.noSteps' | transloco }}
+              }
+            </span>
+          </span>
+        </a>
+      } @empty {
+        <div class="row circle-make">
+          <app-mini-rings [size]="44" />
+          <span class="muted small grow">{{ 'circle.makeHint' | transloco }}</span>
+          <a class="btn" [routerLink]="['/circle/new', e.id]">{{ 'circle.make' | transloco }}</a>
+        </div>
+      }
+    </section>
+
     <div class="row actions">
       <button type="button" class="btn ghost danger" (click)="remove()">
         <app-icon name="trash" />{{ 'common.delete' | transloco }}
