@@ -112,3 +112,71 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 });
+
+test('challenges a thought and pins the helpful thought', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation at work');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Add thought' }).click();
+  await page
+    .getByRole('textbox', { name: 'Thoughts 1' })
+    .fill('Everyone will see I am incompetent');
+  await page.getByRole('slider', { name: /How strongly/ }).fill('90');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('slider', { name: /Afraid/ }).fill('8');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('textbox', { name: 'Short term' }).fill('Stayed up late preparing');
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  // Start from the record itself.
+  await page.getByRole('link', { name: 'Challenge: Everyone will see I am incompetent' }).click();
+  await expect(page.getByRole('heading', { name: 'Challenging a thought' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await expect(page.getByText('Back then you believed it 90%.')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  const next = page.getByRole('button', { name: 'Next' });
+  await expect(next).toBeDisabled();
+  await page.getByRole('button', { name: 'What facts go against this thought?' }).click();
+  await page
+    .getByRole('textbox', { name: /What facts go against/ })
+    .fill('My last presentation went fine');
+  await page.getByRole('button', { name: /good friend/ }).click();
+  await page.getByRole('textbox', { name: /good friend/ }).fill('Nobody expects perfection');
+  await expectAccessible(page);
+  await next.click();
+
+  await page.getByRole('button', { name: /Fortune telling/ }).click();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page
+    .getByRole('textbox', { name: 'Helpful thought' })
+    .fill('I am prepared and can handle a mistake');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('slider', { name: /old thought now/ }).fill('40');
+  await page.getByRole('slider', { name: /helpful thought/ }).fill('70');
+  await page.getByRole('slider', { name: /Afraid/ }).fill('4');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Before and after' })).toBeVisible();
+  await expect(page.getByText('I am prepared and can handle a mistake')).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Pin to overview' }).click();
+
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByText('I am prepared and can handle a mistake')).toBeVisible();
+  await expect(page.getByText('belief 90% → 40%')).toBeVisible();
+
+  // The original scores are now locked.
+  await page.getByRole('link', { name: 'Records' }).click();
+  await page.getByRole('link', { name: /Presentation at work/ }).click();
+  await expect(page.getByText('The original scores are locked')).toBeVisible();
+});

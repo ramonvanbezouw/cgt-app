@@ -1,15 +1,15 @@
-import { ChangeDetectionStrategy, Component, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 /** Short, skippable explanation shown the first time a tool is used. */
 @Component({
-  selector: 'app-fiveg-intro',
+  selector: 'app-tool-intro',
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="intro" aria-labelledby="intro-title">
-      <h1 id="intro-title" tabindex="-1">{{ 'fiveG.intro.title' | transloco }}</h1>
-      <p class="text" aria-live="polite">{{ 'fiveG.intro.p' + (page() + 1) | transloco }}</p>
+      <h1 id="intro-title" tabindex="-1">{{ ns() + '.title' | transloco }}</h1>
+      <p class="text" aria-live="polite">{{ ns() + '.p' + (page() + 1) | transloco }}</p>
       <div class="dots" aria-hidden="true">
         @for (p of pages; track p) {
           <span [class.on]="p === page()"></span>
@@ -59,7 +59,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
     }
   `,
 })
-export class FiveGIntro {
+export class ToolIntro {
+  /** Translation prefix holding title, p1, p2 and p3. */
+  readonly ns = input.required<string>();
   readonly done = output<void>();
   protected readonly pages = [0, 1, 2];
   protected readonly page = signal(0);

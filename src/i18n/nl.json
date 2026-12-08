@@ -52,7 +52,9 @@
     "unfinished": "Nog afmaken",
     "emptyTitle": "Welkom bij Cogito",
     "emptyText": "Schrijf een moment op dat je bezighield. Fijne momenten tellen ook.",
-    "legend": "Kleur en vorm tonen het sterkste gevoel van elk schema."
+    "legend": "Kleur en vorm tonen het sterkste gevoel van elk schema.",
+    "challenged": "Uitgedaagd",
+    "pinnedTitle": "Helpende gedachte"
   },
   "fiveG": {
     "title": "5G-schema",
@@ -117,7 +119,9 @@
       "complete": "Afmaken",
       "lockedScores": "De oorspronkelijke scores staan vast omdat je een gedachte uit dit schema hebt uitgedaagd.",
       "helpLine": "Sterke gevoelens? Praat met iemand die je vertrouwt.",
-      "helpLink": "Hulp nodig?"
+      "helpLink": "Hulp nodig?",
+      "challenge": "Uitdagen",
+      "confirmDeleteWithChallenges": "Dit schema en de {{count}} uitgedaagde gedachte(n) verwijderen? Dit kan niet ongedaan worden."
     },
     "intro": {
       "title": "Het 5G-schema",
@@ -127,7 +131,6 @@
     }
   },
   "soon": {
-    "challengeTitle": "Gedachten uitdagen",
     "circleTitle": "Cirkel van invloed",
     "text": "Komt in een volgende versie."
   },
@@ -216,5 +219,148 @@
     "skip": "Naar inhoud",
     "radar": "Gevoelens: {{list}}",
     "strongest": "Sterkste gevoel: {{emotion}}"
+  },
+  "challenge": {
+    "title": "Gedachte uitdagen",
+    "toChallenge": "Nog uitdagen",
+    "toChallengeEmpty": "Gedachten die je sterk gelooft (60% of meer) verschijnen hier. Je kunt elke gedachte uit een schema uitdagen.",
+    "inProgress": "Bezig",
+    "helpful": "Mijn helpende gedachten",
+    "helpfulEmpty": "Als je een uitdaging afrondt, verschijnt je helpende gedachte hier.",
+    "pin": "Vastzetten op overzicht",
+    "unpin": "Losmaken",
+    "pinned": "Vastgezet",
+    "start": "Uitdagen",
+    "from": "Uit je schema van {{date}}",
+    "beliefLine": "geloof {{before}}% → {{after}}%",
+    "confirmDelete": "Deze uitdaging verwijderen, inclusief de helpende gedachte? Dit kan niet ongedaan worden.",
+    "openRecord": "Open het schema",
+    "steps": {
+      "thought": {
+        "title": "De gedachte",
+        "hint": "Dit is de gedachte die je gaat bekijken. Je geloofde hem toen voor {{belief}}%.",
+        "help": "Uitdagen betekent niet dat je jezelf vertelt dat de gedachte niet klopt. Je bekijkt hem van verschillende kanten, als een onderzoeker, en kijkt wat er overeind blijft.",
+        "situation": "Gebeurtenis"
+      },
+      "questions": {
+        "title": "Vragen",
+        "hint": "Kies de 2 of 3 vragen die het best bij deze gedachte passen, en beantwoord ze.",
+        "help": "Niet elke vraag past bij elke gedachte. Kies de vragen waar je over gaat nadenken. Korte antwoorden zijn prima.",
+        "chosen": "{{count}} gekozen",
+        "answer": "Jouw antwoord"
+      },
+      "distortions": {
+        "title": "Denkfouten",
+        "hint": "Optioneel: herken je een of meer denkfouten in de gedachte? Je kunt deze stap ook overslaan.",
+        "help": "Denkfouten zijn veelvoorkomende patronen waardoor een gedachte waarder voelt dan hij is. Iedereen maakt ze. Als je er een herkent, kun je een gedachte minder letterlijk nemen.",
+        "example": "Bijvoorbeeld"
+      },
+      "helpful": {
+        "title": "Helpende gedachte",
+        "hint": "Als je naar je antwoorden kijkt: wat is een meer helpende of realistische manier om ernaar te kijken?",
+        "help": "Een helpende gedachte is geen positief denken. Het is een gedachte die beter bij de feiten past en die je op zijn minst een beetje kunt geloven.",
+        "placeholder": "Bijvoorbeeld: één verzet overleg zegt niets over mijn werk"
+      },
+      "rerate": {
+        "title": "Opnieuw scoren",
+        "hint": "Hoe kijk je er nu naar?",
+        "help": "Scoor hoe je je nu voelt, niet hoe je denkt dat het zou moeten. Een kleine verandering is ook een verandering.",
+        "oldBelief": "Hoe sterk geloof je de oude gedachte nu?",
+        "helpfulBelief": "Hoe sterk geloof je de helpende gedachte?",
+        "feelings": "Hoe sterk zijn je gevoelens nu?",
+        "before": "eerst: {{value}}"
+      }
+    },
+    "summary": {
+      "title": "Voor en na",
+      "belief": "Geloof",
+      "oldThought": "Oude gedachte",
+      "helpfulThought": "Helpende gedachte",
+      "before": "Eerst",
+      "after": "Nu",
+      "feelings": "Gevoelens",
+      "answers": "Je antwoorden",
+      "distortions": "Denkfouten"
+    },
+    "intro": {
+      "title": "Een gedachte uitdagen",
+      "p1": "Gedachten zijn geen feiten. Een gedachte die op het moment heel waar voelt, blijkt soms minder zeker als je er beter naar kijkt.",
+      "p2": "In een paar stappen bekijk je één gedachte uit een schema: je beantwoordt een paar vragen, kijkt naar denkfouten en zoekt een helpende gedachte.",
+      "p3": "Daarna scoor je de gedachte en je gevoelens opnieuw. Het is prima als de verandering klein is."
+    },
+    "questions": {
+      "evidenceFor": "Welke feiten ondersteunen deze gedachte?",
+      "evidenceAgainst": "Welke feiten spreken deze gedachte tegen?",
+      "friend": "Wat zou je zeggen tegen een goede vriend(in) die dit dacht?",
+      "caringOther": "Wat zou iemand die om je geeft hierover zeggen?",
+      "otherView": "Kun je de situatie ook op een andere manier bekijken?",
+      "worstCase": "Wat is het ergste dat kan gebeuren, en hoe zou je daarmee omgaan?",
+      "mostLikely": "Wat is het meest waarschijnlijke dat er gebeurt?",
+      "inAYear": "Hoe belangrijk is dit over een jaar nog?",
+      "costBenefit": "Wat levert deze gedachte je op, en wat kost ze je?",
+      "pastExperience": "Heb je weleens meegemaakt dat deze gedachte niet klopte?"
+    },
+    "distortions": {
+      "blackWhite": {
+        "name": "Zwart-witdenken",
+        "desc": "Alles is goed of fout, er is geen tussenweg.",
+        "example": "Als het niet perfect is, is het mislukt."
+      },
+      "overgeneralising": {
+        "name": "Overgeneraliseren",
+        "desc": "Uit één gebeurtenis een algemene regel maken.",
+        "example": "Dit gaat altijd mis."
+      },
+      "mindReading": {
+        "name": "Gedachtelezen",
+        "desc": "Denken dat je weet wat een ander denkt.",
+        "example": "Ze vindt me vast saai."
+      },
+      "fortuneTelling": {
+        "name": "Voorspellen",
+        "desc": "Zeker weten hoe het afloopt, meestal slecht.",
+        "example": "Ik ga dat gesprek toch verpesten."
+      },
+      "catastrophising": {
+        "name": "Rampdenken",
+        "desc": "Het ergste verwachten en dat onoverkomelijk vinden.",
+        "example": "Als ik dit fout doe, word ik ontslagen."
+      },
+      "magnifying": {
+        "name": "Uitvergroten en verkleinen",
+        "desc": "Fouten groter maken dan ze zijn, successen kleiner.",
+        "example": "Die ene fout verpest het hele project."
+      },
+      "emotionalReasoning": {
+        "name": "Emotioneel redeneren",
+        "desc": "Omdat je iets voelt, moet het wel waar zijn.",
+        "example": "Ik voel me dom, dus ik ben dom."
+      },
+      "shoulds": {
+        "name": "Moeten-denken",
+        "desc": "Strenge regels over hoe jij of anderen moeten zijn.",
+        "example": "Ik moet altijd voor iedereen klaarstaan."
+      },
+      "labelling": {
+        "name": "Etiketten plakken",
+        "desc": "Jezelf of een ander een negatief label geven.",
+        "example": "Ik ben een loser."
+      },
+      "personalising": {
+        "name": "Persoonlijk betrekken",
+        "desc": "Denken dat iets door jou komt, terwijl er meer meespeelt.",
+        "example": "Hij is chagrijnig, dat ligt vast aan mij."
+      },
+      "discountingPositive": {
+        "name": "Het positieve niet meetellen",
+        "desc": "Goede dingen wegwuiven alsof ze niet tellen.",
+        "example": "Dat compliment meende ze niet echt."
+      },
+      "mentalFilter": {
+        "name": "Mentaal filter",
+        "desc": "Alleen de negatieve details zien.",
+        "example": "Ik onthoud alleen die ene kritische opmerking."
+      }
+    }
   }
 }

@@ -15,5 +15,5 @@ import { TranslocoPipe } from '@jsverse/transloco';
   `,
 })
 export class Soon {
-  readonly tool = input<'challenge' | 'circle'>('challenge');
+  readonly tool = input<'circle'>('circle');
 }

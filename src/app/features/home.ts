@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../core/entries.store';
-import { HIGH_BELIEF, strongestEmotion } from '../core/models';
+import { strongestEmotion } from '../core/models';
 import { SettingsService } from '../core/settings.service';
 import { EmotionShape } from '../shared/emotion-shape';
 import { Icon } from '../shared/icon';
@@ -56,16 +56,15 @@ export class Home {
 
   protected readonly weekCount = computed(() => this.week().reduce((n, d) => n + d.dots.length, 0));
 
-  protected readonly toChallenge = computed(() =>
+  protected readonly toChallenge = computed(() => this.store.toChallenge().slice(0, 5));
+  /** Challenged thoughts with belief before and after: progress the user can see, without judging it. */
+  protected readonly challenged = computed(() =>
     this.store
-      .entries()
-      .flatMap((e) =>
-        e.thoughts
-          .filter((t) => t.text.trim() && t.belief >= HIGH_BELIEF)
-          .map((t) => ({ entry: e, thought: t })),
-      )
-      .slice(0, 5),
+      .challenges()
+      .filter((c) => !c.incomplete)
+      .slice(0, 3),
   );
+  protected readonly pinned = this.store.pinned;
 
   protected readonly unfinished = computed(() => this.store.entries().filter((e) => e.incomplete));
 }

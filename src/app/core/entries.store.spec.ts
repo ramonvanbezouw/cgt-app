@@ -55,3 +55,91 @@ describe('EntriesStore', () => {
     expect(store.entries().map((x) => x.event)).toEqual(['nieuw', 'oud']);
   });
 });
+
+describe('EntriesStore challenges', () => {
+  let store: EntriesStore;
+
+  beforeEach(async () => {
+    await idbClearAll();
+    const vault = TestBed.inject(VaultService);
+    store = TestBed.inject(EntriesStore);
+    await vault.init();
+    for (let i = 0; i < 50 && !store.loaded(); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+  });
+
+  async function entryWithThought() {
+    const e = store.create({
+      event: 'x',
+      thoughts: [{ id: 't1', text: 'Ik kan dit niet', belief: 80 }],
+    });
+    e.emotions.afraid = 7;
+    await store.save(e);
+    return store.get(e.id)!;
+  }
+
+  it('lists strongly believed thoughts until a challenge is started', async () => {
+    const e = await entryWithThought();
+    expect(store.toChallenge().map((x) => x.thought.id)).toEqual(['t1']);
+    await store.saveChallenge(store.createChallenge(e, e.thoughts[0]));
+    expect(store.toChallenge()).toEqual([]);
+  });
+
+  it('copies the original ratings and locks the entry once finished', async () => {
+    const e = await entryWithThought();
+    const c = store.createChallenge(e, e.thoughts[0]);
+    expect(c.beliefBefore).toBe(80);
+    expect(c.emotionsBefore.afraid).toBe(7);
+
+    await store.saveChallenge(c);
+    expect(store.get(e.id)!.scoresLocked).toBe(false);
+    await store.saveChallenge({
+      ...c,
+      helpfulThought: 'Ik kan meer dan ik denk',
+      incomplete: false,
+    });
+    expect(store.get(e.id)!.scoresLocked).toBe(true);
+    expect(store.challengeOf('t1')?.helpfulThought).toBe('Ik kan meer dan ik denk');
+  });
+
+  it('unlocks the entry when its last finished challenge is deleted', async () => {
+    const e = await entryWithThought();
+    const c = { ...store.createChallenge(e, e.thoughts[0]), incomplete: false };
+    await store.saveChallenge(c);
+    await store.deleteChallenge(c.id);
+    expect(store.get(e.id)!.scoresLocked).toBe(false);
+    expect(store.challenges()).toEqual([]);
+  });
+
+  it('shows the most recently pinned helpful thought', async () => {
+    const e = await entryWithThought();
+    const a = {
+      ...store.createChallenge(e, e.thoughts[0]),
+      helpfulThought: 'a',
+      incomplete: false,
+    };
+    const b = {
+      ...store.createChallenge(e, e.thoughts[0]),
+      helpfulThought: 'b',
+      incomplete: false,
+    };
+    await store.saveChallenge(a);
+    await store.saveChallenge(b);
+    expect(store.pinned()).toBeNull();
+    await store.togglePin(a.id);
+    await new Promise((r) => setTimeout(r, 5));
+    await store.togglePin(b.id);
+    expect(store.pinned()?.helpfulThought).toBe('b');
+    await store.togglePin(b.id);
+    expect(store.pinned()?.helpfulThought).toBe('a');
+  });
+
+  it('deletes the challenges together with their entry', async () => {
+    const e = await entryWithThought();
+    await store.saveChallenge(store.createChallenge(e, e.thoughts[0]));
+    await store.delete(e.id);
+    expect(store.challenges()).toEqual([]);
+  });
+});

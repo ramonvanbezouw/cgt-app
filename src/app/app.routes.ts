@@ -22,8 +22,21 @@ export const routes: Routes = [
   },
   {
     path: 'challenge',
-    data: { tool: 'challenge' },
-    loadComponent: () => import('./features/soon').then((m) => m.Soon),
+    loadComponent: () => import('./features/challenge/list').then((m) => m.ChallengeList),
+  },
+  {
+    path: 'challenge/new/:entryId/:thoughtId',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/challenge/wizard').then((m) => m.ChallengeWizard),
+  },
+  {
+    path: 'challenge/:id',
+    loadComponent: () => import('./features/challenge/detail').then((m) => m.ChallengeDetail),
+  },
+  {
+    path: 'challenge/:id/continue',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/challenge/wizard').then((m) => m.ChallengeWizard),
   },
   {
     path: 'circle',
