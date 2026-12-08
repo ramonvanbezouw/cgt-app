@@ -78,6 +78,11 @@
     }
   </section>
 
+  <a routerLink="/session" class="btn block session-link">
+    <app-icon name="list" />
+    {{ 'session.open' | transloco }}
+  </a>
+
   @if (unfinished().length) {
     <section class="card" aria-labelledby="unfinished-title">
       <h2 id="unfinished-title">{{ 'home.unfinished' | transloco }}</h2>

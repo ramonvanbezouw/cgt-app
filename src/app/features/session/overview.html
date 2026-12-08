@@ -1,0 +1,291 @@
+<div class="page session">
+  <div class="page-head">
+    @if (index() === null) {
+      <a routerLink="/" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+        ><app-icon name="back"
+      /></a>
+      <h1 tabindex="-1">{{ 'session.title' | transloco }}</h1>
+    } @else {
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="'session.changePeriod' | transloco"
+        (click)="go(null)"
+      >
+        <app-icon name="back" />
+      </button>
+      <h1 tabindex="-1" class="position">
+        @if (index() === 0) {
+          {{ 'session.title' | transloco }}
+        } @else {
+          {{ 'session.position' | transloco: { n: index(), total: items().length } }}
+        }
+      </h1>
+      <a routerLink="/" class="icon-btn" [attr.aria-label]="'session.close' | transloco"
+        ><app-icon name="close"
+      /></a>
+    }
+  </div>
+
+  @if (index() === null) {
+    <!-- Choose the period -->
+    <p class="muted">{{ 'session.intro' | transloco }}</p>
+    <section class="card stack" aria-labelledby="period-title">
+      <h2 id="period-title">{{ 'session.period' | transloco }}</h2>
+      <div class="chips" role="group" aria-labelledby="period-title">
+        @for (p of presets; track p) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="preset() === p"
+            (click)="pickPreset(p)"
+          >
+            {{ 'session.days' | transloco: { count: p } }}
+          </button>
+        }
+      </div>
+      <label class="field">
+        <span class="label">{{ 'session.from' | transloco }}</span>
+        <input
+          class="input"
+          type="date"
+          [max]="today"
+          [value]="fromDate()"
+          (change)="pickDate($any($event.target).value)"
+        />
+      </label>
+      <p class="muted small" aria-live="polite">
+        {{
+          items().length === 1
+            ? ('session.foundOne' | transloco)
+            : ('session.found' | transloco: { count: items().length })
+        }}
+      </p>
+    </section>
+    <button type="button" class="btn primary block big" (click)="go(0)">
+      {{ 'session.show' | transloco }}
+    </button>
+  } @else {
+    <div class="screen">
+      @if (index() === 0) {
+        <!-- Neutral summary: the period and plain counts -->
+        <p class="muted">{{ 'session.since' | transloco: { date: fromLabel() } }}</p>
+        <ul class="counts">
+          <li>
+            <b>{{ counts().entries }}</b>
+            {{
+              (counts().entries === 1 ? 'session.countEntriesOne' : 'session.countEntries')
+                | transloco
+            }}
+            @if (counts().unfinished) {
+              <span class="muted small"
+                >({{ 'session.countUnfinished' | transloco: { count: counts().unfinished } }})</span
+              >
+            }
+          </li>
+          <li>
+            <b>{{ counts().challenges }}</b>
+            {{
+              (counts().challenges === 1 ? 'session.countChallengesOne' : 'session.countChallenges')
+                | transloco
+            }}
+          </li>
+          <li>
+            <b>{{ counts().circles }}</b>
+            {{
+              (counts().circles === 1 ? 'session.countCirclesOne' : 'session.countCircles')
+                | transloco
+            }}
+          </li>
+        </ul>
+        @if (!items().length) {
+          <p class="muted">{{ 'session.empty' | transloco }}</p>
+        }
+      } @else if (current(); as it) {
+        @switch (it.kind) {
+          @case ('entry') {
+            @let e = it.entry;
+            <p class="muted small">
+              {{ 'session.kindEntry' | transloco }} · {{ when(e.occurredAt) }}
+              @if (e.incomplete) {
+                · <span class="badge">{{ 'fiveG.incomplete' | transloco }}</span>
+              }
+            </p>
+            <h2 class="screen-title" tabindex="-1">{{ e.event || '…' }}</h2>
+            @if (e.situationTags.length) {
+              <div class="chips">
+                @for (t of e.situationTags; track t) {
+                  <span class="badge">{{ t }}</span>
+                }
+              </div>
+            }
+
+            @if (e.thoughts.length) {
+              <h3>{{ 'fiveG.steps.thoughts.title' | transloco }}</h3>
+              <ul class="plain">
+                @for (t of e.thoughts; track t.id) {
+                  <li>
+                    {{ t.text }}
+                    <span class="muted"
+                      >· {{ 'home.belief' | transloco: { value: t.belief } }}</span
+                    >
+                  </li>
+                }
+              </ul>
+            }
+
+            <h3>{{ 'fiveG.steps.feelings.title' | transloco }}</h3>
+            <app-radar-chart [scores]="e.emotions" />
+            <ul class="feelings" aria-hidden="true">
+              @for (x of emotions; track x) {
+                <li>
+                  <app-emotion-shape [emotion]="x" />{{ 'emotions.' + x | transloco }}
+                  <b>{{ e.emotions[x] }}</b>
+                </li>
+              }
+            </ul>
+
+            @if (e.behaviour || e.behaviourTags.length) {
+              <h3>{{ 'fiveG.steps.behaviour.title' | transloco }}</h3>
+              @if (e.behaviour) {
+                <p class="text">{{ e.behaviour }}</p>
+              }
+              @if (e.behaviourTags.length) {
+                <div class="chips">
+                  @for (t of e.behaviourTags; track t) {
+                    <span class="badge">{{ t }}</span>
+                  }
+                </div>
+              }
+            }
+            @if (e.consequenceShort || e.consequenceLong) {
+              <h3>{{ 'fiveG.steps.consequences.title' | transloco }}</h3>
+              @if (e.consequenceShort) {
+                <p class="text">
+                  <span class="muted">{{ 'fiveG.steps.consequences.short' | transloco }}:</span>
+                  {{ e.consequenceShort }}
+                </p>
+              }
+              @if (e.consequenceLong) {
+                <p class="text">
+                  <span class="muted">{{ 'fiveG.steps.consequences.long' | transloco }}:</span>
+                  {{ e.consequenceLong }}
+                </p>
+              }
+            }
+
+            @for (c of it.challenges; track c.id) {
+              <section class="card sub">
+                <h3>{{ 'session.challenged' | transloco }}</h3>
+                <p class="text">{{ c.thoughtText }}</p>
+                <p class="belief">
+                  {{
+                    'challenge.beliefLine'
+                      | transloco: { before: c.beliefBefore, after: c.beliefAfter }
+                  }}
+                </p>
+                <p class="muted small">{{ 'challenge.summary.helpfulThought' | transloco }}</p>
+                <p class="text helpful">
+                  {{ c.helpfulThought }}
+                  <span class="muted"
+                    >· {{ 'home.belief' | transloco: { value: c.helpfulBelief } }}</span
+                  >
+                </p>
+              </section>
+            }
+
+            @for (k of it.circles; track k.id) {
+              <section class="card sub">
+                <h3>{{ 'circle.title' | transloco }}</h3>
+                <div class="row">
+                  <app-mini-rings [items]="k.items" [size]="56" />
+                  <span>{{ 'circle.counts' | transloco: counts4(k) }}</span>
+                </div>
+                @if (k.steps.length) {
+                  <ul class="plain steps">
+                    @for (s of k.steps; track s.id) {
+                      <li [class.done]="s.done">
+                        {{ s.text }}
+                        @if (s.done) {
+                          <span class="muted">· {{ 'circle.steps.done' | transloco }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </section>
+            }
+          }
+
+          @case ('challenge') {
+            @let c = it.challenge;
+            <p class="muted small">
+              {{ 'session.kindChallenge' | transloco }} · {{ when(c.createdAt) }}
+            </p>
+            <h2 class="screen-title" tabindex="-1">{{ c.thoughtText }}</h2>
+            <p class="belief">
+              {{
+                'challenge.beliefLine' | transloco: { before: c.beliefBefore, after: c.beliefAfter }
+              }}
+            </p>
+            <h3>{{ 'challenge.summary.helpfulThought' | transloco }}</h3>
+            <p class="text helpful">
+              {{ c.helpfulThought }}
+              <span class="muted"
+                >· {{ 'home.belief' | transloco: { value: c.helpfulBelief } }}</span
+              >
+            </p>
+            <h3>{{ 'challenge.summary.feelings' | transloco }}</h3>
+            <app-radar-chart [scores]="c.emotionsAfter" [before]="c.emotionsBefore" />
+          }
+
+          @case ('circle') {
+            @let k = it.circle;
+            <p class="muted small">
+              {{ 'session.kindCircle' | transloco }} · {{ when(k.createdAt) }}
+            </p>
+            <h2 class="screen-title" tabindex="-1">{{ k.topic || '…' }}</h2>
+            <app-circle-rings [items]="k.items" [size]="240" />
+            @for (r of rings; track r) {
+              @if (itemsIn(k, r).length) {
+                <h3>{{ 'circle.rings.' + r + '.name' | transloco }}</h3>
+                <ul class="plain">
+                  @for (i of itemsIn(k, r); track i.id) {
+                    <li>{{ i.text }}</li>
+                  }
+                </ul>
+              }
+            }
+            @if (k.steps.length) {
+              <h3>{{ 'circle.steps.title' | transloco }}</h3>
+              <ul class="plain steps">
+                @for (s of k.steps; track s.id) {
+                  <li [class.done]="s.done">
+                    {{ s.text }}
+                    @if (s.done) {
+                      <span class="muted">· {{ 'circle.steps.done' | transloco }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      }
+    </div>
+
+    <nav class="pager" [attr.aria-label]="'session.title' | transloco">
+      <button type="button" class="btn big" [disabled]="index() === 0" (click)="go(index()! - 1)">
+        {{ 'common.back' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="btn primary big"
+        [disabled]="index() === items().length"
+        (click)="go(index()! + 1)"
+      >
+        {{ 'common.next' | transloco }}
+      </button>
+    </nav>
+  }
+</div>

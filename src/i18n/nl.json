@@ -418,5 +418,32 @@
       "p2": "Je schrijft op wat er meespeelt en zet elk ding in een ring: wat je zelf in de hand hebt, waar je invloed op hebt, en wat buiten jou ligt.",
       "p3": "Daarna kun je één of twee stappen kiezen. Dat is optioneel."
     }
+  },
+  "session": {
+    "title": "Sessie-overzicht",
+    "intro": "Alles wat je in een periode deed, één onderdeel per scherm in grote letters, om samen met je behandelaar te bekijken. Er gaat niets de app uit.",
+    "period": "Periode",
+    "days": "Afgelopen {{count}} dagen",
+    "from": "Of vanaf datum",
+    "found": "{{count}} onderdelen in deze periode",
+    "foundOne": "1 onderdeel in deze periode",
+    "show": "Bekijken",
+    "since": "Sinds {{date}}",
+    "countEntries": "5G-schema's",
+    "countUnfinished": "{{count}} nog af te maken",
+    "countChallenges": "gedachten uitgedaagd",
+    "countCircles": "cirkels van invloed",
+    "empty": "Niets in deze periode.",
+    "position": "{{n}} van {{total}}",
+    "changePeriod": "Periode wijzigen",
+    "close": "Sluiten",
+    "kindEntry": "5G-schema",
+    "kindChallenge": "Uitgedaagde gedachte",
+    "kindCircle": "Cirkel van invloed",
+    "challenged": "Uitgedaagd",
+    "open": "Sessie-overzicht",
+    "countEntriesOne": "5G-schema",
+    "countChallengesOne": "gedachte uitgedaagd",
+    "countCirclesOne": "cirkel van invloed"
   }
 }
