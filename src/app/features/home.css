@@ -100,3 +100,8 @@ h3 + .links,
 .links + h3 {
   margin-top: 0.75rem;
 }
+
+.session-link {
+  margin-bottom: 1rem;
+  gap: 0.5rem;
+}

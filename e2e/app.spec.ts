@@ -301,3 +301,32 @@ test('behaviour labels can be renamed and added', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'scrolling' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'avoiding' })).toHaveCount(0);
 });
+
+test('session overview shows the period one item per screen', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Meeting ran late');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Session overview' }).click();
+  await expect(page.getByRole('heading', { name: 'Session overview' })).toBeVisible();
+  await expect(page.getByText('1 item in this period')).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Last 30 days' }).click();
+  await page.getByRole('button', { name: 'Show' }).click();
+
+  await expect(page.getByRole('listitem').filter({ hasText: 'thought record' })).toHaveText(
+    '1 thought record (1 still to finish)',
+  );
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: '1 of 1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Meeting ran late' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Close' }).click();
+  await expect(page.getByRole('link', { name: 'Session overview' })).toBeVisible();
+});

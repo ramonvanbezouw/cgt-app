@@ -62,6 +62,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/circle/editor').then((m) => m.CircleEditor),
   },
   {
+    path: 'session',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/session/overview').then((m) => m.SessionOverview),
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./features/settings').then((m) => m.SettingsPage),
   },

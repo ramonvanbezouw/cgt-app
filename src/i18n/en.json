@@ -418,5 +418,32 @@
       "p2": "You write down what plays a part and put each thing in a ring: what you control, what you can influence, and what lies outside you.",
       "p3": "Then you can choose one or two steps. That's optional."
     }
+  },
+  "session": {
+    "title": "Session overview",
+    "intro": "Everything you did in a period, one item per screen in large text, to look at together with your therapist. Nothing leaves the app.",
+    "period": "Period",
+    "days": "Last {{count}} days",
+    "from": "Or from date",
+    "found": "{{count}} items in this period",
+    "foundOne": "1 item in this period",
+    "show": "Show",
+    "since": "Since {{date}}",
+    "countEntries": "thought records",
+    "countUnfinished": "{{count}} still to finish",
+    "countChallenges": "thoughts challenged",
+    "countCircles": "circles of influence",
+    "empty": "Nothing in this period.",
+    "position": "{{n}} of {{total}}",
+    "changePeriod": "Change period",
+    "close": "Close",
+    "kindEntry": "Thought record",
+    "kindChallenge": "Challenged thought",
+    "kindCircle": "Circle of influence",
+    "challenged": "Challenged",
+    "open": "Session overview",
+    "countEntriesOne": "thought record",
+    "countChallengesOne": "thought challenged",
+    "countCirclesOne": "circle of influence"
   }
 }
