@@ -9,7 +9,8 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { EMOTIONS, HIGH_INTENSITY } from '../../core/models';
+import { Circle, EMOTIONS, HIGH_INTENSITY } from '../../core/models';
+import { countByRing, MiniRings } from '../../shared/circle-rings';
 import { SettingsService } from '../../core/settings.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { EmotionShape } from '../../shared/emotion-shape';
@@ -19,7 +20,7 @@ import { formatDateTime } from '../dates';
 
 @Component({
   selector: 'app-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, RadarChart, EmotionShape, ConfirmDialog],
+  imports: [RouterLink, TranslocoPipe, Icon, RadarChart, EmotionShape, ConfirmDialog, MiniRings],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `
@@ -68,6 +69,24 @@ import { formatDateTime } from '../dates';
     .feelings b {
       margin-left: auto;
     }
+    .circle-link {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.4rem 0;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .circle-link .what {
+      display: block;
+      font-weight: 600;
+    }
+    .circle-make {
+      flex-wrap: nowrap;
+    }
+    .grow {
+      flex: 1;
+    }
     .actions {
       justify-content: space-between;
       margin-top: 1rem;
@@ -93,6 +112,14 @@ export class Detail {
     const e = this.entry();
     return !!e && EMOTIONS.some((x) => e.emotions[x] >= HIGH_INTENSITY);
   });
+
+  protected counts(c: Circle) {
+    return countByRing(c.items);
+  }
+
+  protected doneCount(c: Circle): number {
+    return c.steps.filter((s) => s.done).length;
+  }
 
   protected async remove(): Promise<void> {
     const t = (k: string) => this.i18n.translate(k);

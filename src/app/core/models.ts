@@ -96,6 +96,36 @@ export interface Challenge {
   incomplete: boolean;
 }
 
+/** The three rings of the circle of influence, from the inside out. */
+export const RINGS = ['control', 'influence', 'none'] as const;
+export type Ring = (typeof RINGS)[number];
+
+export interface CircleItem {
+  id: string;
+  text: string;
+  ring: Ring;
+}
+
+/** A concrete step for one item in the control or influence ring. */
+export interface CircleStep {
+  id: string;
+  itemId: string;
+  text: string;
+  done: boolean;
+}
+
+export interface Circle {
+  id: string;
+  topic: string;
+  /** The 5G entry it started from, if any; its situation is the topic. */
+  entryId: string | null;
+  items: CircleItem[];
+  steps: CircleStep[];
+  createdAt: string;
+  updatedAt: string;
+  incomplete: boolean;
+}
+
 export type ThemePreference = 'auto' | 'light' | 'dark';
 export type Language = 'en' | 'nl';
 

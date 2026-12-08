@@ -143,3 +143,55 @@ describe('EntriesStore challenges', () => {
     expect(store.challenges()).toEqual([]);
   });
 });
+
+describe('EntriesStore circles', () => {
+  let store: EntriesStore;
+
+  beforeEach(async () => {
+    await idbClearAll();
+    const vault = TestBed.inject(VaultService);
+    store = TestBed.inject(EntriesStore);
+    await vault.init();
+    for (let i = 0; i < 50 && !store.loaded(); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+  });
+
+  it('takes the topic from the record it starts from', async () => {
+    const e = store.create({ event: 'Presentatie op werk' });
+    await store.save(e);
+    const c = store.createCircle(e);
+    expect(c.topic).toBe('Presentatie op werk');
+    expect(c.entryId).toBe(e.id);
+    await store.saveCircle(c);
+    expect(store.circlesFor(e.id).length).toBe(1);
+  });
+
+  it('drops steps for items that moved to "no influence" or were removed', async () => {
+    const c = store.createCircle();
+    await store.saveCircle({
+      ...c,
+      items: [
+        { id: 'a', text: 'Slides afmaken', ring: 'control' },
+        { id: 'b', text: 'Publiek', ring: 'none' },
+      ],
+      steps: [
+        { id: 's1', itemId: 'a', text: 'Vanavond', done: false },
+        { id: 's2', itemId: 'b', text: 'x', done: false },
+        { id: 's3', itemId: 'gone', text: 'y', done: false },
+      ],
+    });
+    expect(store.getCircle(c.id)!.steps.map((s) => s.id)).toEqual(['s1']);
+  });
+
+  it('keeps a circle when its record is deleted, without the link', async () => {
+    const e = store.create({ event: 'x' });
+    await store.save(e);
+    const c = store.createCircle(e);
+    await store.saveCircle(c);
+    await store.delete(e.id);
+    expect(store.getCircle(c.id)?.entryId).toBeNull();
+    expect(store.getCircle(c.id)?.topic).toBe('x');
+  });
+});

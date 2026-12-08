@@ -180,3 +180,61 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await page.getByRole('link', { name: /Presentation at work/ }).click();
   await expect(page.getByText('The original scores are locked')).toBeVisible();
 });
+
+test('makes a circle of influence from a record, with a step to tick off', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation at work');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await page.getByRole('link', { name: 'Make a circle' }).click();
+  await expect(page.getByRole('heading', { name: 'The circle of influence' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Presentation at work' })).toBeVisible();
+  const item = page.getByRole('textbox', { name: 'What plays a part?' });
+  const control = page.getByRole('button', { name: /^Control/ });
+  await expect(control).toBeDisabled();
+  await item.fill('Finish my slides');
+  await control.click();
+  await item.fill('How the audience reacts');
+  await page.getByRole('button', { name: /^Influence/ }).click();
+  await expect(
+    page.getByRole('img', { name: '1 control · 1 influence · 0 no influence' }),
+  ).toBeVisible();
+  await expectAccessible(page);
+
+  // That was the wrong ring: move it.
+  await page.getByRole('button', { name: 'Move: How the audience reacts' }).click();
+  const sheet = page.getByRole('dialog', { name: 'How the audience reacts' });
+  await sheet.getByRole('button', { name: /^No influence/ }).click();
+  await expectAccessible(page);
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(
+    page.getByRole('img', { name: '1 control · 0 influence · 1 no influence' }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: 'What will you do?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Finish my slides' }).click();
+  await page
+    .getByRole('textbox', { name: /What will you do\?: Finish my slides/ })
+    .fill('Tonight after dinner');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+
+  const tick = page.getByRole('button', { name: 'Done: Tonight after dinner' });
+  await expect(tick).toHaveAttribute('aria-pressed', 'false');
+  await tick.click();
+  await expect(tick).toHaveAttribute('aria-pressed', 'true');
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Circle', exact: true }).click();
+  await expect(page.getByText('1 of 1 steps done')).toBeVisible();
+  await page.getByRole('link', { name: 'Records' }).click();
+  await page.getByRole('link', { name: /Presentation at work/ }).click();
+  await expect(page.getByText('1 control · 0 influence · 1 no influence')).toBeVisible();
+});

@@ -318,3 +318,26 @@ input[type='range'] {
   color: var(--ink);
   font-weight: 600;
 }
+
+/* Circle of influence rings: inner to outer, distinguishable by lightness. */
+:root,
+[data-theme='light'] {
+  --ring-control: #3d7a80;
+  --ring-control-ink: #ffffff;
+  --ring-influence: #b8d7d9;
+  --ring-influence-ink: #1f2629;
+  --ring-influence-dot: #24585d;
+  --ring-none: #e6e9e5;
+  --ring-none-ink: #1f2629;
+  --ring-none-dot: #5c666b;
+}
+[data-theme='dark'] {
+  --ring-control: #86c0c4;
+  --ring-control-ink: #0f1416;
+  --ring-influence: #2f5559;
+  --ring-influence-ink: #e7ebec;
+  --ring-influence-dot: #bfe0e2;
+  --ring-none: #262d30;
+  --ring-none-ink: #e7ebec;
+  --ring-none-dot: #a3adb1;
+}

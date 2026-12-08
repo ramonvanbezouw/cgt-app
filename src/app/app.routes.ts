@@ -40,8 +40,26 @@ export const routes: Routes = [
   },
   {
     path: 'circle',
-    data: { tool: 'circle' },
-    loadComponent: () => import('./features/soon').then((m) => m.Soon),
+    loadComponent: () => import('./features/circle/list').then((m) => m.CircleList),
+  },
+  {
+    path: 'circle/new',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/circle/editor').then((m) => m.CircleEditor),
+  },
+  {
+    path: 'circle/new/:entryId',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/circle/editor').then((m) => m.CircleEditor),
+  },
+  {
+    path: 'circle/:id',
+    loadComponent: () => import('./features/circle/view').then((m) => m.CircleView),
+  },
+  {
+    path: 'circle/:id/edit',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/circle/editor').then((m) => m.CircleEditor),
   },
   {
     path: 'settings',
