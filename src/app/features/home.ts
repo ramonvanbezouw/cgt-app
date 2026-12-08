@@ -6,6 +6,7 @@ import { strongestEmotion } from '../core/models';
 import { SettingsService } from '../core/settings.service';
 import { EmotionShape } from '../shared/emotion-shape';
 import { Icon } from '../shared/icon';
+import { MoodEditor } from '../shared/mood-editor';
 import { localDayKey } from './dates';
 
 /**
@@ -14,7 +15,7 @@ import { localDayKey } from './dates';
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslocoPipe, EmotionShape, Icon],
+  imports: [RouterLink, TranslocoPipe, EmotionShape, Icon, MoodEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -22,6 +23,9 @@ import { localDayKey } from './dates';
 export class Home {
   private readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
+
+  protected readonly today = localDayKey(new Date());
+  protected readonly todayMood = computed(() => this.store.getMood(this.today));
 
   protected readonly hasEntries = computed(() => this.store.entries().length > 0);
 
@@ -48,12 +52,14 @@ export class Home {
         day: d.getDate(),
         label: long.format(d),
         dots,
+        mood: this.store.getMood(localDayKey(d))?.score ?? null,
         today: i === 0,
       });
     }
     return days;
   });
 
+  protected readonly weekHasMood = computed(() => this.week().some((d) => d.mood !== null));
   protected readonly weekCount = computed(() => this.week().reduce((n, d) => n + d.dots.length, 0));
 
   protected readonly toChallenge = computed(() => this.store.toChallenge().slice(0, 5));

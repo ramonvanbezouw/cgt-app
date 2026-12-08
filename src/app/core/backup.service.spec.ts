@@ -87,6 +87,19 @@ describe('BackupService', () => {
     expect(store.behaviourTags()).toEqual(['vluchten', 'praten']);
   });
 
+  it('includes mood scores', async () => {
+    await store.saveMood({ date: '2026-12-08', score: 7, areas: { thuis: 8 }, note: 'fijn' });
+    const data = await backup.decrypt(await backup.buildFile());
+    expect(data.moods?.[0]).toEqual(expect.objectContaining({ date: '2026-12-08', score: 7 }));
+    await store.deleteMood('2026-12-08');
+    await backup.restore(data);
+    for (let i = 0; i < 20 && !store.getMood('2026-12-08'); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.getMood('2026-12-08')?.areas).toEqual({ thuis: 8 });
+  });
+
   it('rejects files that are not a Cogito backup', () => {
     expect(() => backup.parse('nope')).toThrow(BackupError);
     expect(() => backup.parse('{"app":"other"}')).toThrow(BackupError);

@@ -7,6 +7,7 @@ import { SettingsService } from '../../core/settings.service';
 import { CircleRings, countByRing, MiniRings } from '../../shared/circle-rings';
 import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
+import { MoodChart } from '../../shared/mood-chart';
 import { RadarChart } from '../../shared/radar-chart';
 import { formatDateTime, localDayKey } from '../dates';
 import { daysBack, sessionCounts, sessionItems } from './items';
@@ -17,13 +18,22 @@ import { daysBack, sessionCounts, sessionItems } from './items';
  */
 @Component({
   selector: 'app-session-overview',
-  imports: [RouterLink, TranslocoPipe, Icon, RadarChart, EmotionShape, CircleRings, MiniRings],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    Icon,
+    RadarChart,
+    EmotionShape,
+    CircleRings,
+    MiniRings,
+    MoodChart,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './overview.html',
   styleUrl: './overview.css',
 })
 export class SessionOverview {
-  private readonly store = inject(EntriesStore);
+  protected readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
 
   protected readonly presets = [7, 14, 30];
@@ -47,6 +57,11 @@ export class SessionOverview {
     sessionItems(this.store.entries(), this.store.challenges(), this.store.circles(), this.from()),
   );
   protected readonly counts = computed(() => sessionCounts(this.items()));
+  protected readonly moods = this.store.moods;
+  protected readonly moodDays = computed(() => {
+    const from = localDayKey(this.from());
+    return this.store.moods().filter((m) => m.date >= from).length;
+  });
   protected readonly current = computed(() => {
     const i = this.index();
     return i ? this.items()[i - 1] : null;

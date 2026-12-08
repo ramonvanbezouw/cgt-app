@@ -61,6 +61,11 @@ export const routes: Routes = [
     data: { fullscreen: true },
     loadComponent: () => import('./features/circle/editor').then((m) => m.CircleEditor),
   },
+  { path: 'mood', loadComponent: () => import('./features/mood/diary').then((m) => m.MoodDiary) },
+  {
+    path: 'mood/:date',
+    loadComponent: () => import('./features/mood/diary').then((m) => m.MoodDiary),
+  },
   {
     path: 'session',
     data: { fullscreen: true },

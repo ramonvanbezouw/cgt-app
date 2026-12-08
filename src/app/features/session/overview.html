@@ -98,7 +98,15 @@
             }}
           </li>
         </ul>
-        @if (!items().length) {
+        @if (moodDays()) {
+          <h3>{{ 'mood.title' | transloco }}</h3>
+          <p class="muted small">
+            {{ moodDays() }}
+            {{ (moodDays() === 1 ? 'mood.countDaysOne' : 'mood.countDays') | transloco }}
+          </p>
+          <app-mood-chart [moods]="moods()" [from]="from()" />
+        }
+        @if (!items().length && !moodDays()) {
           <p class="muted">{{ 'session.empty' | transloco }}</p>
         }
       } @else if (current(); as it) {

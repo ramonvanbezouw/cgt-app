@@ -330,3 +330,24 @@ test('session overview shows the period one item per screen', async ({ page }) =
   await page.getByRole('link', { name: 'Close' }).click();
   await expect(page.getByRole('link', { name: 'Session overview' })).toBeVisible();
 });
+
+test('scores the mood of today, with an area and a note', async ({ page }) => {
+  await startApp(page);
+  const card = page.getByRole('region', { name: 'Mood today' });
+  await card.getByRole('slider', { name: /How is your mood/ }).fill('3');
+  await card.getByText('Per area and a note').click();
+  await card.getByRole('button', { name: 'work', exact: true }).click();
+  await card.getByRole('slider', { name: /work/ }).fill('2');
+  await card.getByRole('textbox', { name: 'Note' }).fill('Long day');
+  await expectAccessible(page);
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(card.getByText('Long day')).toBeVisible();
+  await expect(page.getByRole('list').getByText(/mood 3$/)).toBeAttached();
+
+  await card.getByRole('link', { name: 'Mood diary' }).click();
+  await expect(page.getByRole('heading', { name: 'Mood diary' })).toBeVisible();
+  // Re-opening the day starts at the earlier score.
+  await expect(page.getByRole('slider', { name: /How is your mood/ })).toHaveValue('3');
+  await page.getByRole('button', { name: 'work', exact: true }).last().click();
+  await expectAccessible(page);
+});
