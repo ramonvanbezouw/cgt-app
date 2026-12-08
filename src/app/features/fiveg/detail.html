@@ -1,0 +1,111 @@
+<div class="page">
+  <div class="page-head">
+    <a routerLink="/5g" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    <h1 tabindex="-1">{{ 'fiveG.title' | transloco }}</h1>
+    @if (entry()) {
+      <a
+        [routerLink]="['/5g', id(), 'edit']"
+        class="icon-btn"
+        [attr.aria-label]="'common.edit' | transloco"
+      >
+        <app-icon name="edit" />
+      </a>
+    }
+  </div>
+
+  @if (entry(); as e) {
+    @if (e.incomplete) {
+      <div class="notice row">
+        <span class="badge">{{ 'fiveG.incomplete' | transloco }}</span>
+        <a [routerLink]="['/5g', e.id, 'complete']" class="btn primary">{{
+          'fiveG.detail.complete' | transloco
+        }}</a>
+      </div>
+    }
+
+    <section class="card">
+      <p class="muted small">{{ when() }}</p>
+      <p class="event">{{ e.event }}</p>
+      @if (e.situationTags.length) {
+        <div class="chips">
+          @for (t of e.situationTags; track t) {
+            <span class="badge">{{ t }}</span>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="feelings-title">
+      <h2 id="feelings-title">{{ 'fiveG.steps.feelings.title' | transloco }}</h2>
+      <app-radar-chart [scores]="e.emotions" />
+      <ul class="feelings" aria-hidden="true">
+        @for (x of emotions; track x) {
+          <li>
+            <app-emotion-shape [emotion]="x" />{{ 'emotions.' + x | transloco }}
+            <b>{{ e.emotions[x] }}</b>
+          </li>
+        }
+      </ul>
+      @if (strong()) {
+        <p class="notice small help-line">
+          {{ 'fiveG.detail.helpLine' | transloco }}
+          <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+        </p>
+      }
+      @if (e.scoresLocked) {
+        <p class="muted small">{{ 'fiveG.detail.lockedScores' | transloco }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <dl>
+        @if (e.thoughts.length) {
+          <dt>{{ 'fiveG.steps.thoughts.title' | transloco }}</dt>
+          <dd>
+            <ul class="thoughts">
+              @for (t of e.thoughts; track t.id) {
+                <li>
+                  {{ t.text }}
+                  <span class="muted small"
+                    >· {{ 'home.belief' | transloco: { value: t.belief } }}</span
+                  >
+                </li>
+              }
+            </ul>
+          </dd>
+        }
+        @if (e.behaviour || e.behaviourTags.length) {
+          <dt>{{ 'fiveG.steps.behaviour.title' | transloco }}</dt>
+          <dd>
+            {{ e.behaviour }}
+            @if (e.behaviourTags.length) {
+              <div class="chips">
+                @for (t of e.behaviourTags; track t) {
+                  <span class="badge">{{ 'behaviourTags.' + t | transloco }}</span>
+                }
+              </div>
+            }
+          </dd>
+        }
+        @if (e.consequenceShort) {
+          <dt>{{ 'fiveG.steps.consequences.short' | transloco }}</dt>
+          <dd>{{ e.consequenceShort }}</dd>
+        }
+        @if (e.consequenceLong) {
+          <dt>{{ 'fiveG.steps.consequences.long' | transloco }}</dt>
+          <dd>{{ e.consequenceLong }}</dd>
+        }
+      </dl>
+    </section>
+
+    <div class="row actions">
+      <button type="button" class="btn ghost danger" (click)="remove()">
+        <app-icon name="trash" />{{ 'common.delete' | transloco }}
+      </button>
+      <a routerLink="/help" class="btn ghost">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+    </div>
+  }
+  <app-confirm-dialog />
+</div>

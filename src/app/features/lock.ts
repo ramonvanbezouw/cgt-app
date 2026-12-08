@@ -1,0 +1,91 @@
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { SettingsService } from '../core/settings.service';
+import { VaultService } from '../core/storage/vault.service';
+import { ConfirmDialog } from '../shared/confirm-dialog';
+
+@Component({
+  selector: 'app-lock',
+  imports: [TranslocoPipe, ConfirmDialog],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <main class="page lock">
+      <img src="favicon.svg" alt="" width="72" height="72" />
+      <h1>{{ 'lock.title' | transloco }}</h1>
+      <form (submit)="$event.preventDefault(); submit(pin.value)">
+        <label class="field">
+          <span class="label">{{ 'lock.label' | transloco }}</span>
+          <input
+            #pin
+            class="input"
+            type="password"
+            autocomplete="current-password"
+            autofocus
+            [attr.aria-invalid]="wrong()"
+            aria-describedby="lock-error"
+            (input)="wrong.set(false)"
+          />
+        </label>
+        <p id="lock-error" class="error" aria-live="polite">
+          @if (wrong()) {
+            {{ 'lock.wrong' | transloco }}
+          }
+        </p>
+        <button class="btn primary block" [disabled]="busy()">
+          {{ 'lock.unlock' | transloco }}
+        </button>
+      </form>
+      <p class="muted small forgot">{{ 'lock.forgot' | transloco }}</p>
+      <button type="button" class="btn ghost danger" (click)="reset()">
+        {{ 'lock.reset' | transloco }}
+      </button>
+      <app-confirm-dialog />
+    </main>
+  `,
+  styles: `
+    .lock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 15vh;
+    }
+    form {
+      width: 100%;
+      max-width: 20rem;
+      text-align: left;
+    }
+    .error {
+      min-height: 1.5em;
+      color: var(--danger);
+      margin: 0.25rem 0;
+    }
+    .forgot {
+      margin-top: 2rem;
+      max-width: 24rem;
+    }
+  `,
+})
+export class LockScreen {
+  private readonly vault = inject(VaultService);
+  private readonly settings = inject(SettingsService);
+  private readonly i18n = inject(TranslocoService);
+  private readonly confirm = viewChild.required(ConfirmDialog);
+  protected readonly wrong = signal(false);
+  protected readonly busy = signal(false);
+
+  protected async submit(secret: string): Promise<void> {
+    if (!secret) return;
+    this.busy.set(true);
+    const ok = await this.vault.unlock(secret);
+    this.busy.set(false);
+    this.wrong.set(!ok);
+  }
+
+  protected async reset(): Promise<void> {
+    const t = (k: string) => this.i18n.translate(k);
+    if (!(await this.confirm().ask(t('lock.confirmReset'), t('common.delete'), true))) return;
+    await this.vault.wipe();
+    await this.settings.reset();
+  }
+}

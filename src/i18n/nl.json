@@ -1,0 +1,220 @@
+{
+  "app": {
+    "name": "Cogito"
+  },
+  "common": {
+    "next": "Volgende",
+    "back": "Vorige",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "delete": "Verwijderen",
+    "edit": "Bewerken",
+    "done": "Klaar",
+    "add": "Toevoegen",
+    "remove": "Weghalen",
+    "help": "Uitleg",
+    "skip": "Overslaan",
+    "optional": "optioneel",
+    "backTo": "Terug"
+  },
+  "nav": {
+    "home": "Overzicht",
+    "fiveG": "5G",
+    "challenge": "Uitdagen",
+    "circle": "Cirkel",
+    "settings": "Instellingen"
+  },
+  "emotions": {
+    "ashamed": "Beschaamd",
+    "afraid": "Bang",
+    "sad": "Bedroefd",
+    "angry": "Boos",
+    "happy": "Blij"
+  },
+  "behaviourTags": {
+    "avoiding": "vermijden",
+    "worrying": "piekeren",
+    "distracting": "afleiden",
+    "seekingSupport": "steun zoeken"
+  },
+  "home": {
+    "newEntry": "Nieuw 5G-schema",
+    "quickNote": "Snel noteren",
+    "last7Days": "Afgelopen 7 dagen",
+    "entryCount": "{{count}} schema's",
+    "entryCountOne": "1 schema",
+    "noneThisWeek": "Nog geen schema's deze week.",
+    "thoughts": "Gedachten",
+    "stillToChallenge": "Nog uitdagen",
+    "belief": "geloof {{value}}%",
+    "nothingToChallenge": "Gedachten die je sterk gelooft (60% of meer) verschijnen hier.",
+    "unfinished": "Nog afmaken",
+    "emptyTitle": "Welkom bij Cogito",
+    "emptyText": "Schrijf een moment op dat je bezighield. Fijne momenten tellen ook.",
+    "legend": "Kleur en vorm tonen het sterkste gevoel van elk schema."
+  },
+  "fiveG": {
+    "title": "5G-schema",
+    "listTitle": "Je schema's",
+    "search": "Zoeken in je schema's",
+    "filterSituation": "Situatie",
+    "filterBehaviour": "Gedrag",
+    "all": "Alles",
+    "empty": "Nog geen schema's. Fijne momenten tellen ook.",
+    "noResults": "Geen schema's gevonden met deze filters.",
+    "incomplete": "Nog afmaken",
+    "stepOf": "Stap {{step}} van {{total}}",
+    "finish": "Afronden",
+    "summary": "Overzicht",
+    "steps": {
+      "event": {
+        "title": "Gebeurtenis",
+        "hint": "Wat gebeurde er? Beschrijf het feitelijk, zoals een camera het zou zien.",
+        "help": "De gebeurtenis is de situatie zelf: wat er gebeurde, waar en met wie. Nog zonder je mening of uitleg; die komen bij gedachten.",
+        "placeholder": "Bijvoorbeeld: mijn leidinggevende verzette ons overleg",
+        "when": "Wanneer",
+        "tags": "Situatie",
+        "newTag": "Nieuwe situatie"
+      },
+      "thoughts": {
+        "title": "Gedachten",
+        "hint": "Wat ging er door je heen? Schrijf elke gedachte apart op.",
+        "help": "Gedachten zijn wat je tegen jezelf zei over de gebeurtenis. Geef bij elke gedachte aan hoe sterk je hem op dat moment geloofde, van 0 tot 100%.",
+        "placeholder": "Bijvoorbeeld: ze vindt mijn werk niet goed genoeg",
+        "add": "Gedachte toevoegen",
+        "belief": "Hoe sterk geloof je dit?",
+        "none": "Nog geen gedachten."
+      },
+      "feelings": {
+        "title": "Gevoelens",
+        "hint": "Hoe sterk voelde je elk gevoel? 0 betekent: niet gevoeld.",
+        "help": "De vijf basisgevoelens zijn bang, boos, bedroefd, blij en beschaamd. Geef elk gevoel een score van 0 tot 10. Meerdere gevoelens tegelijk is heel gewoon."
+      },
+      "behaviour": {
+        "title": "Gedrag",
+        "hint": "Wat deed je? Of wat liet je juist na?",
+        "help": "Gedrag is wat je deed als gevolg van je gedachten en gevoelens. De labels zijn optioneel en helpen je later filteren.",
+        "placeholder": "Bijvoorbeeld: collega's ontweken en vroeg naar huis",
+        "tags": "Labels"
+      },
+      "consequences": {
+        "title": "Gevolgen",
+        "hint": "Wat leverde je gedrag op?",
+        "help": "Op korte termijn voelt gedrag vaak goed, zoals opluchting na vermijden. Op lange termijn kan het juist tegenwerken. Die vergelijking is vaak het inzicht.",
+        "short": "Korte termijn",
+        "long": "Lange termijn",
+        "shortPlaceholder": "Bijvoorbeeld: even opgelucht",
+        "longPlaceholder": "Bijvoorbeeld: meer piekeren over het gesprek"
+      }
+    },
+    "quick": {
+      "title": "Snel noteren",
+      "hint": "Schrijf alleen op wat er gebeurde en hoe je je voelde. De rest maak je later af."
+    },
+    "detail": {
+      "confirmDelete": "Dit schema verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "complete": "Afmaken",
+      "lockedScores": "De oorspronkelijke scores staan vast omdat je een gedachte uit dit schema hebt uitgedaagd.",
+      "helpLine": "Sterke gevoelens? Praat met iemand die je vertrouwt.",
+      "helpLink": "Hulp nodig?"
+    },
+    "intro": {
+      "title": "Het 5G-schema",
+      "p1": "Met een 5G-schema ontrafel je een moment dat je bezighield, in vijf stappen: gebeurtenis, gedachten, gevoelens, gedrag en gevolgen.",
+      "p2": "Het idee: niet de gebeurtenis zelf, maar je gedachten erover bepalen grotendeels hoe je je voelt en wat je doet.",
+      "p3": "Vul het zo snel mogelijk na het moment in. Kort mag, en fijne momenten tellen ook."
+    }
+  },
+  "soon": {
+    "challengeTitle": "Gedachten uitdagen",
+    "circleTitle": "Cirkel van invloed",
+    "text": "Komt in een volgende versie."
+  },
+  "help": {
+    "title": "Hulp nodig?",
+    "lead": "Praat met iemand die je kent en vertrouwt. Je hoeft het niet alleen te doen.",
+    "fallback": "Is er nu niemand?",
+    "line113": "113 Zelfmoordpreventie: bel 113 of gratis 0800-0113, of chat via 113.nl. Dag en nacht bereikbaar.",
+    "gp": "Je huisarts, of buiten kantoortijd de huisartsenpost.",
+    "emergency": "In een noodsituatie: bel 112.",
+    "note": "Cogito belt of verstuurt nooit iets voor je."
+  },
+  "welcome": {
+    "title": "Welkom bij Cogito",
+    "local": "Alles blijft op dit apparaat. Er gaat niets naar internet.",
+    "disclaimer": "Cogito ondersteunt je oefeningen, maar vervangt geen behandeling.",
+    "installTitle": "Zet Cogito op je beginscherm",
+    "installText": "Zo werkt de app offline en blijven je gegevens bewaard. Op een iPhone kan Safari gegevens van websites wissen die je 7 dagen niet gebruikt; een geïnstalleerde app heeft daar geen last van.",
+    "installIos": "iPhone: tik op Deel en kies 'Zet op beginscherm'.",
+    "installAndroid": "Android: open het menu en kies 'App installeren'.",
+    "start": "Beginnen"
+  },
+  "lock": {
+    "title": "Cogito is vergrendeld",
+    "label": "Pincode of wachtwoord",
+    "unlock": "Ontgrendelen",
+    "wrong": "Dat klopt niet. Probeer het opnieuw.",
+    "forgot": "Vergeten? Dan zijn je gegevens niet terug te halen. Je kunt Cogito wel leegmaken en opnieuw beginnen, of een back-up terugzetten.",
+    "reset": "Alles wissen en opnieuw beginnen",
+    "confirmReset": "Weet je het zeker? Alle gegevens op dit apparaat worden definitief gewist."
+  },
+  "settings": {
+    "title": "Instellingen",
+    "appearance": "Weergave",
+    "theme": "Thema",
+    "themeAuto": "Automatisch",
+    "themeLight": "Licht",
+    "themeDark": "Donker",
+    "language": "Taal",
+    "security": "Pincode",
+    "pinOff": "Geen pincode ingesteld.",
+    "pinOn": "Cogito is beveiligd met een pincode.",
+    "setPin": "Pincode instellen",
+    "changePin": "Pincode wijzigen",
+    "removePin": "Pincode weghalen",
+    "newPin": "Nieuwe pincode of wachtwoord",
+    "repeatPin": "Herhaal",
+    "pinMismatch": "De twee invoeren zijn niet gelijk.",
+    "pinTooShort": "Gebruik minstens 4 tekens.",
+    "pinWarning": "Let op: vergeet je je pincode, dan zijn je gegevens niet terug te halen. Er is geen herstelcode. Een korte pincode houdt nieuwsgierige blikken tegen; een lang wachtwoord beschermt ook als iemand de gegevens van je apparaat kopieert.",
+    "autoLock": "Vergrendelen na",
+    "autoLockNow": "Direct",
+    "autoLockMin": "{{n}} min",
+    "tags": "Situaties",
+    "tagsHint": "Labels voor de situaties in je schema's.",
+    "renameTag": "Naam wijzigen",
+    "newTag": "Nieuwe situatie",
+    "backup": "Back-up",
+    "backupHint": "Een back-up is een bestand dat je zelf bewaart. Het verlaat de app, dus bewaar het op een veilige plek. Met een pincode is het bestand versleuteld.",
+    "lastBackup": "Laatste back-up: {{date}}",
+    "noBackup": "Nog geen back-up gemaakt.",
+    "export": "Back-up maken",
+    "import": "Back-up terugzetten",
+    "importConfirm": "Terugzetten vervangt alle huidige gegevens door die uit de back-up. Doorgaan?",
+    "importSecret": "Deze back-up is versleuteld. Vul de pincode in die je toen gebruikte.",
+    "importInvalid": "Dit is geen geldige Cogito-back-up.",
+    "importWrong": "Die pincode past niet bij deze back-up.",
+    "importDone": "Back-up teruggezet.",
+    "reminder": "Herinnering",
+    "reminderHint": "Optioneel. Cogito kan geen meldingen sturen zonder server, maar je kunt een terugkerende herinnering in je eigen agenda zetten.",
+    "reminderTime": "Tijd",
+    "reminderTitle": "Even stilstaan",
+    "reminderAdd": "Toevoegen aan agenda",
+    "privacy": "Privacy",
+    "privacyText": "Alles blijft op dit apparaat. Cogito heeft geen server, geen account en geen analytics, en verstuurt niets. Wis je de gegevens van je browser of de app, dan ben je alles kwijt, tenzij je een back-up hebt.",
+    "wipe": "Alle gegevens wissen",
+    "wipeConfirm": "Alle schema's en instellingen op dit apparaat worden definitief gewist. Weet je het zeker?",
+    "about": "Over Cogito",
+    "disclaimer": "Cogito ondersteunt je oefeningen, maar vervangt geen behandeling."
+  },
+  "update": {
+    "ready": "Nieuwe versie beschikbaar.",
+    "apply": "Bijwerken"
+  },
+  "a11y": {
+    "skip": "Naar inhoud",
+    "radar": "Gevoelens: {{list}}",
+    "strongest": "Sterkste gevoel: {{emotion}}"
+  }
+}

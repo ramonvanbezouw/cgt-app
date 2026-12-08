@@ -1,0 +1,82 @@
+.spacer {
+  flex: 1;
+}
+.between {
+  justify-content: space-between;
+}
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.actions .big {
+  flex: 1;
+  min-height: 64px;
+  font-size: 1.1rem;
+  border-radius: 1rem;
+}
+.actions .quick {
+  border-radius: 1rem;
+  min-height: 64px;
+  font-size: 0.95rem;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.4rem 0;
+  border-radius: 0.75rem;
+  min-height: 6.5rem;
+}
+.week li.today {
+  background: var(--today);
+}
+.wd {
+  font-size: 0.75rem;
+  color: var(--soft);
+  text-transform: capitalize;
+}
+.dn {
+  font-weight: 700;
+}
+.dots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-top: 0.25rem;
+}
+.none {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--soft);
+}
+.legend {
+  margin: 0.5rem 0 0;
+}
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.links li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.links li:first-child {
+  border-top: none;
+}
+.links a {
+  color: var(--ink);
+  text-decoration-color: var(--line);
+}

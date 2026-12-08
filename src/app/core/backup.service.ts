@@ -1,0 +1,100 @@
+import { Injectable, inject } from '@angular/core';
+import { EntriesStore, ENTRY_PREFIX, TAGS_KEY } from './entries.store';
+import { FiveGEntry } from './models';
+import { SettingsService } from './settings.service';
+import { Sealed, deriveKey, open, seal } from './storage/crypto';
+import { VaultService } from './storage/vault.service';
+
+export interface BackupData {
+  entries: FiveGEntry[];
+  tags: string[];
+}
+
+interface BackupFileBase {
+  app: 'cogito';
+  format: 1;
+  exportedAt: string;
+}
+interface PlainBackup extends BackupFileBase {
+  encrypted: false;
+  data: BackupData;
+}
+interface EncryptedBackup extends BackupFileBase {
+  encrypted: true;
+  salt: string;
+  iterations: number;
+  sealed: Sealed;
+}
+export type BackupFile = PlainBackup | EncryptedBackup;
+
+export class BackupError extends Error {
+  constructor(readonly reason: 'invalid' | 'needsSecret' | 'wrongSecret') {
+    super(reason);
+  }
+}
+
+/**
+ * Backups are a file the user saves and keeps themselves. When a pincode is set, the file is
+ * encrypted with the same key, so it can only be restored with that pincode.
+ */
+@Injectable({ providedIn: 'root' })
+export class BackupService {
+  private readonly vault = inject(VaultService);
+  private readonly store = inject(EntriesStore);
+  private readonly settings = inject(SettingsService);
+
+  async buildFile(): Promise<BackupFile> {
+    const data: BackupData = this.store.snapshot();
+    const base: BackupFileBase = { app: 'cogito', format: 1, exportedAt: new Date().toISOString() };
+    const key = this.vault.currentKey();
+    const params = await this.vault.lockParams();
+    if (key && params) {
+      return { ...base, encrypted: true, ...params, sealed: await seal(key, data) };
+    }
+    return { ...base, encrypted: false, data };
+  }
+
+  async download(): Promise<void> {
+    const file = await this.buildFile();
+    const blob = new Blob([JSON.stringify(file)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cogito-backup-${file.exportedAt.slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await this.settings.update({ lastBackupAt: file.exportedAt });
+  }
+
+  parse(text: string): BackupFile {
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new BackupError('invalid');
+    }
+    const f = json as Partial<BackupFile>;
+    if (f?.app !== 'cogito' || f.format !== 1) throw new BackupError('invalid');
+    return f as BackupFile;
+  }
+
+  async decrypt(file: BackupFile, secret?: string): Promise<BackupData> {
+    if (!file.encrypted) return file.data;
+    if (!secret) throw new BackupError('needsSecret');
+    try {
+      const key = await deriveKey(secret, { salt: file.salt, iterations: file.iterations });
+      return await open<BackupData>(key, file.sealed);
+    } catch {
+      throw new BackupError('wrongSecret');
+    }
+  }
+
+  /** Replaces all current data with the backup's content. */
+  async restore(data: BackupData): Promise<void> {
+    if (!Array.isArray(data.entries) || !Array.isArray(data.tags)) throw new BackupError('invalid');
+    const items = new Map<string, unknown>();
+    for (const e of data.entries) items.set(ENTRY_PREFIX + e.id, e);
+    items.set(TAGS_KEY, data.tags);
+    await this.vault.replaceAll(items);
+  }
+}
