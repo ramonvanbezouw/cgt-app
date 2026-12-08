@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
+import { UPDATED_FLAG } from './storage/vault.service';
 
 /** Set at build time with `ng build --define`; absent in local and test builds. */
 declare const BUILD_ID: string | undefined;
@@ -48,6 +49,11 @@ export class UpdateService {
 
   async apply(): Promise<void> {
     await this.sw.activateUpdate();
+    try {
+      sessionStorage.setItem(UPDATED_FLAG, '1');
+    } catch {
+      // Without session storage the lock screen just won't mention the update.
+    }
     location.reload();
   }
 }

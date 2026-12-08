@@ -151,6 +151,9 @@
   },
   "lock": {
     "title": "Cogito is vergrendeld",
+    "afterUpdate": "Cogito is net bijgewerkt. Vul je pincode in om verder te gaan waar je was.",
+    "afterBackground": "Vergrendeld omdat Cogito {{minutes}} min of langer op de achtergrond stond.",
+    "afterBackgroundNow": "Vergrendeld omdat Cogito naar de achtergrond ging.",
     "label": "Pincode of wachtwoord",
     "unlock": "Ontgrendelen",
     "wrong": "Dat klopt niet. Probeer het opnieuw.",

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { idbClearAll, idbEntries } from './idb';
 import { isSealed } from './crypto';
-import { VaultService } from './vault.service';
+import { UPDATED_FLAG, VaultService } from './vault.service';
 
 describe('VaultService', () => {
   let vault: VaultService;
@@ -31,6 +31,21 @@ describe('VaultService', () => {
     expect(vault.state()).toBe('locked');
     expect(await vault.unlock('2468')).toBe(true);
     expect(await vault.read('a')).toEqual({ secret: 'piekeren' });
+  }, 30_000);
+
+  it('remembers why it locked: on start, after an update, or after time in the background', async () => {
+    await vault.setPin('2468');
+    await vault.init();
+    expect(vault.lockReason()).toBe('start');
+
+    sessionStorage.setItem(UPDATED_FLAG, '1');
+    await vault.init();
+    expect(vault.lockReason()).toBe('update');
+    expect(sessionStorage.getItem(UPDATED_FLAG)).toBeNull();
+
+    await vault.unlock('2468');
+    vault.lock();
+    expect(vault.lockReason()).toBe('background');
   }, 30_000);
 
   it('stores records unencrypted again after removing the pincode', async () => {

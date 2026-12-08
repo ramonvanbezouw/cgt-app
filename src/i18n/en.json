@@ -151,6 +151,9 @@
   },
   "lock": {
     "title": "Cogito is locked",
+    "afterUpdate": "Cogito has just been updated. Enter your pincode to carry on where you were.",
+    "afterBackground": "Locked because Cogito was in the background for {{minutes}} min or longer.",
+    "afterBackgroundNow": "Locked because Cogito went to the background.",
     "label": "Pincode or password",
     "unlock": "Unlock",
     "wrong": "That's not right. Try again.",

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { SettingsService } from '../core/settings.service';
 import { VaultService } from '../core/storage/vault.service';
@@ -12,6 +12,19 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
     <main class="page lock">
       <img src="favicon.svg" alt="" width="72" height="72" />
       <h1>{{ 'lock.title' | transloco }}</h1>
+      @switch (vault.lockReason()) {
+        @case ('update') {
+          <p class="muted reason">{{ 'lock.afterUpdate' | transloco }}</p>
+        }
+        @case ('background') {
+          <p class="muted reason">
+            {{
+              (minutes() === 0 ? 'lock.afterBackgroundNow' : 'lock.afterBackground')
+                | transloco: { minutes: minutes() }
+            }}
+          </p>
+        }
+      }
       <form (submit)="$event.preventDefault(); submit(pin.value)">
         <label class="field">
           <span class="label">{{ 'lock.label' | transloco }}</span>
@@ -50,6 +63,10 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
       text-align: center;
       padding-top: 15vh;
     }
+    .reason {
+      max-width: 20rem;
+      margin-top: 0;
+    }
     form {
       width: 100%;
       max-width: 20rem;
@@ -67,8 +84,9 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
   `,
 })
 export class LockScreen {
-  private readonly vault = inject(VaultService);
+  protected readonly vault = inject(VaultService);
   private readonly settings = inject(SettingsService);
+  protected readonly minutes = computed(() => this.settings.settings().autoLockMinutes);
   private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);
   protected readonly wrong = signal(false);
