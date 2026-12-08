@@ -12,6 +12,7 @@ import { BackupError, BackupFile, BackupService } from '../core/backup.service';
 import { EntriesStore } from '../core/entries.store';
 import { Language, Settings, ThemePreference } from '../core/models';
 import { SettingsService } from '../core/settings.service';
+import { UpdateService } from '../core/update.service';
 import { VaultService } from '../core/storage/vault.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { Icon } from '../shared/icon';
@@ -62,6 +63,7 @@ export class SettingsPage {
   protected readonly settings = inject(SettingsService);
   protected readonly vault = inject(VaultService);
   protected readonly store = inject(EntriesStore);
+  protected readonly update = inject(UpdateService);
   private readonly backup = inject(BackupService);
   private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);

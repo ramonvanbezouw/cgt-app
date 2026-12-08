@@ -209,7 +209,14 @@
     "wipe": "Delete all data",
     "wipeConfirm": "All records and settings on this device will be permanently deleted. Are you sure?",
     "about": "About Cogito",
-    "disclaimer": "Cogito supports your exercises, but does not replace treatment."
+    "disclaimer": "Cogito supports your exercises, but does not replace treatment.",
+    "version": "Version {{version}}",
+    "checkUpdates": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "You have the latest version.",
+    "updateReady": "A new version is ready.",
+    "updateFailed": "Couldn't check. Are you online?",
+    "updateUnsupported": "Updates can't be checked in this browser."
   },
   "update": {
     "ready": "New version available.",

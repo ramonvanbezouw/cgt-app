@@ -196,3 +196,17 @@ test('record filters only offer labels that are in use', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Behaviour' })).toHaveCount(0);
   await expectAccessible(page);
 });
+
+test('settings shows the version and can check for updates', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByText(/^Version /)).toBeVisible();
+  await page.getByRole('button', { name: 'Check for updates' }).click();
+  // Served locally there is never a newer version; the result depends on the worker state.
+  await expect(
+    page.getByText(
+      /You have the latest version\.|Couldn't check\. Are you online\?|Updates can't be checked in this browser\./,
+    ),
+  ).toBeVisible();
+  await expectAccessible(page);
+});
