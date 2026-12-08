@@ -26,7 +26,7 @@ import { Icon } from './icon';
     }
     .help {
       flex-basis: 100%;
-      margin-top: 0.25rem;
+      margin: 0.25rem 0 1rem;
     }
   `,
 })
