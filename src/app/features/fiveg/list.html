@@ -19,11 +19,11 @@
       />
     </label>
 
-    @if (store.tags().length) {
+    @if (usedSituations().length) {
       <fieldset>
         <legend>{{ 'fiveG.filterSituation' | transloco }}</legend>
         <div class="chips">
-          @for (t of store.tags(); track t) {
+          @for (t of usedSituations(); track t) {
             <button
               type="button"
               class="chip"
@@ -36,21 +36,23 @@
         </div>
       </fieldset>
     }
-    <fieldset>
-      <legend>{{ 'fiveG.filterBehaviour' | transloco }}</legend>
-      <div class="chips">
-        @for (t of behaviourTags; track t) {
-          <button
-            type="button"
-            class="chip"
-            [attr.aria-pressed]="behaviours().includes(t)"
-            (click)="toggleBehaviour(t)"
-          >
-            {{ 'behaviourTags.' + t | transloco }}
-          </button>
-        }
-      </div>
-    </fieldset>
+    @if (usedBehaviours().length) {
+      <fieldset>
+        <legend>{{ 'fiveG.filterBehaviour' | transloco }}</legend>
+        <div class="chips">
+          @for (t of usedBehaviours(); track t) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="behaviours().includes(t)"
+              (click)="toggleBehaviour(t)"
+            >
+              {{ 'behaviourTags.' + t | transloco }}
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
 
     <p class="visually-hidden" aria-live="polite">{{ filtered().length }}</p>
     <ul class="entries">

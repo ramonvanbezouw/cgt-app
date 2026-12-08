@@ -238,3 +238,19 @@ test('makes a circle of influence from a record, with a step to tick off', async
   await page.getByRole('link', { name: /Presentation at work/ }).click();
   await expect(page.getByText('1 control · 0 influence · 1 no influence')).toBeVisible();
 });
+
+test('record filters only offer labels that are in use', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Call with my sister');
+  await page.getByRole('button', { name: 'family', exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await page.getByRole('link', { name: 'Records' }).click();
+  await expect(page.getByRole('button', { name: 'family', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'work', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Behaviour' })).toHaveCount(0);
+  await expectAccessible(page);
+});

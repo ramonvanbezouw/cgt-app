@@ -202,9 +202,10 @@ export class EntriesStore {
       answers: [],
       distortions: [],
       helpfulThought: '',
-      beliefAfter: 50,
+      // Re-rating starts from the original scores, so the user adjusts from where they were.
+      beliefAfter: thought.belief,
       helpfulBelief: 50,
-      emotionsAfter: emptyEmotions(),
+      emotionsAfter: { ...entry.emotions },
       pinnedAt: null,
       createdAt: now,
       updatedAt: now,

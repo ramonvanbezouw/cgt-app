@@ -78,7 +78,15 @@ import { formatDateTime } from '../dates';
 export class FiveGList {
   protected readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
-  protected readonly behaviourTags = BEHAVIOUR_TAGS;
+  /** Only labels that at least one record uses; unused ones would always give an empty list. */
+  protected readonly usedSituations = computed(() => {
+    const used = new Set(this.store.entries().flatMap((e) => e.situationTags));
+    return this.store.tags().filter((t) => used.has(t));
+  });
+  protected readonly usedBehaviours = computed(() => {
+    const used = new Set(this.store.entries().flatMap((e) => e.behaviourTags));
+    return BEHAVIOUR_TAGS.filter((t) => used.has(t));
+  });
 
   protected readonly query = signal('');
   protected readonly situations = signal<string[]>([]);
