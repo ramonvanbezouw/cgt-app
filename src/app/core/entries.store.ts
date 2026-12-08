@@ -4,6 +4,7 @@ import {
   Circle,
   DEFAULT_BEHAVIOURS,
   LEGACY_BEHAVIOUR_KEYS,
+  MoodDay,
   FiveGEntry,
   HIGH_BELIEF,
   Thought,
@@ -18,6 +19,7 @@ const TAGS_KEY = 'tags';
 const BEHAVIOURS_KEY = 'behaviourTags';
 const CHALLENGE_PREFIX = 'challenge:';
 const CIRCLE_PREFIX = 'circle:';
+const MOOD_PREFIX = 'mood:';
 
 const DEFAULT_TAGS = {
   nl: ['werk', 'thuis', 'relatie', 'familie', 'sociaal', 'gezondheid'],
@@ -33,6 +35,7 @@ export class EntriesStore {
   private readonly _entries = signal<FiveGEntry[]>([]);
   private readonly _challenges = signal<Challenge[]>([]);
   private readonly _circles = signal<Circle[]>([]);
+  private readonly _moods = signal<MoodDay[]>([]);
   private readonly _tags = signal<string[]>([]);
   private readonly _behaviours = signal<string[]>([]);
   private readonly _loaded = signal(false);
@@ -52,6 +55,11 @@ export class EntriesStore {
   /** Newest first. */
   readonly circles = computed(() =>
     [...this._circles()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  );
+
+  /** Mood scores, oldest day first. */
+  readonly moods = computed(() =>
+    [...this._moods()].sort((a, b) => a.date.localeCompare(b.date)),
   );
 
   /** The most recently pinned helpful thought, shown on the overview. */
@@ -81,6 +89,7 @@ export class EntriesStore {
         this._entries.set([]);
         this._challenges.set([]);
         this._circles.set([]);
+        this._moods.set([]);
         this._tags.set([]);
         this._behaviours.set([]);
         this._loaded.set(false);
@@ -251,6 +260,22 @@ export class EntriesStore {
     }
   }
 
+  getMood(date: string): MoodDay | undefined {
+    return this._moods().find((m) => m.date === date);
+  }
+
+  /** One score per day: saving a day again replaces it. */
+  async saveMood(day: Omit<MoodDay, 'updatedAt'>): Promise<void> {
+    const saved: MoodDay = { ...day, note: day.note.trim(), updatedAt: new Date().toISOString() };
+    await this.vault.write(MOOD_PREFIX + day.date, saved);
+    this._moods.update((list) => [...list.filter((m) => m.date !== day.date), saved]);
+  }
+
+  async deleteMood(date: string): Promise<void> {
+    await this.vault.remove(MOOD_PREFIX + date);
+    this._moods.update((list) => list.filter((m) => m.date !== date));
+  }
+
   /** The label list for situations or for behaviour. */
   labels(kind: LabelKind): string[] {
     return kind === 'situation' ? this._tags() : this._behaviours();
@@ -270,6 +295,13 @@ export class EntriesStore {
       this.labels(kind).map((t) => (t === from ? name : t)),
       kind,
     );
+    if (kind === 'situation') {
+      for (const m of this._moods().filter((x) => from in x.areas)) {
+        const areas = { ...m.areas, [name]: m.areas[from] };
+        delete areas[from];
+        await this.saveMood({ ...m, areas });
+      }
+    }
     const field = kind === 'situation' ? 'situationTags' : 'behaviourTags';
     for (const e of this._entries().filter((x) => x[field].includes(from))) {
       await this.save({ ...e, [field]: [...new Set(e[field].map((t) => (t === from ? name : t)))] });
@@ -289,6 +321,7 @@ export class EntriesStore {
     entries: FiveGEntry[];
     challenges: Challenge[];
     circles: Circle[];
+    moods: MoodDay[];
     tags: string[];
     behaviourTags: string[];
   } {
@@ -296,6 +329,7 @@ export class EntriesStore {
       entries: this._entries(),
       challenges: this._challenges(),
       circles: this._circles(),
+      moods: this._moods(),
       tags: this._tags(),
       behaviourTags: this._behaviours(),
     };
@@ -306,10 +340,12 @@ export class EntriesStore {
     const entries: FiveGEntry[] = [];
     const challenges: Challenge[] = [];
     const circles: Circle[] = [];
+    const moods: MoodDay[] = [];
     for (const [k, v] of all) {
       if (k.startsWith(ENTRY_PREFIX)) entries.push(v as FiveGEntry);
       else if (k.startsWith(CHALLENGE_PREFIX)) challenges.push(v as Challenge);
       else if (k.startsWith(CIRCLE_PREFIX)) circles.push(v as Circle);
+      else if (k.startsWith(MOOD_PREFIX)) moods.push(v as MoodDay);
     }
     const behaviours = all.get(BEHAVIOURS_KEY) as string[] | undefined;
     if (!behaviours) await this.migrateBehaviours(entries);
@@ -317,6 +353,7 @@ export class EntriesStore {
     this._entries.set(entries);
     this._challenges.set(challenges);
     this._circles.set(circles);
+    this._moods.set(moods);
     const tags = all.get(TAGS_KEY) as string[] | undefined;
     if (tags) {
       this._tags.set(tags);
@@ -348,4 +385,4 @@ export class EntriesStore {
 
 export type LabelKind = 'situation' | 'behaviour';
 
-export { BEHAVIOURS_KEY, CHALLENGE_PREFIX, CIRCLE_PREFIX, ENTRY_PREFIX, TAGS_KEY };
+export { BEHAVIOURS_KEY, CHALLENGE_PREFIX, CIRCLE_PREFIX, ENTRY_PREFIX, MOOD_PREFIX, TAGS_KEY };

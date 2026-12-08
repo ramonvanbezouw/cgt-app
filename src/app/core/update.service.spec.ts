@@ -30,7 +30,10 @@ describe('UpdateService.check', () => {
   });
 
   it('reports a failed check, for example when offline', async () => {
-    const s = setup({ isEnabled: true, checkForUpdate: () => Promise.reject(new Error('offline')) });
+    const s = setup({
+      isEnabled: true,
+      checkForUpdate: () => Promise.reject(new Error('offline')),
+    });
     expect(await s.check()).toBe('failed');
   });
 

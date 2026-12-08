@@ -1,0 +1,96 @@
+<div class="page">
+  <div class="page-head">
+    <a routerLink="/" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    <h1 tabindex="-1">{{ 'mood.title' | transloco }}</h1>
+  </div>
+
+  <section class="card stack" aria-labelledby="day-title">
+    <div class="date-row">
+      <h2 id="day-title" style="margin: 0; flex: 1">
+        {{ isToday() ? ('mood.today' | transloco) : dayLabel() }}
+      </h2>
+      <label>
+        <span class="visually-hidden">{{ 'mood.otherDay' | transloco }}</span>
+        <input
+          class="input"
+          type="date"
+          [max]="today"
+          [value]="day()"
+          (change)="pickDay($any($event.target).value)"
+        />
+      </label>
+    </div>
+    <app-mood-editor [date]="day()" (saved)="onSaved()" />
+    <p class="small muted status" aria-live="polite">
+      @if (savedNote() && isToday()) {
+        {{ 'mood.saved' | transloco }}
+      }
+    </p>
+    @if (store.getMood(day())) {
+      <button type="button" class="btn ghost danger" (click)="remove()">
+        {{ 'mood.delete' | transloco }}
+      </button>
+    }
+  </section>
+
+  <section class="card stack" aria-labelledby="chart-title">
+    <h2 id="chart-title" style="margin: 0">{{ 'mood.history' | transloco }}</h2>
+    <div class="chips" role="group" aria-labelledby="chart-title">
+      @for (r of ranges; track r) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="range() === r"
+          (click)="range.set(r)"
+        >
+          {{ 'session.days' | transloco: { count: r } }}
+        </button>
+      }
+    </div>
+    <app-mood-chart [moods]="store.moods()" [from]="from()" [areas]="lines()" />
+    @if (usedAreas().length) {
+      <fieldset style="border: none; margin: 0; padding: 0">
+        <legend class="small muted">{{ 'mood.showAreas' | transloco }}</legend>
+        <div class="chips">
+          @for (a of usedAreas(); track a) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="shownAreas().includes(a)"
+              (click)="toggleArea(a)"
+            >
+              {{ a }}
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+  </section>
+
+  @if (recent().length) {
+    <section class="card" aria-labelledby="days-title">
+      <h2 id="days-title">{{ 'mood.days' | transloco }}</h2>
+      <ul class="days">
+        @for (m of recent(); track m.date) {
+          <li>
+            <a [routerLink]="m.date === today ? ['/mood'] : ['/mood', m.date]">
+              <span class="score">{{ m.score }}</span>
+              <span>
+                <span class="small muted">{{ label(m.date) }}</span>
+                @if (areaText(m.areas); as t) {
+                  <span class="small muted"> · {{ t }}</span>
+                }
+                @if (m.note) {
+                  <span class="note"><br />{{ m.note }}</span>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <app-confirm-dialog />
+</div>

@@ -48,7 +48,8 @@
     "emptyText": "Schrijf een moment op dat je bezighield. Fijne momenten tellen ook.",
     "legend": "Kleur en vorm tonen het sterkste gevoel van elk schema.",
     "challenged": "Uitgedaagd",
-    "pinnedTitle": "Helpende gedachte"
+    "pinnedTitle": "Helpende gedachte",
+    "legendMood": "Het getal onderaan is je stemming die dag."
   },
   "fiveG": {
     "title": "5G-schema",
@@ -445,5 +446,34 @@
     "countEntriesOne": "5G-schema",
     "countChallengesOne": "gedachte uitgedaagd",
     "countCirclesOne": "cirkel van invloed"
+  },
+  "mood": {
+    "title": "Stemmingsdagboek",
+    "today": "Vandaag",
+    "question": "Hoe is je stemming?",
+    "low": "0 · heel somber",
+    "high": "heel goed · 10",
+    "more": "Per gebied en een notitie",
+    "areasHint": "Optioneel: geef een gebied van je leven een eigen score.",
+    "note": "Notitie",
+    "notePlaceholder": "Viel je vandaag iets op?",
+    "save": "Opslaan",
+    "update": "Wijziging opslaan",
+    "saved": "Opgeslagen.",
+    "delete": "Deze dag wissen",
+    "confirmDelete": "De stemming van deze dag wissen?",
+    "otherDay": "Een andere dag scoren",
+    "history": "Door de tijd",
+    "showAreas": "Gebieden als extra lijn tonen",
+    "overall": "Stemming",
+    "days": "Gescoorde dagen",
+    "scoreOf": "stemming {{score}} van 10",
+    "noScores": "Geen scores in deze periode.",
+    "card": "Stemming vandaag",
+    "cardDone": "Vandaag: {{score}}",
+    "open": "Stemmingsdagboek",
+    "weekMood": "stemming {{score}}",
+    "countDays": "dagen met een stemmingsscore",
+    "countDaysOne": "dag met een stemmingsscore"
   }
 }

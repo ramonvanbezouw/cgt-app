@@ -85,6 +85,21 @@ describe('EntriesStore', () => {
     expect(store.get(old.id)!.behaviourTags).toEqual([names[0], names[3]]);
   });
 
+  it('keeps one mood score per day, and renames areas with their label', async () => {
+    await store.saveMood({ date: '2026-12-07', score: 4, areas: { werk: 3 }, note: ' moe ' });
+    await store.saveMood({ date: '2026-12-08', score: 6, areas: {}, note: '' });
+    await store.saveMood({ date: '2026-12-07', score: 5, areas: { werk: 3 }, note: 'moe' });
+    expect(store.moods().map((m) => [m.date, m.score])).toEqual([
+      ['2026-12-07', 5],
+      ['2026-12-08', 6],
+    ]);
+    expect(store.getMood('2026-12-07')!.note).toBe('moe');
+    await store.renameTag('werk', 'baan');
+    expect(store.getMood('2026-12-07')!.areas).toEqual({ baan: 3 });
+    await store.deleteMood('2026-12-08');
+    expect(store.getMood('2026-12-08')).toBeUndefined();
+  });
+
   it('lists newest first', async () => {
     await store.save(store.create({ event: 'oud', occurredAt: '2026-01-01T10:00:00.000Z' }));
     await store.save(store.create({ event: 'nieuw', occurredAt: '2026-06-01T10:00:00.000Z' }));

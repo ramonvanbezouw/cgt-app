@@ -18,6 +18,23 @@
     </a>
   </div>
 
+  <section class="card mood" aria-labelledby="mood-title">
+    <div class="row between">
+      <h2 id="mood-title">{{ 'mood.card' | transloco }}</h2>
+      <a routerLink="/mood" class="small">{{ 'mood.open' | transloco }}</a>
+    </div>
+    @if (todayMood(); as m) {
+      <p class="mood-done">
+        <b>{{ m.score }}</b><span class="muted">/10</span>
+        @if (m.note) {
+          <span class="muted small note">{{ m.note }}</span>
+        }
+      </p>
+    } @else {
+      <app-mood-editor [date]="today" />
+    }
+  </section>
+
   @if (pinned(); as p) {
     <a class="card pinned" [routerLink]="['/challenge', p.id]">
       <span class="muted small">{{ 'home.pinnedTitle' | transloco }}</span>
@@ -61,6 +78,11 @@
           </span>
           <span class="wd" aria-hidden="true">{{ d.short }}</span>
           <span class="dn" aria-hidden="true">{{ d.day }}</span>
+          @if (d.mood !== null) {
+            <span class="visually-hidden"
+              >, {{ 'mood.weekMood' | transloco: { score: d.mood } }}</span
+            >
+          }
           <span class="dots" aria-hidden="true">
             @for (e of d.dots; track $index) {
               @if (e) {
@@ -70,11 +92,17 @@
               }
             }
           </span>
+          @if (d.mood !== null) {
+            <span class="day-mood" aria-hidden="true">{{ d.mood }}</span>
+          }
         </li>
       }
     </ol>
     @if (weekCount() > 0) {
       <p class="small muted legend">{{ 'home.legend' | transloco }}</p>
+    }
+    @if (weekHasMood()) {
+      <p class="small muted legend">{{ 'home.legendMood' | transloco }}</p>
     }
   </section>
 

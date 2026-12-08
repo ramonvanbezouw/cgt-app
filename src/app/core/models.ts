@@ -175,3 +175,18 @@ export function strongestEmotion(scores: EmotionScores): Emotion | null {
 export const HIGH_INTENSITY = 8;
 /** Belief at or above which a thought is listed as "still to challenge". */
 export const HIGH_BELIEF = 60;
+
+/** Stemmingsdagboek: one mood score per day, with optional scores per life area. */
+export interface MoodDay {
+  /** Local date, YYYY-MM-DD. */
+  date: string;
+  /** 0 (very low) - 10 (very good). */
+  score: number;
+  /** Optional scores per area, keyed by situation label. Only scored areas are stored. */
+  areas: Record<string, number>;
+  note: string;
+  updatedAt: string;
+}
+
+/** A mood score at or below this gets the same gentle help line as strong feelings. */
+export const LOW_MOOD = 2;

@@ -48,7 +48,8 @@
     "emptyText": "Write down a moment that stayed with you. Good moments count too.",
     "legend": "Colour and shape show the strongest feeling of each record.",
     "challenged": "Challenged",
-    "pinnedTitle": "Helpful thought"
+    "pinnedTitle": "Helpful thought",
+    "legendMood": "The number at the bottom is your mood that day."
   },
   "fiveG": {
     "title": "Thought record",
@@ -445,5 +446,34 @@
     "countEntriesOne": "thought record",
     "countChallengesOne": "thought challenged",
     "countCirclesOne": "circle of influence"
+  },
+  "mood": {
+    "title": "Mood diary",
+    "today": "Today",
+    "question": "How is your mood?",
+    "low": "0 · very low",
+    "high": "very good · 10",
+    "more": "Per area and a note",
+    "areasHint": "Optional: score an area of your life separately.",
+    "note": "Note",
+    "notePlaceholder": "Anything that stood out today?",
+    "save": "Save",
+    "update": "Save changes",
+    "saved": "Saved.",
+    "delete": "Delete this day",
+    "confirmDelete": "Delete the mood score for this day?",
+    "otherDay": "Score another day",
+    "history": "Over time",
+    "showAreas": "Show areas as extra lines",
+    "overall": "Mood",
+    "days": "Scored days",
+    "scoreOf": "mood {{score}} out of 10",
+    "noScores": "No scores in this period.",
+    "card": "Mood today",
+    "cardDone": "Today: {{score}}",
+    "open": "Mood diary",
+    "weekMood": "mood {{score}}",
+    "countDays": "days with a mood score",
+    "countDaysOne": "day with a mood score"
   }
 }
