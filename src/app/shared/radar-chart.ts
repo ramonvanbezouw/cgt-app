@@ -41,9 +41,6 @@ interface Label {
         <path [attr.d]="s.fill" [attr.fill]="'var(--emo-' + s.emotion + ')'" class="slice" />
       }
       @for (s of shown(); track s.emotion) {
-        <path [attr.d]="s.edge" [attr.stroke]="'var(--emo-' + s.emotion + ')'" class="edge" />
-      }
-      @for (s of shown(); track s.emotion) {
         <path
           [attr.d]="shapes[s.emotion]"
           [attr.transform]="markTransform(s.point)"
@@ -103,13 +100,7 @@ interface Label {
       stroke-linejoin: round;
     }
     .slice {
-      fill-opacity: 0.4;
-    }
-    .edge {
-      fill: none;
-      stroke-width: 2.5;
-      stroke-linejoin: round;
-      stroke-linecap: round;
+      fill-opacity: 0.5;
     }
     .mark {
       stroke: var(--card, var(--bg));
@@ -136,7 +127,19 @@ interface Label {
       border-top: 2px dashed var(--soft);
     }
     .legend .solid {
-      border-top: 2px solid var(--ink);
+      border-top: none;
+      height: 0.7rem;
+      width: 1.4rem;
+      border-radius: 2px;
+      opacity: 0.6;
+      background: linear-gradient(
+        90deg,
+        var(--emo-ashamed) 20%,
+        var(--emo-afraid) 20% 40%,
+        var(--emo-sad) 40% 60%,
+        var(--emo-angry) 60% 80%,
+        var(--emo-happy) 80%
+      );
       margin-left: 0.75rem;
     }
   `,
@@ -175,7 +178,6 @@ export class RadarChart {
       emotion: EMOTIONS[i],
       value: this.scores()[EMOTIONS[i]],
       fill: path(s.fill),
-      edge: path(s.edge, false),
     })),
   );
 
