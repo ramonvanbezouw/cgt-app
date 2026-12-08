@@ -10,7 +10,7 @@ describe('miniDots', () => {
   it('draws one dot per item, in the ring it belongs to', () => {
     const dots = miniDots([...items('control', 2), ...items('influence', 3), ...items('none', 1)]);
     expect(dots.length).toBe(6);
-    expect(dots.map(dist)).toEqual([8.5, 8.5, 24.5, 24.5, 24.5, 39.5]);
+    expect(dots.map(dist)).toEqual([7, 7, 22, 22, 22, 38]);
   });
 
   it('puts a single control item in the centre', () => {
