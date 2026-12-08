@@ -46,7 +46,7 @@ test('writes a thought record step by step', async ({ page }) => {
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Next' }).click();
 
-  await page.getByRole('textbox', { name: 'Behaviour' }).fill('Went home early');
+  await page.getByRole('textbox', { name: 'Behaviour', exact: true }).fill('Went home early');
   await page.getByRole('button', { name: 'avoiding' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -267,4 +267,31 @@ test('settings shows the version and can check for updates', async ({ page }) =>
     ),
   ).toBeVisible();
   await expectAccessible(page);
+});
+
+test('behaviour labels can be renamed and added', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const behaviour = page.getByRole('region', { name: 'Behaviour' });
+  await behaviour.getByRole('textbox', { name: 'Rename: avoiding' }).fill('withdrawing');
+  await behaviour.getByRole('textbox', { name: 'Rename: avoiding' }).press('Enter');
+  await behaviour.getByPlaceholder('New behaviour').fill('scrolling');
+  await behaviour.getByRole('button', { name: 'Add' }).click();
+  await expect(behaviour.getByRole('textbox', { name: 'Rename: scrolling' })).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Evening at home');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByPlaceholder('New behaviour').fill('calling a friend');
+  await page.getByRole('button', { name: 'Add' }).click();
+  await expect(page.getByRole('button', { name: 'calling a friend' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: 'withdrawing' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'scrolling' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'avoiding' })).toHaveCount(0);
 });

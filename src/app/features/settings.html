@@ -119,45 +119,49 @@
     }
   </section>
 
-  <section class="card" aria-labelledby="s-tags">
-    <h2 id="s-tags">{{ 'settings.tags' | transloco }}</h2>
-    <p class="small muted">{{ 'settings.tagsHint' | transloco }}</p>
-    <ul class="tags">
-      @for (t of store.tags(); track t) {
-        <li>
-          <label class="visually-hidden" [attr.for]="'tag-' + $index"
-            >{{ 'settings.renameTag' | transloco }}: {{ t }}</label
-          >
+  @for (k of labelKinds; track k.kind) {
+    <section class="card" [attr.aria-labelledby]="'s-' + k.kind">
+      <h2 [id]="'s-' + k.kind">{{ k.title | transloco }}</h2>
+      <p class="small muted">{{ k.hint | transloco }}</p>
+      <ul class="tags">
+        @for (t of store.labels(k.kind); track t) {
+          <li>
+            <label class="visually-hidden" [attr.for]="k.kind + '-' + $index"
+              >{{ 'settings.renameTag' | transloco }}: {{ t }}</label
+            >
+            <input
+              class="input"
+              [id]="k.kind + '-' + $index"
+              [value]="t"
+              (change)="renameTag(t, $any($event.target).value, k.kind)"
+            />
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="('common.remove' | transloco) + ': ' + t"
+              (click)="removeTag(t, k.kind)"
+            >
+              <app-icon name="close" />
+            </button>
+          </li>
+        }
+      </ul>
+      <form class="row" style="flex-wrap: nowrap" (submit)="$event.preventDefault(); addTag(k.kind)">
+        <label style="flex: 1">
+          <span class="visually-hidden">{{ k.add | transloco }}</span>
           <input
             class="input"
-            [id]="'tag-' + $index"
-            [value]="t"
-            (change)="renameTag(t, $any($event.target).value)"
+            [value]="newTag()[k.kind]"
+            (input)="setNewTag(k.kind, $any($event.target).value)"
+            [placeholder]="k.add | transloco"
           />
-          <button
-            type="button"
-            class="icon-btn"
-            [attr.aria-label]="('common.remove' | transloco) + ': ' + t"
-            (click)="removeTag(t)"
-          >
-            <app-icon name="close" />
-          </button>
-        </li>
-      }
-    </ul>
-    <form class="row" style="flex-wrap: nowrap" (submit)="$event.preventDefault(); addTag()">
-      <label style="flex: 1">
-        <span class="visually-hidden">{{ 'settings.newTag' | transloco }}</span>
-        <input
-          class="input"
-          [value]="newTag()"
-          (input)="newTag.set($any($event.target).value)"
-          [placeholder]="'settings.newTag' | transloco"
-        />
-      </label>
-      <button class="btn" [disabled]="!newTag().trim()">{{ 'common.add' | transloco }}</button>
-    </form>
-  </section>
+        </label>
+        <button class="btn" [disabled]="!newTag()[k.kind].trim()">
+          {{ 'common.add' | transloco }}
+        </button>
+      </form>
+    </section>
+  }
 
   <section class="card stack" aria-labelledby="s-backup">
     <h2 id="s-backup">{{ 'settings.backup' | transloco }}</h2>

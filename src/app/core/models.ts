@@ -4,8 +4,13 @@ export type Emotion = (typeof EMOTIONS)[number];
 
 export type EmotionScores = Record<Emotion, number>;
 
-export const BEHAVIOUR_TAGS = ['avoiding', 'worrying', 'distracting', 'seekingSupport'] as const;
-export type BehaviourTag = (typeof BEHAVIOUR_TAGS)[number];
+/** Behaviour labels the app starts with; the user can rename, remove and add them in settings. */
+export const DEFAULT_BEHAVIOURS = {
+  nl: ['vermijden', 'piekeren', 'afleiden', 'steun zoeken'],
+  en: ['avoiding', 'worrying', 'distracting', 'seeking support'],
+};
+/** Keys that records stored before behaviour labels were editable. */
+export const LEGACY_BEHAVIOUR_KEYS = ['avoiding', 'worrying', 'distracting', 'seekingSupport'];
 
 export interface Thought {
   id: string;
@@ -26,7 +31,7 @@ export interface FiveGEntry {
   /** Intensity 0-10 per emotion; 0 means not felt. */
   emotions: EmotionScores;
   behaviour: string;
-  behaviourTags: BehaviourTag[];
+  behaviourTags: string[];
   consequenceShort: string;
   consequenceLong: string;
   /** True while the entry is a draft or a quick note that still needs finishing. */

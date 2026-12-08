@@ -74,6 +74,19 @@ describe('BackupService', () => {
     expect(store.challenges()).toEqual([]);
   });
 
+  it('includes the behaviour labels', async () => {
+    await store.setTags(['vluchten', 'praten'], 'behaviour');
+    const data = await backup.decrypt(await backup.buildFile());
+    expect(data.behaviourTags).toEqual(['vluchten', 'praten']);
+    await store.setTags(['iets anders'], 'behaviour');
+    await backup.restore(data);
+    for (let i = 0; i < 20 && store.behaviourTags()[0] !== 'vluchten'; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.behaviourTags()).toEqual(['vluchten', 'praten']);
+  });
+
   it('rejects files that are not a Cogito backup', () => {
     expect(() => backup.parse('nope')).toThrow(BackupError);
     expect(() => backup.parse('{"app":"other"}')).toThrow(BackupError);

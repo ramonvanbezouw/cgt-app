@@ -9,7 +9,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BackupError, BackupFile, BackupService } from '../core/backup.service';
-import { EntriesStore } from '../core/entries.store';
+import { EntriesStore, LabelKind } from '../core/entries.store';
 import { Language, Settings, ThemePreference } from '../core/models';
 import { SettingsService } from '../core/settings.service';
 import { UpdateService } from '../core/update.service';
@@ -93,7 +93,16 @@ export class SettingsPage {
   );
   protected readonly busy = signal(false);
 
-  protected readonly newTag = signal('');
+  protected readonly labelKinds: { kind: LabelKind; title: string; hint: string; add: string }[] = [
+    { kind: 'situation', title: 'settings.tags', hint: 'settings.tagsHint', add: 'settings.newTag' },
+    {
+      kind: 'behaviour',
+      title: 'settings.behaviours',
+      hint: 'settings.behavioursHint',
+      add: 'settings.newBehaviour',
+    },
+  ];
+  protected readonly newTag = signal<Record<LabelKind, string>>({ situation: '', behaviour: '' });
   protected readonly reminderTime = signal('20:00');
 
   protected readonly pendingImport = signal<BackupFile | null>(null);
@@ -147,17 +156,20 @@ export class SettingsPage {
     }
   }
 
-  protected async addTag(): Promise<void> {
-    const tag = this.newTag().trim();
+  protected setNewTag(kind: LabelKind, value: string): void {
+    this.newTag.update((n) => ({ ...n, [kind]: value }));
+  }
+  protected async addTag(kind: LabelKind): Promise<void> {
+    const tag = this.newTag()[kind].trim();
     if (!tag) return;
-    await this.store.setTags([...this.store.tags(), tag]);
-    this.newTag.set('');
+    await this.store.setTags([...this.store.labels(kind), tag], kind);
+    this.setNewTag(kind, '');
   }
-  protected renameTag(from: string, to: string): Promise<void> {
-    return this.store.renameTag(from, to);
+  protected renameTag(from: string, to: string, kind: LabelKind): Promise<void> {
+    return this.store.renameTag(from, to, kind);
   }
-  protected removeTag(tag: string): Promise<void> {
-    return this.store.removeTag(tag);
+  protected removeTag(tag: string, kind: LabelKind): Promise<void> {
+    return this.store.removeTag(tag, kind);
   }
 
   protected async exportBackup(): Promise<void> {

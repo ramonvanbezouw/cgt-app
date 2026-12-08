@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { BEHAVIOUR_TAGS, BehaviourTag, FiveGEntry } from '../../core/models';
+import { FiveGEntry } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { Icon } from '../../shared/icon';
 import { MiniRadar } from '../../shared/mini-radar';
@@ -85,12 +85,12 @@ export class FiveGList {
   });
   protected readonly usedBehaviours = computed(() => {
     const used = new Set(this.store.entries().flatMap((e) => e.behaviourTags));
-    return BEHAVIOUR_TAGS.filter((t) => used.has(t));
+    return this.store.behaviourTags().filter((t) => used.has(t));
   });
 
   protected readonly query = signal('');
   protected readonly situations = signal<string[]>([]);
-  protected readonly behaviours = signal<BehaviourTag[]>([]);
+  protected readonly behaviours = signal<string[]>([]);
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -114,7 +114,7 @@ export class FiveGList {
     this.situations.update((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]));
   }
 
-  protected toggleBehaviour(t: BehaviourTag): void {
+  protected toggleBehaviour(t: string): void {
     this.behaviours.update((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]));
   }
 }

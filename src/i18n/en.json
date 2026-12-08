@@ -32,12 +32,6 @@
     "angry": "Angry",
     "happy": "Happy"
   },
-  "behaviourTags": {
-    "avoiding": "avoiding",
-    "worrying": "worrying",
-    "distracting": "distracting",
-    "seekingSupport": "seeking support"
-  },
   "home": {
     "newEntry": "New thought record",
     "quickNote": "Quick note",
@@ -98,7 +92,8 @@
         "hint": "What did you do? Or what did you hold back from doing?",
         "help": "Behaviour is what you did as a result of your thoughts and feelings. The labels are optional and help you filter later.",
         "placeholder": "For example: avoided colleagues and went home early",
-        "tags": "Labels"
+        "tags": "Labels",
+        "newTag": "New behaviour"
       },
       "consequences": {
         "title": "Consequences",
@@ -184,6 +179,9 @@
     "tagsHint": "Labels for the situations in your records.",
     "renameTag": "Rename",
     "newTag": "New situation",
+    "behaviours": "Behaviour",
+    "behavioursHint": "Labels for what you did, in your records.",
+    "newBehaviour": "New behaviour",
     "backup": "Backup",
     "backupHint": "A backup is a file you keep yourself. It leaves the app, so store it somewhere safe. With a pincode, the file is encrypted.",
     "lastBackup": "Last backup: {{date}}",

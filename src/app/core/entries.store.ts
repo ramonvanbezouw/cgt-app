@@ -2,6 +2,8 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import {
   Challenge,
   Circle,
+  DEFAULT_BEHAVIOURS,
+  LEGACY_BEHAVIOUR_KEYS,
   FiveGEntry,
   HIGH_BELIEF,
   Thought,
@@ -13,6 +15,7 @@ import { SettingsService } from './settings.service';
 
 const ENTRY_PREFIX = 'entry:';
 const TAGS_KEY = 'tags';
+const BEHAVIOURS_KEY = 'behaviourTags';
 const CHALLENGE_PREFIX = 'challenge:';
 const CIRCLE_PREFIX = 'circle:';
 
@@ -31,10 +34,12 @@ export class EntriesStore {
   private readonly _challenges = signal<Challenge[]>([]);
   private readonly _circles = signal<Circle[]>([]);
   private readonly _tags = signal<string[]>([]);
+  private readonly _behaviours = signal<string[]>([]);
   private readonly _loaded = signal(false);
 
   readonly loaded = this._loaded.asReadonly();
   readonly tags = this._tags.asReadonly();
+  readonly behaviourTags = this._behaviours.asReadonly();
   /** Newest first. */
   readonly entries = computed(() =>
     [...this._entries()].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)),
@@ -77,6 +82,7 @@ export class EntriesStore {
         this._challenges.set([]);
         this._circles.set([]);
         this._tags.set([]);
+        this._behaviours.set([]);
         this._loaded.set(false);
       }
     });
@@ -245,23 +251,37 @@ export class EntriesStore {
     }
   }
 
-  async setTags(tags: string[]): Promise<void> {
-    const clean = [...new Set(tags.map((t) => t.trim()).filter(Boolean))];
-    await this.vault.write(TAGS_KEY, clean);
-    this._tags.set(clean);
+  /** The label list for situations or for behaviour. */
+  labels(kind: LabelKind): string[] {
+    return kind === 'situation' ? this._tags() : this._behaviours();
   }
 
-  async renameTag(from: string, to: string): Promise<void> {
+  async setTags(tags: string[], kind: LabelKind = 'situation'): Promise<void> {
+    const clean = [...new Set(tags.map((t) => t.trim()).filter(Boolean))];
+    await this.vault.write(kind === 'situation' ? TAGS_KEY : BEHAVIOURS_KEY, clean);
+    (kind === 'situation' ? this._tags : this._behaviours).set(clean);
+  }
+
+  /** Renames a label in the list and in every record that uses it. */
+  async renameTag(from: string, to: string, kind: LabelKind = 'situation'): Promise<void> {
     const name = to.trim();
     if (!name || name === from) return;
-    await this.setTags(this._tags().map((t) => (t === from ? name : t)));
-    for (const e of this._entries().filter((x) => x.situationTags.includes(from))) {
-      await this.save({ ...e, situationTags: e.situationTags.map((t) => (t === from ? name : t)) });
+    await this.setTags(
+      this.labels(kind).map((t) => (t === from ? name : t)),
+      kind,
+    );
+    const field = kind === 'situation' ? 'situationTags' : 'behaviourTags';
+    for (const e of this._entries().filter((x) => x[field].includes(from))) {
+      await this.save({ ...e, [field]: [...new Set(e[field].map((t) => (t === from ? name : t)))] });
     }
   }
 
-  async removeTag(tag: string): Promise<void> {
-    await this.setTags(this._tags().filter((t) => t !== tag));
+  /** Removes a label from the list; records that already use it keep it. */
+  async removeTag(tag: string, kind: LabelKind = 'situation'): Promise<void> {
+    await this.setTags(
+      this.labels(kind).filter((t) => t !== tag),
+      kind,
+    );
   }
 
   /** All user data, for backups. */
@@ -270,12 +290,14 @@ export class EntriesStore {
     challenges: Challenge[];
     circles: Circle[];
     tags: string[];
+    behaviourTags: string[];
   } {
     return {
       entries: this._entries(),
       challenges: this._challenges(),
       circles: this._circles(),
       tags: this._tags(),
+      behaviourTags: this._behaviours(),
     };
   }
 
@@ -289,6 +311,9 @@ export class EntriesStore {
       else if (k.startsWith(CHALLENGE_PREFIX)) challenges.push(v as Challenge);
       else if (k.startsWith(CIRCLE_PREFIX)) circles.push(v as Circle);
     }
+    const behaviours = all.get(BEHAVIOURS_KEY) as string[] | undefined;
+    if (!behaviours) await this.migrateBehaviours(entries);
+    else this._behaviours.set(behaviours);
     this._entries.set(entries);
     this._challenges.set(challenges);
     this._circles.set(circles);
@@ -300,6 +325,27 @@ export class EntriesStore {
     }
     this._loaded.set(true);
   }
+
+  /**
+   * Behaviour labels used to be fixed keys, translated on screen. They are now the user's own
+   * words: start the list in the current language and rewrite old keys in records to match.
+   */
+  private async migrateBehaviours(entries: FiveGEntry[]): Promise<void> {
+    const names = DEFAULT_BEHAVIOURS[this.settings.language()];
+    await this.setTags(names, 'behaviour');
+    for (const [i, e] of entries.entries()) {
+      const tags = e.behaviourTags.map((t) => {
+        const k = LEGACY_BEHAVIOUR_KEYS.indexOf(t);
+        return k >= 0 ? names[k] : t;
+      });
+      if (tags.some((t, k) => t !== e.behaviourTags[k])) {
+        entries[i] = { ...e, behaviourTags: tags };
+        await this.vault.write(ENTRY_PREFIX + e.id, entries[i]);
+      }
+    }
+  }
 }
 
-export { CHALLENGE_PREFIX, CIRCLE_PREFIX, ENTRY_PREFIX, TAGS_KEY };
+export type LabelKind = 'situation' | 'behaviour';
+
+export { BEHAVIOURS_KEY, CHALLENGE_PREFIX, CIRCLE_PREFIX, ENTRY_PREFIX, TAGS_KEY };

@@ -32,12 +32,6 @@
     "angry": "Boos",
     "happy": "Blij"
   },
-  "behaviourTags": {
-    "avoiding": "vermijden",
-    "worrying": "piekeren",
-    "distracting": "afleiden",
-    "seekingSupport": "steun zoeken"
-  },
   "home": {
     "newEntry": "Nieuw 5G-schema",
     "quickNote": "Snel noteren",
@@ -98,7 +92,8 @@
         "hint": "Wat deed je? Of wat liet je juist na?",
         "help": "Gedrag is wat je deed als gevolg van je gedachten en gevoelens. De labels zijn optioneel en helpen je later filteren.",
         "placeholder": "Bijvoorbeeld: collega's ontweken en vroeg naar huis",
-        "tags": "Labels"
+        "tags": "Labels",
+        "newTag": "Nieuw gedrag"
       },
       "consequences": {
         "title": "Gevolgen",
@@ -184,6 +179,9 @@
     "tagsHint": "Labels voor de situaties in je schema's.",
     "renameTag": "Naam wijzigen",
     "newTag": "Nieuwe situatie",
+    "behaviours": "Gedrag",
+    "behavioursHint": "Labels voor wat je deed, in je schema's.",
+    "newBehaviour": "Nieuw gedrag",
     "backup": "Back-up",
     "backupHint": "Een back-up is een bestand dat je zelf bewaart. Het verlaat de app, dus bewaar het op een veilige plek. Met een pincode is het bestand versleuteld.",
     "lastBackup": "Laatste back-up: {{date}}",
