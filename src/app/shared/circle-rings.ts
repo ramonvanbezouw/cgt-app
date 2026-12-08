@@ -110,7 +110,8 @@ export class CircleRings {
 
 /** Most dots that still read as separate dots at list size; the exact counts are in the text beside it. */
 const MINI_CAP: Record<Ring, number> = { control: 4, influence: 12, none: 18 };
-const MINI_RADIUS: Record<Ring, number> = { control: 8.5, influence: 24.5, none: 39.5 };
+/** Ring edges of the small circle (46 / 30 / 14) and the middle of each band, where dots sit. */
+const MINI_RADIUS: Record<Ring, number> = { control: 7, influence: 22, none: 38 };
 
 /** Dots spread evenly around each ring, starting at the top, for the small circles in lists. */
 export function miniDots(items: CircleItem[]): Dot[] {
@@ -122,8 +123,9 @@ export function miniDots(items: CircleItem[]): Dot[] {
       out.push({ x: 50, y: 50, fill: FILL[ring] });
       continue;
     }
-    // Rotate each ring a little so dots of neighbouring rings don't line up in spokes.
-    const offset = { control: -90, influence: -75, none: -90 }[ring];
+    // Each ring starts a third of a turn further on, so the first dots of the three rings
+    // sit apart instead of lining up at the top.
+    const offset = { control: -90, influence: 30, none: 150 }[ring];
     for (let i = 0; i < n; i++) {
       const a = ((offset + (360 * i) / n) * Math.PI) / 180;
       out.push({
@@ -150,11 +152,19 @@ export function miniDots(items: CircleItem[]): Dot[] {
     aria-hidden="true"
     focusable="false"
   >
-    <circle cx="50" cy="50" r="47" fill="var(--ring-none)" />
-    <circle cx="50" cy="50" r="32" fill="var(--ring-influence)" />
-    <circle cx="50" cy="50" r="17" fill="var(--ring-control)" />
+    <circle
+      cx="50"
+      cy="50"
+      r="46"
+      fill="var(--ring-none)"
+      stroke="var(--ring-none-dot)"
+      stroke-opacity="0.35"
+      stroke-width="2"
+    />
+    <circle cx="50" cy="50" r="30" fill="var(--ring-influence)" />
+    <circle cx="50" cy="50" r="14" fill="var(--ring-control)" />
     @for (d of dots(); track $index) {
-      <circle [attr.cx]="d.x" [attr.cy]="d.y" r="5" [attr.fill]="d.fill" />
+      <circle [attr.cx]="d.x" [attr.cy]="d.y" r="3.6" [attr.fill]="d.fill" />
     }
   </svg>`,
   styles: `
