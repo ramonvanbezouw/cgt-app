@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { EMOTIONS, EmotionScores, strongestEmotion } from '../core/models';
+import { EMOTIONS, EmotionScores } from '../core/models';
+import { radarSlices } from './radar-geometry';
 
-/** A small, static radar for list rows. Purely decorative: the row text carries the meaning. */
+/**
+ * A small, static radar for list rows, with one coloured slice per feeling like the big one.
+ * Purely decorative: the row text carries the meaning.
+ */
 @Component({
   selector: 'app-mini-radar',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,15 +16,10 @@ import { EMOTIONS, EmotionScores, strongestEmotion } from '../core/models';
     aria-hidden="true"
     focusable="false"
   >
-    <polygon [attr.points]="grid()" fill="none" stroke="var(--line)" stroke-width="1" />
-    <polygon
-      [attr.points]="shape()"
-      [attr.fill]="color()"
-      fill-opacity="0.35"
-      [attr.stroke]="color()"
-      stroke-width="1.5"
-      stroke-linejoin="round"
-    />
+    <polygon [attr.points]="grid" fill="none" stroke="var(--line)" stroke-width="1" />
+    @for (s of slices(); track s.emotion) {
+      <path [attr.d]="s.d" [attr.fill]="'var(--emo-' + s.emotion + ')'" fill-opacity="0.75" />
+    }
   </svg>`,
   styles: `
     :host {
@@ -33,14 +32,21 @@ export class MiniRadar {
   readonly scores = input.required<EmotionScores>();
   readonly size = input(40);
 
-  protected readonly grid = computed(() => points(EMOTIONS.map(() => 1)));
-  protected readonly shape = computed(() =>
-    points(EMOTIONS.map((e) => Math.max(this.scores()[e], 0.4) / 10)),
+  protected readonly grid = points(EMOTIONS.map(() => 1));
+  protected readonly slices = computed(() =>
+    radarSlices(EMOTIONS.map((e) => this.scores()[e] / 10))
+      .map((s, i) => ({
+        emotion: EMOTIONS[i],
+        value: this.scores()[EMOTIONS[i]],
+        d:
+          'M' +
+          s.fill
+            .map(([x, y]) => `${(20 + 17 * x).toFixed(1)} ${(20 - 17 * y).toFixed(1)}`)
+            .join(' L') +
+          ' Z',
+      }))
+      .filter((s) => s.value > 0),
   );
-  protected readonly color = computed(() => {
-    const e = strongestEmotion(this.scores());
-    return e ? `var(--emo-${e})` : 'var(--soft)';
-  });
 }
 
 export function points(values: number[]): string {

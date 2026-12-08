@@ -1,25 +1,64 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DOCUMENT,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NgxEchartsDirective } from 'ngx-echarts';
-import type { EChartsCoreOption } from 'echarts/core';
-import { EMOTIONS, EmotionScores, strongestEmotion } from '../core/models';
-import { SettingsService } from '../core/settings.service';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { EMOTIONS, Emotion, EmotionScores } from '../core/models';
+import { EMOTION_SHAPES } from './emotion-shape';
+import { radarSlices } from './radar-geometry';
 
-/** The 5 B's as a radar chart: a quick, recognisable picture of one record's feelings. */
+const CX = 160;
+const CY = 125;
+const R = 82;
+const MARK = 11;
+
+interface Label {
+  e: Emotion;
+  x: number;
+  y: number;
+  anchor: 'start' | 'middle' | 'end';
+  baseline: 'auto' | 'middle' | 'hanging';
+}
+
+/**
+ * The 5 B's as a radar chart: a quick, recognisable picture of one record's feelings.
+ * Each feeling gets its own slice of the shape, in its own colour, with its own marker
+ * shape at the point, so no single colour stands for the whole record.
+ */
 @Component({
   selector: 'app-radar-chart',
-  imports: [NgxEchartsDirective, TranslocoPipe],
+  imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div echarts [options]="options()" class="chart" aria-hidden="true"></div>
+    <svg class="chart" viewBox="0 0 320 245" aria-hidden="true" focusable="false">
+      @for (g of grid; track $index) {
+        <polygon [attr.points]="g" class="grid" />
+      }
+      @for (a of axes; track $index) {
+        <line [attr.x1]="cx" [attr.y1]="cy" [attr.x2]="a[0]" [attr.y2]="a[1]" class="grid" />
+      }
+      @if (beforeShape(); as b) {
+        <polygon [attr.points]="b" class="before" />
+      }
+      @for (s of shown(); track s.emotion) {
+        <path [attr.d]="s.fill" [attr.fill]="'var(--emo-' + s.emotion + ')'" class="slice" />
+      }
+      @for (s of shown(); track s.emotion) {
+        <path
+          [attr.d]="shapes[s.emotion]"
+          [attr.transform]="markTransform(s.point)"
+          [attr.fill]="'var(--emo-' + s.emotion + ')'"
+          class="mark"
+        />
+      }
+      @for (l of labels; track l.e) {
+        <text
+          [attr.x]="l.x"
+          [attr.y]="l.y"
+          [attr.text-anchor]="l.anchor"
+          [attr.dominant-baseline]="l.baseline"
+        >
+          {{ 'emotions.' + l.e | transloco }}
+        </text>
+      }
+    </svg>
     @if (before()) {
       <p class="legend small muted" aria-hidden="true">
         <span class="dash"></span>{{ 'challenge.summary.before' | transloco }}
@@ -40,9 +79,40 @@ import { SettingsService } from '../core/settings.service';
     </ul>
   `,
   styles: `
+    :host {
+      display: block;
+    }
     .chart {
+      display: block;
       width: 100%;
-      height: 260px;
+      max-height: 260px;
+    }
+    .grid {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1;
+    }
+    .before {
+      fill: none;
+      stroke: var(--soft);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+      stroke-linejoin: round;
+    }
+    .slice {
+      fill-opacity: 0.5;
+    }
+    .mark {
+      stroke: var(--card, var(--bg));
+      stroke-width: 2;
+      paint-order: stroke;
+      stroke-linejoin: round;
+    }
+    text {
+      fill: var(--ink);
+      font-family: Nunito, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
     }
     .legend {
       display: flex;
@@ -57,72 +127,89 @@ import { SettingsService } from '../core/settings.service';
       border-top: 2px dashed var(--soft);
     }
     .legend .solid {
-      border-top: 2px solid var(--acc);
+      border-top: none;
+      height: 0.7rem;
+      width: 1.4rem;
+      border-radius: 2px;
+      opacity: 0.6;
+      background: linear-gradient(
+        90deg,
+        var(--emo-ashamed) 20%,
+        var(--emo-afraid) 20% 40%,
+        var(--emo-sad) 40% 60%,
+        var(--emo-angry) 60% 80%,
+        var(--emo-happy) 80%
+      );
       margin-left: 0.75rem;
     }
   `,
 })
 export class RadarChart {
-  private readonly doc = inject(DOCUMENT);
-  private readonly settings = inject(SettingsService);
-  private readonly i18n = inject(TranslocoService);
-  private readonly lang = toSignal(this.i18n.langChanges$);
-
   readonly scores = input.required<EmotionScores>();
   /** Optional earlier scores, drawn as a dashed outline behind the current ones. */
   readonly before = input<EmotionScores | null>(null);
+
   protected readonly emotions = EMOTIONS;
+  protected readonly shapes = EMOTION_SHAPES;
+  protected readonly cx = CX;
+  protected readonly cy = CY;
 
-  /** ECharts lays out radar axes counter-clockwise; this order shows EMOTIONS clockwise from the top. */
-  private readonly axisOrder = [EMOTIONS[0], ...EMOTIONS.slice(1).reverse()];
-
-  protected readonly options = computed<EChartsCoreOption>(() => {
-    this.settings.effectiveTheme();
-    this.lang();
-    const css = getComputedStyle(this.doc.documentElement);
-    const v = (name: string) => css.getPropertyValue(name).trim();
-    const strongest = strongestEmotion(this.scores());
-    const color = strongest ? v(`--emo-${strongest}`) : v('--soft');
+  protected readonly grid = [1, 2, 3, 4, 5].map((k) =>
+    EMOTIONS.map((_, i) => at(i, (R * k) / 5).join(',')).join(' '),
+  );
+  protected readonly axes = EMOTIONS.map((_, i) => at(i, R));
+  protected readonly labels: Label[] = EMOTIONS.map((e, i) => {
+    const a = angle(i);
+    const [x, y] = at(i, R + 14);
+    const s = Math.sin(a);
+    const c = Math.cos(a);
     return {
-      animation: !this.doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-      radar: {
-        indicator: this.axisOrder.map((e) => ({
-          name: this.i18n.translate(`emotions.${e}`),
-          max: 10,
-        })),
-        startAngle: 90,
-        radius: '62%',
-        splitNumber: 5,
-        axisName: { color: v('--ink'), fontFamily: 'Nunito', fontSize: 13, fontWeight: 600 },
-        splitLine: { lineStyle: { color: v('--line') } },
-        splitArea: { show: false },
-        axisLine: { lineStyle: { color: v('--line') } },
-      },
-      series: [
-        {
-          type: 'radar',
-          silent: true,
-          symbolSize: 5,
-          data: [
-            ...(this.before()
-              ? [
-                  {
-                    value: this.axisOrder.map((e) => this.before()![e]),
-                    symbol: 'none',
-                    lineStyle: { color: v('--soft'), width: 2, type: 'dashed' as const },
-                    areaStyle: { opacity: 0 },
-                  },
-                ]
-              : []),
-            {
-              value: this.axisOrder.map((e) => this.scores()[e]),
-              lineStyle: { color, width: 2 },
-              itemStyle: { color },
-              areaStyle: { color, opacity: 0.3 },
-            },
-          ],
-        },
-      ],
+      e,
+      x,
+      y,
+      anchor: Math.abs(s) < 0.3 ? 'middle' : s > 0 ? 'start' : 'end',
+      baseline: c > 0.3 ? 'auto' : c < -0.3 ? 'hanging' : 'middle',
     };
   });
+
+  protected readonly slices = computed(() =>
+    radarSlices(EMOTIONS.map((e) => this.scores()[e] / 10)).map((s, i) => ({
+      ...s,
+      emotion: EMOTIONS[i],
+      value: this.scores()[EMOTIONS[i]],
+      fill: path(s.fill),
+    })),
+  );
+
+  /** Feelings scored 0 get no slice of their own; their neighbours' halves still meet the centre. */
+  protected readonly shown = computed(() => this.slices().filter((s) => s.value > 0));
+
+  protected readonly beforeShape = computed(() => {
+    const b = this.before();
+    return b ? EMOTIONS.map((e, i) => at(i, (R * b[e]) / 10).join(',')).join(' ') : null;
+  });
+
+  protected markTransform(p: [number, number]): string {
+    const [x, y] = toSvg(p);
+    return `translate(${(x - MARK / 2).toFixed(1)} ${(y - MARK / 2).toFixed(1)}) scale(${MARK / 20})`;
+  }
+}
+
+function angle(i: number): number {
+  return (i / EMOTIONS.length) * Math.PI * 2;
+}
+
+function at(i: number, r: number): [number, number] {
+  const a = angle(i);
+  return [+(CX + r * Math.sin(a)).toFixed(1), +(CY - r * Math.cos(a)).toFixed(1)];
+}
+
+/** Unit-circle point (x right, y up) to SVG coordinates. */
+function toSvg([x, y]: [number, number]): [number, number] {
+  return [+(CX + R * x).toFixed(1), +(CY - R * y).toFixed(1)];
+}
+
+function path(pts: [number, number][], close = true): string {
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${toSvg(p).join(' ')}`).join(' ');
+  return close ? `${d} Z` : d;
 }
