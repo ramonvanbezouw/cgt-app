@@ -92,6 +92,10 @@ describe('EntriesStore challenges', () => {
     const c = store.createChallenge(e, e.thoughts[0]);
     expect(c.beliefBefore).toBe(80);
     expect(c.emotionsBefore.afraid).toBe(7);
+    // Re-rating starts at the original values.
+    expect(c.beliefAfter).toBe(80);
+    expect(c.emotionsAfter).toEqual(c.emotionsBefore);
+    expect(c.emotionsAfter).not.toBe(c.emotionsBefore);
 
     await store.saveChallenge(c);
     expect(store.get(e.id)!.scoresLocked).toBe(false);
