@@ -17,6 +17,10 @@ interface LockMeta extends KeyParams {
 }
 
 export type VaultState = 'loading' | 'locked' | 'open';
+/** Why the app is locked, shown on the lock screen so a lock never looks random. */
+export type LockReason = 'start' | 'update' | 'background';
+/** Set just before reloading for an update, read once on the next start. */
+export const UPDATED_FLAG = 'cogito.updated';
 
 /**
  * Owns all user data records and the optional pincode encryption. When a pincode is set,
@@ -34,11 +38,13 @@ export class VaultService {
   readonly hasPin = this._hasPin.asReadonly();
   readonly generation = this._generation.asReadonly();
   readonly isOpen = computed(() => this._state() === 'open');
+  readonly lockReason = signal<LockReason>('start');
 
   async init(): Promise<void> {
     const meta = await idbGet<LockMeta>('kv', 'lock');
     this._hasPin.set(!!meta);
     if (meta) {
+      this.lockReason.set(consumeUpdatedFlag() ? 'update' : 'start');
       this._state.set('locked');
     } else {
       this.openVault();
@@ -59,8 +65,9 @@ export class VaultService {
     return true;
   }
 
-  lock(): void {
+  lock(reason: LockReason = 'background'): void {
     if (!this._hasPin()) return;
+    this.lockReason.set(reason);
     this.key = null;
     this._state.set('locked');
   }
@@ -154,5 +161,15 @@ export class VaultService {
 
   private assertOpen(): void {
     if (this._state() !== 'open') throw new Error('Vault is locked');
+  }
+}
+
+function consumeUpdatedFlag(): boolean {
+  try {
+    const set = sessionStorage.getItem(UPDATED_FLAG) !== null;
+    sessionStorage.removeItem(UPDATED_FLAG);
+    return set;
+  } catch {
+    return false;
   }
 }

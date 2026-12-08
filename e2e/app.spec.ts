@@ -111,6 +111,12 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await page.getByLabel('Pincode or password').fill('2468');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+
+  // After an update the lock screen says so, instead of looking like a random lock.
+  await page.evaluate(() => sessionStorage.setItem('cogito.updated', '1'));
+  await page.reload();
+  await expect(page.getByText('Cogito has just been updated.', { exact: false })).toBeVisible();
+  await expectAccessible(page);
 });
 
 test('challenges a thought and pins the helpful thought', async ({ page }) => {
