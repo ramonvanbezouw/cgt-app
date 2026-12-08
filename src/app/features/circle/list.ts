@@ -25,7 +25,7 @@ import { formatDateTime } from '../dates';
           @for (c of store.circles(); track c.id) {
             <li>
               <a [routerLink]="c.incomplete ? ['/circle', c.id, 'edit'] : ['/circle', c.id]">
-                <app-mini-rings />
+                <app-mini-rings [items]="c.items" />
                 <span class="text">
                   <span class="meta"
                     >{{ when(c) }}
