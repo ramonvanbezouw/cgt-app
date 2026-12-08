@@ -101,7 +101,7 @@
             @if (e.behaviourTags.length) {
               <div class="chips">
                 @for (t of e.behaviourTags; track t) {
-                  <span class="badge">{{ 'behaviourTags.' + t | transloco }}</span>
+                  <span class="badge">{{ t }}</span>
                 }
               </div>
             }

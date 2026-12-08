@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { BEHAVIOUR_TAGS, BehaviourTag, EmotionScores, FiveGEntry, newId } from '../../core/models';
+import { EmotionScores, FiveGEntry, newId } from '../../core/models';
 import { EmotionSliders } from '../../shared/emotion-sliders';
 import { Icon } from '../../shared/icon';
 import { fromLocalInput, toLocalInput } from '../dates';
@@ -266,17 +266,29 @@ export class FeelingsFields {
           <span class="muted small">({{ 'common.optional' | transloco }})</span>
         </legend>
         <div class="chips">
-          @for (t of tags; track t) {
+          @for (t of tags(); track t) {
             <button
               type="button"
               class="chip"
               [attr.aria-pressed]="entry().behaviourTags.includes(t)"
               (click)="toggleTag(t)"
             >
-              {{ 'behaviourTags.' + t | transloco }}
+              {{ t }}
             </button>
           }
         </div>
+        <form class="row add" (submit)="$event.preventDefault(); addTag()">
+          <label class="grow">
+            <span class="visually-hidden">{{ 'fiveG.steps.behaviour.newTag' | transloco }}</span>
+            <input
+              class="input"
+              [value]="newTag()"
+              (input)="newTag.set($any($event.target).value)"
+              [placeholder]="'fiveG.steps.behaviour.newTag' | transloco"
+            />
+          </label>
+          <button class="btn" [disabled]="!newTag().trim()">{{ 'common.add' | transloco }}</button>
+        </form>
       </fieldset>
     </div>
   `,
@@ -290,14 +302,37 @@ export class FeelingsFields {
       font-weight: 600;
       margin-bottom: 0.4rem;
     }
+    .add {
+      margin-top: 0.6rem;
+      flex-wrap: nowrap;
+    }
+    .grow {
+      flex: 1;
+    }
   `,
 })
 export class BehaviourFields {
   readonly entry = model.required<FiveGEntry>();
-  protected readonly tags = BEHAVIOUR_TAGS;
+  private readonly store = inject(EntriesStore);
+  /** The user's labels, plus any older label this record still has. */
+  protected readonly tags = computed(() => [
+    ...new Set([...this.store.behaviourTags(), ...this.entry().behaviourTags]),
+  ]);
 
-  protected toggleTag(t: BehaviourTag): void {
+  protected toggleTag(t: string): void {
     this.entry.update((e) => ({ ...e, behaviourTags: toggle(e.behaviourTags, t) }));
+  }
+
+  protected readonly newTag = signal('');
+
+  protected async addTag(): Promise<void> {
+    const tag = this.newTag().trim();
+    if (!tag) return;
+    const list = this.store.behaviourTags();
+    if (!list.includes(tag)) await this.store.setTags([...list, tag], 'behaviour');
+    if (!this.entry().behaviourTags.includes(tag))
+      this.entry.update((e) => ({ ...e, behaviourTags: [...e.behaviourTags, tag] }));
+    this.newTag.set('');
   }
 }
 

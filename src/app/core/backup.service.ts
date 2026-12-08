@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import {
   CHALLENGE_PREFIX,
+  BEHAVIOURS_KEY,
   CIRCLE_PREFIX,
   EntriesStore,
   ENTRY_PREFIX,
@@ -17,6 +18,8 @@ export interface BackupData {
   challenges?: Challenge[];
   circles?: Circle[];
   tags: string[];
+  /** Missing in backups made before behaviour labels were editable. */
+  behaviourTags?: string[];
 }
 
 interface BackupFileBase {
@@ -106,6 +109,7 @@ export class BackupService {
     for (const c of data.challenges ?? []) items.set(CHALLENGE_PREFIX + c.id, c);
     for (const c of data.circles ?? []) items.set(CIRCLE_PREFIX + c.id, c);
     items.set(TAGS_KEY, data.tags);
+    if (data.behaviourTags) items.set(BEHAVIOURS_KEY, data.behaviourTags);
     await this.vault.replaceAll(items);
   }
 }

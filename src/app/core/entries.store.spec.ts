@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EntriesStore } from './entries.store';
+import { ENTRY_PREFIX, EntriesStore, TAGS_KEY } from './entries.store';
 import { idbClearAll } from './storage/idb';
 import { VaultService } from './storage/vault.service';
 
@@ -47,6 +47,42 @@ describe('EntriesStore', () => {
     await store.renameTag(tag, 'baan');
     expect(store.tags()).toContain('baan');
     expect(store.get(e.id)!.situationTags).toEqual(['baan']);
+  });
+
+  it('lets behaviour labels be renamed, on every entry that uses them', async () => {
+    expect(store.behaviourTags().length).toBe(4);
+    const tag = store.behaviourTags()[0];
+    const e = store.create({ behaviourTags: [tag] });
+    await store.save(e);
+    await store.renameTag(tag, 'terugtrekken', 'behaviour');
+    expect(store.behaviourTags()[0]).toBe('terugtrekken');
+    expect(store.get(e.id)!.behaviourTags).toEqual(['terugtrekken']);
+    expect(store.tags()).not.toContain('terugtrekken');
+    await store.removeTag('terugtrekken', 'behaviour');
+    expect(store.behaviourTags()).not.toContain('terugtrekken');
+    expect(store.get(e.id)!.behaviourTags).toEqual(['terugtrekken']);
+  });
+
+  it('turns the old fixed behaviour keys into editable labels', async () => {
+    const vault = TestBed.inject(VaultService);
+    const old = store.create({ behaviourTags: ['avoiding', 'seekingSupport'] });
+    await vault.replaceAll(
+      new Map<string, unknown>([
+        [ENTRY_PREFIX + old.id, old],
+        [TAGS_KEY, ['werk']],
+      ]),
+    );
+    for (let i = 0; i < 50 && !store.behaviourTags().length; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    for (let i = 0; i < 50 && !store.get(old.id); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    const names = store.behaviourTags();
+    expect(names.length).toBe(4);
+    expect(store.get(old.id)!.behaviourTags).toEqual([names[0], names[3]]);
   });
 
   it('lists newest first', async () => {
