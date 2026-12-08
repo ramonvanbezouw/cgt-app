@@ -51,6 +51,23 @@ describe('BackupService', () => {
     expect(data.entries[0].event).toBe('Geheim');
   }, 30_000);
 
+  it('includes challenges, and still restores older backups without them', async () => {
+    const e = store.create({ event: 'x', thoughts: [{ id: 't1', text: 'gedachte', belief: 70 }] });
+    await store.save(e);
+    await store.saveChallenge({
+      ...store.createChallenge(e, e.thoughts[0]),
+      helpfulThought: 'helpend',
+    });
+    const data = await backup.decrypt(await backup.buildFile());
+    expect(data.challenges?.[0].helpfulThought).toBe('helpend');
+
+    await backup.restore({ entries: data.entries, tags: data.tags });
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(store.entries().length).toBe(1);
+    expect(store.challenges()).toEqual([]);
+  });
+
   it('rejects files that are not a Cogito backup', () => {
     expect(() => backup.parse('nope')).toThrow(BackupError);
     expect(() => backup.parse('{"app":"other"}')).toThrow(BackupError);

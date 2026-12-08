@@ -9,15 +9,8 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import {
-  BEHAVIOUR_TAGS,
-  BehaviourTag,
-  EMOTIONS,
-  Emotion,
-  FiveGEntry,
-  newId,
-} from '../../core/models';
-import { EmotionShape } from '../../shared/emotion-shape';
+import { BEHAVIOUR_TAGS, BehaviourTag, EmotionScores, FiveGEntry, newId } from '../../core/models';
+import { EmotionSliders } from '../../shared/emotion-sliders';
 import { Icon } from '../../shared/icon';
 import { fromLocalInput, toLocalInput } from '../dates';
 
@@ -234,50 +227,20 @@ export class ThoughtsFields {
 /** Gevoelens: the 5 B's, each 0-10. Sliders start at 0 (not felt). */
 @Component({
   selector: 'app-feelings-fields',
-  imports: [TranslocoPipe, EmotionShape],
+  imports: [EmotionSliders],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="stack">
-      @for (e of emotions; track e) {
-        <label class="field feeling">
-          <span class="label">
-            <app-emotion-shape [emotion]="e" [size]="18" />
-            {{ 'emotions.' + e | transloco }}
-            <span class="val" aria-hidden="true">{{ entry().emotions[e] }}</span>
-          </span>
-          <input
-            type="range"
-            min="0"
-            max="10"
-            step="1"
-            [value]="entry().emotions[e]"
-            [disabled]="locked()"
-            [style.accent-color]="'var(--emo-' + e + ')'"
-            (input)="set(e, +$any($event.target).value)"
-          />
-        </label>
-      }
-    </div>
-  `,
-  styles: `
-    .label {
-      display: flex !important;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .val {
-      margin-left: auto;
-      font-weight: 700;
-    }
-  `,
+  template: `<app-emotion-sliders
+    [scores]="entry().emotions"
+    (scoresChange)="set($event)"
+    [locked]="locked()"
+  />`,
 })
 export class FeelingsFields {
   readonly entry = model.required<FiveGEntry>();
   readonly locked = input(false);
-  protected readonly emotions = EMOTIONS;
 
-  protected set(e: Emotion, v: number): void {
-    this.entry.update((x) => ({ ...x, emotions: { ...x.emotions, [e]: v } }));
+  protected set(emotions: EmotionScores): void {
+    this.entry.update((x) => ({ ...x, emotions }));
   }
 }
 

@@ -80,3 +80,23 @@
   color: var(--ink);
   text-decoration-color: var(--line);
 }
+
+.pinned {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  border-left: 4px solid var(--acc);
+}
+.pinned-text {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+h3 + .links,
+.links + h3 {
+  margin-top: 0.25rem;
+}
+.links + h3 {
+  margin-top: 0.75rem;
+}

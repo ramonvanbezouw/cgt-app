@@ -1,0 +1,189 @@
+<div class="page">
+  @if (showIntro()) {
+    <app-tool-intro ns="challenge.intro" (done)="closeIntro()" />
+  } @else if (challenge(); as c) {
+    <div class="page-head">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="close()"
+      >
+        <app-icon name="close" />
+      </button>
+      <span class="muted small">{{
+        'fiveG.stepOf' | transloco: { step: stepIndex() + 1, total: steps.length }
+      }}</span>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <span [style.width.%]="((stepIndex() + 1) / steps.length) * 100"></span>
+    </div>
+
+    <div class="row head">
+      <h1 tabindex="-1" class="grow">{{ 'challenge.steps.' + step() + '.title' | transloco }}</h1>
+      <app-help-toggle [text]="'challenge.steps.' + step() + '.help' | transloco" />
+    </div>
+    <p class="hint">
+      {{ 'challenge.steps.' + step() + '.hint' | transloco: { belief: c.beliefBefore } }}
+    </p>
+
+    @if (step() !== 'thought') {
+      <blockquote class="thought small">{{ c.thoughtText }}</blockquote>
+    }
+
+    @switch (step()) {
+      @case ('thought') {
+        <blockquote class="thought big">{{ c.thoughtText }}</blockquote>
+        @if (entry(); as e) {
+          <p class="small muted">{{ 'challenge.steps.thought.situation' | transloco }}</p>
+          <p>{{ e.event }}</p>
+        }
+      }
+      @case ('questions') {
+        <p class="small muted" aria-live="polite">
+          {{ 'challenge.steps.questions.chosen' | transloco: { count: c.answers.length } }}
+        </p>
+        <ul class="options">
+          @for (q of questions; track q) {
+            <li class="card" [class.on]="isChosen(q)">
+              <button
+                type="button"
+                class="option"
+                [attr.aria-pressed]="isChosen(q)"
+                (click)="toggleQuestion(q)"
+              >
+                <span class="check" aria-hidden="true"></span>
+                <span>{{ 'challenge.questions.' + q | transloco }}</span>
+              </button>
+              @if (isChosen(q)) {
+                <label class="field answer">
+                  <span class="visually-hidden"
+                    >{{ 'challenge.steps.questions.answer' | transloco }}:
+                    {{ 'challenge.questions.' + q | transloco }}</span
+                  >
+                  <textarea
+                    class="input"
+                    rows="3"
+                    [value]="answerOf(q)"
+                    [placeholder]="'challenge.steps.questions.answer' | transloco"
+                    (input)="setAnswer(q, $any($event.target).value)"
+                  ></textarea>
+                </label>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @case ('distortions') {
+        <ul class="options">
+          @for (d of distortions; track d) {
+            <li class="card" [class.on]="c.distortions.includes(d)">
+              <button
+                type="button"
+                class="option"
+                [attr.aria-pressed]="c.distortions.includes(d)"
+                (click)="toggleDistortion(d)"
+              >
+                <span class="check" aria-hidden="true"></span>
+                <span>
+                  <strong>{{ 'challenge.distortions.' + d + '.name' | transloco }}</strong>
+                  <span class="desc">{{ 'challenge.distortions.' + d + '.desc' | transloco }}</span>
+                  <span class="ex"
+                    >{{ 'challenge.steps.distortions.example' | transloco }}: “{{
+                      'challenge.distortions.' + d + '.example' | transloco
+                    }}”</span
+                  >
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case ('helpful') {
+        <label class="field">
+          <span class="visually-hidden">{{ 'challenge.steps.helpful.title' | transloco }}</span>
+          <textarea
+            class="input"
+            rows="4"
+            [value]="c.helpfulThought"
+            [placeholder]="'challenge.steps.helpful.placeholder' | transloco"
+            (input)="patch({ helpfulThought: $any($event.target).value })"
+          ></textarea>
+        </label>
+        @if (c.answers.length) {
+          <details class="recap">
+            <summary>{{ 'challenge.summary.answers' | transloco }}</summary>
+            <dl>
+              @for (a of c.answers; track a.question) {
+                @if (a.answer.trim()) {
+                  <dt>{{ 'challenge.questions.' + a.question | transloco }}</dt>
+                  <dd>{{ a.answer }}</dd>
+                }
+              }
+            </dl>
+          </details>
+        }
+      }
+      @case ('rerate') {
+        <div class="stack">
+          <label class="field">
+            <span class="label"
+              >{{ 'challenge.steps.rerate.oldBelief' | transloco }}
+              <span class="muted small"
+                >({{
+                  'challenge.steps.rerate.before' | transloco: { value: c.beliefBefore + '%' }
+                }})</span
+              >
+              <span class="val" aria-hidden="true">{{ c.beliefAfter }}%</span></span
+            >
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              [value]="c.beliefAfter"
+              [attr.aria-valuetext]="c.beliefAfter + '%'"
+              (input)="patch({ beliefAfter: +$any($event.target).value })"
+            />
+          </label>
+          <blockquote class="thought small helpful">{{ c.helpfulThought }}</blockquote>
+          <label class="field">
+            <span class="label"
+              >{{ 'challenge.steps.rerate.helpfulBelief' | transloco }}
+              <span class="val" aria-hidden="true">{{ c.helpfulBelief }}%</span></span
+            >
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              [value]="c.helpfulBelief"
+              [attr.aria-valuetext]="c.helpfulBelief + '%'"
+              (input)="patch({ helpfulBelief: +$any($event.target).value })"
+            />
+          </label>
+          <h2 class="sub">{{ 'challenge.steps.rerate.feelings' | transloco }}</h2>
+          <app-emotion-sliders
+            [scores]="c.emotionsAfter"
+            (scoresChange)="setEmotionsAfter($event)"
+            [before]="c.emotionsBefore"
+          />
+        </div>
+      }
+    }
+
+    <div class="foot">
+      <button type="button" class="btn" (click)="back()">{{ 'common.back' | transloco }}</button>
+      <button type="button" class="btn primary" [disabled]="!canNext()" (click)="next()">
+        {{
+          (isLast()
+            ? 'fiveG.finish'
+            : step() === 'distortions' && !c.distortions.length
+              ? 'common.skip'
+              : 'common.next'
+          ) | transloco
+        }}
+      </button>
+    </div>
+  }
+</div>

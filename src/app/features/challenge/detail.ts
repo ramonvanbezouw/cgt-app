@@ -1,0 +1,83 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { EntriesStore } from '../../core/entries.store';
+import { EMOTIONS, HIGH_INTENSITY } from '../../core/models';
+import { SettingsService } from '../../core/settings.service';
+import { BeliefBars } from '../../shared/belief-bars';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { Icon } from '../../shared/icon';
+import { RadarChart } from '../../shared/radar-chart';
+import { formatDateTime } from '../dates';
+
+/** Summary of one challenged thought: the helpful thought, and ratings before and after. */
+@Component({
+  selector: 'app-challenge-detail',
+  imports: [RouterLink, TranslocoPipe, Icon, RadarChart, BeliefBars, ConfirmDialog],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './detail.html',
+  styles: `
+    .helpful {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0.25rem 0 0.75rem;
+    }
+    .old {
+      color: var(--soft);
+      text-decoration: none;
+    }
+    dt {
+      font-weight: 600;
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+    }
+    dd {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .actions {
+      justify-content: space-between;
+      margin-top: 1rem;
+    }
+  `,
+})
+export class ChallengeDetail {
+  private readonly store = inject(EntriesStore);
+  private readonly settings = inject(SettingsService);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(TranslocoService);
+  private readonly confirm = viewChild.required(ConfirmDialog);
+
+  readonly id = input.required<string>();
+  protected readonly challenge = computed(() => this.store.getChallenge(this.id()));
+  protected readonly entry = computed(() => {
+    const c = this.challenge();
+    return c ? this.store.get(c.entryId) : undefined;
+  });
+  protected readonly from = computed(() => {
+    const e = this.entry();
+    return e ? formatDateTime(e.occurredAt, this.settings.language()) : '';
+  });
+  protected readonly strong = computed(() => {
+    const c = this.challenge();
+    return !!c && EMOTIONS.some((x) => c.emotionsAfter[x] >= HIGH_INTENSITY);
+  });
+
+  protected togglePin(): Promise<void> {
+    return this.store.togglePin(this.id());
+  }
+
+  protected async remove(): Promise<void> {
+    const t = (k: string) => this.i18n.translate(k);
+    if (!(await this.confirm().ask(t('challenge.confirmDelete'), t('common.delete'), true))) return;
+    await this.store.deleteChallenge(this.id());
+    await this.router.navigate(['/challenge'], { replaceUrl: true });
+  }
+}

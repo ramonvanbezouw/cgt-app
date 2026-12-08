@@ -1,6 +1,6 @@
 <div class="page">
   @if (showIntro()) {
-    <app-fiveg-intro (done)="closeIntro()" />
+    <app-tool-intro ns="fiveG.intro" (done)="closeIntro()" />
   } @else if (entry(); as e) {
     <div class="page-head">
       <button

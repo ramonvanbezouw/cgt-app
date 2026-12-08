@@ -52,7 +52,9 @@
     "unfinished": "To finish",
     "emptyTitle": "Welcome to Cogito",
     "emptyText": "Write down a moment that stayed with you. Good moments count too.",
-    "legend": "Colour and shape show the strongest feeling of each record."
+    "legend": "Colour and shape show the strongest feeling of each record.",
+    "challenged": "Challenged",
+    "pinnedTitle": "Helpful thought"
   },
   "fiveG": {
     "title": "Thought record",
@@ -117,7 +119,9 @@
       "complete": "Finish",
       "lockedScores": "The original scores are locked because you challenged a thought from this record.",
       "helpLine": "Strong feelings? Talk to someone you trust.",
-      "helpLink": "Need help?"
+      "helpLink": "Need help?",
+      "challenge": "Challenge",
+      "confirmDeleteWithChallenges": "Delete this record and its {{count}} challenged thought(s)? This cannot be undone."
     },
     "intro": {
       "title": "The thought record",
@@ -127,7 +131,6 @@
     }
   },
   "soon": {
-    "challengeTitle": "Challenge a thought",
     "circleTitle": "Circle of influence",
     "text": "Coming in a next version."
   },
@@ -216,5 +219,148 @@
     "skip": "Skip to content",
     "radar": "Feelings: {{list}}",
     "strongest": "Strongest feeling: {{emotion}}"
+  },
+  "challenge": {
+    "title": "Challenge a thought",
+    "toChallenge": "Still to challenge",
+    "toChallengeEmpty": "Thoughts you strongly believe (60% or more) appear here. You can challenge any thought from a record.",
+    "inProgress": "In progress",
+    "helpful": "My helpful thoughts",
+    "helpfulEmpty": "When you finish a challenge, your helpful thought appears here.",
+    "pin": "Pin to overview",
+    "unpin": "Unpin",
+    "pinned": "Pinned",
+    "start": "Challenge",
+    "from": "From your record of {{date}}",
+    "beliefLine": "belief {{before}}% → {{after}}%",
+    "confirmDelete": "Delete this challenge, including the helpful thought? This cannot be undone.",
+    "openRecord": "Open the record",
+    "steps": {
+      "thought": {
+        "title": "The thought",
+        "hint": "This is the thought you are going to look at. Back then you believed it {{belief}}%.",
+        "help": "Challenging doesn't mean telling yourself the thought is wrong. You look at it from different sides, like a researcher, and see what holds up.",
+        "situation": "Situation"
+      },
+      "questions": {
+        "title": "Questions",
+        "hint": "Choose the 2 or 3 questions that fit this thought best, and answer them.",
+        "help": "Not every question fits every thought. Pick the ones that make you think. Short answers are fine.",
+        "chosen": "{{count}} chosen",
+        "answer": "Your answer"
+      },
+      "distortions": {
+        "title": "Thinking errors",
+        "hint": "Optional: do you recognise one or more thinking errors in the thought? You can also skip this step.",
+        "help": "Thinking errors are common patterns that make thoughts feel truer than they are. Everyone makes them. Recognising one can help you take a thought less literally.",
+        "example": "For example"
+      },
+      "helpful": {
+        "title": "Helpful thought",
+        "hint": "Looking at your answers, what is a more helpful or realistic way to see it?",
+        "help": "A helpful thought isn't positive thinking. It is a thought that fits the facts better and that you can believe at least a little.",
+        "placeholder": "For example: one postponed meeting says nothing about my work"
+      },
+      "rerate": {
+        "title": "Rate again",
+        "hint": "How do you look at it now?",
+        "help": "Rate how you feel now, not how you think you should feel. A small change is a change too.",
+        "oldBelief": "How strongly do you believe the old thought now?",
+        "helpfulBelief": "How strongly do you believe the helpful thought?",
+        "feelings": "How strong are your feelings now?",
+        "before": "before: {{value}}"
+      }
+    },
+    "summary": {
+      "title": "Before and after",
+      "belief": "Belief",
+      "oldThought": "Old thought",
+      "helpfulThought": "Helpful thought",
+      "before": "Before",
+      "after": "Now",
+      "feelings": "Feelings",
+      "answers": "Your answers",
+      "distortions": "Thinking errors"
+    },
+    "intro": {
+      "title": "Challenging a thought",
+      "p1": "Thoughts are not facts. A thought that feels very true in the moment can turn out less certain when you look at it more closely.",
+      "p2": "In a few steps you look at one thought from a record: you answer a few questions, check for thinking errors and look for a more helpful thought.",
+      "p3": "Afterwards you rate the thought and your feelings again. It's fine if the change is small."
+    },
+    "questions": {
+      "evidenceFor": "What facts support this thought?",
+      "evidenceAgainst": "What facts go against this thought?",
+      "friend": "What would you say to a good friend who had this thought?",
+      "caringOther": "What would someone who cares about you say about this?",
+      "otherView": "Is there another way to look at the situation?",
+      "worstCase": "What is the worst that could happen, and how would you cope with it?",
+      "mostLikely": "What is most likely to happen?",
+      "inAYear": "How much will this matter a year from now?",
+      "costBenefit": "What does this thought give you, and what does it cost you?",
+      "pastExperience": "Have you ever experienced this thought not being true?"
+    },
+    "distortions": {
+      "blackWhite": {
+        "name": "All-or-nothing thinking",
+        "desc": "Things are either good or bad, with nothing in between.",
+        "example": "If it isn't perfect, it's a failure."
+      },
+      "overgeneralising": {
+        "name": "Overgeneralising",
+        "desc": "Turning one event into a general rule.",
+        "example": "This always goes wrong."
+      },
+      "mindReading": {
+        "name": "Mind reading",
+        "desc": "Assuming you know what someone else thinks.",
+        "example": "She must think I'm boring."
+      },
+      "fortuneTelling": {
+        "name": "Fortune telling",
+        "desc": "Being sure how things will turn out, usually badly.",
+        "example": "I'm going to mess up the conversation anyway."
+      },
+      "catastrophising": {
+        "name": "Catastrophising",
+        "desc": "Expecting the worst and seeing it as unbearable.",
+        "example": "If I get this wrong, I'll be fired."
+      },
+      "magnifying": {
+        "name": "Magnifying and minimising",
+        "desc": "Making mistakes bigger and successes smaller than they are.",
+        "example": "That one mistake ruins the whole project."
+      },
+      "emotionalReasoning": {
+        "name": "Emotional reasoning",
+        "desc": "Because you feel it, it must be true.",
+        "example": "I feel stupid, so I am stupid."
+      },
+      "shoulds": {
+        "name": "Should statements",
+        "desc": "Strict rules about how you or others must be.",
+        "example": "I should always be there for everyone."
+      },
+      "labelling": {
+        "name": "Labelling",
+        "desc": "Giving yourself or someone else a negative label.",
+        "example": "I'm a loser."
+      },
+      "personalising": {
+        "name": "Personalising",
+        "desc": "Thinking something is your fault when more things play a part.",
+        "example": "He's grumpy, it must be because of me."
+      },
+      "discountingPositive": {
+        "name": "Discounting the positive",
+        "desc": "Brushing off good things as if they don't count.",
+        "example": "She didn't really mean that compliment."
+      },
+      "mentalFilter": {
+        "name": "Mental filter",
+        "desc": "Only seeing the negative details.",
+        "example": "I only remember that one critical remark."
+      }
+    }
   }
 }

@@ -41,6 +41,16 @@ import { formatDateTime } from '../dates';
     }
     .thoughts li {
       padding: 0.4rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 0.5rem;
+    }
+    .small-btn {
+      min-height: 36px;
+      padding: 0.2rem 0.9rem;
+      font-size: 0.9rem;
     }
     .feelings {
       list-style: none;
@@ -65,7 +75,7 @@ import { formatDateTime } from '../dates';
   `,
 })
 export class Detail {
-  private readonly store = inject(EntriesStore);
+  protected readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslocoService);
@@ -86,8 +96,11 @@ export class Detail {
 
   protected async remove(): Promise<void> {
     const t = (k: string) => this.i18n.translate(k);
-    if (!(await this.confirm().ask(t('fiveG.detail.confirmDelete'), t('common.delete'), true)))
-      return;
+    const count = this.store.challengesFor(this.id()).length;
+    const message = count
+      ? this.i18n.translate('fiveG.detail.confirmDeleteWithChallenges', { count })
+      : t('fiveG.detail.confirmDelete');
+    if (!(await this.confirm().ask(message, t('common.delete'), true))) return;
     await this.store.delete(this.id());
     await this.router.navigate(['/5g'], { replaceUrl: true });
   }

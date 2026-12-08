@@ -25,7 +25,7 @@ import {
   hasContent,
   isComplete,
 } from './fields';
-import { FiveGIntro } from './intro';
+import { ToolIntro } from '../../shared/tool-intro';
 
 type Step = 'event' | 'thoughts' | 'feelings' | 'behaviour' | 'consequences';
 const FULL: Step[] = ['event', 'thoughts', 'feelings', 'behaviour', 'consequences'];
@@ -41,7 +41,7 @@ const QUICK: Step[] = ['event', 'feelings'];
     TranslocoPipe,
     Icon,
     HelpToggle,
-    FiveGIntro,
+    ToolIntro,
     EventFields,
     ThoughtsFields,
     FeelingsFields,

@@ -1,0 +1,93 @@
+<div class="page">
+  <div class="page-head">
+    <a routerLink="/challenge" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    <h1 tabindex="-1">{{ 'challenge.summary.title' | transloco }}</h1>
+  </div>
+
+  @if (challenge(); as c) {
+    @if (c.incomplete) {
+      <div class="notice row">
+        <span class="badge">{{ 'challenge.inProgress' | transloco }}</span>
+        <a [routerLink]="['/challenge', c.id, 'continue']" class="btn primary">{{
+          'fiveG.detail.complete' | transloco
+        }}</a>
+      </div>
+    }
+
+    <section class="card" aria-labelledby="helpful-title">
+      <h2 id="helpful-title" class="muted small">
+        {{ 'challenge.summary.helpfulThought' | transloco }}
+      </h2>
+      <p class="helpful">{{ c.helpfulThought }}</p>
+      <h2 class="muted small">{{ 'challenge.summary.oldThought' | transloco }}</h2>
+      <p class="old">{{ c.thoughtText }}</p>
+      @if (!c.incomplete) {
+        <button type="button" class="btn" [attr.aria-pressed]="!!c.pinnedAt" (click)="togglePin()">
+          {{ (c.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco }}
+        </button>
+      }
+    </section>
+
+    @if (!c.incomplete) {
+      <section class="card" aria-labelledby="belief-title">
+        <h2 id="belief-title">{{ 'challenge.summary.belief' | transloco }}</h2>
+        <app-belief-bars
+          [before]="c.beliefBefore"
+          [after]="c.beliefAfter"
+          [helpful]="c.helpfulBelief"
+        />
+      </section>
+
+      <section class="card" aria-labelledby="feelings-title">
+        <h2 id="feelings-title">{{ 'challenge.summary.feelings' | transloco }}</h2>
+        <app-radar-chart [scores]="c.emotionsAfter" [before]="c.emotionsBefore" />
+        @if (strong()) {
+          <p class="notice small">
+            {{ 'fiveG.detail.helpLine' | transloco }}
+            <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+          </p>
+        }
+      </section>
+    }
+
+    @if (c.answers.length || c.distortions.length) {
+      <section class="card">
+        <dl>
+          @for (a of c.answers; track a.question) {
+            <dt>{{ 'challenge.questions.' + a.question | transloco }}</dt>
+            <dd>{{ a.answer }}</dd>
+          }
+          @if (c.distortions.length) {
+            <dt>{{ 'challenge.summary.distortions' | transloco }}</dt>
+            <dd>
+              <div class="chips">
+                @for (d of c.distortions; track d) {
+                  <span class="badge">{{
+                    'challenge.distortions.' + d + '.name' | transloco
+                  }}</span>
+                }
+              </div>
+            </dd>
+          }
+        </dl>
+      </section>
+    }
+
+    <div class="row actions">
+      <button type="button" class="btn ghost danger" (click)="remove()">
+        <app-icon name="trash" />{{ 'common.delete' | transloco }}
+      </button>
+      @if (entry(); as e) {
+        <a [routerLink]="['/5g', e.id]" class="btn ghost">{{
+          'challenge.openRecord' | transloco
+        }}</a>
+      }
+    </div>
+    @if (from()) {
+      <p class="small muted">{{ 'challenge.from' | transloco: { date: from() } }}</p>
+    }
+  }
+  <app-confirm-dialog />
+</div>

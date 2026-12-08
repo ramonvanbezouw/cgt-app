@@ -67,10 +67,28 @@
             <ul class="thoughts">
               @for (t of e.thoughts; track t.id) {
                 <li>
-                  {{ t.text }}
-                  <span class="muted small"
-                    >· {{ 'home.belief' | transloco: { value: t.belief } }}</span
+                  <span class="t"
+                    >{{ t.text }}
+                    <span class="muted small"
+                      >· {{ 'home.belief' | transloco: { value: t.belief } }}</span
+                    ></span
                   >
+                  @if (store.challengeOf(t.id); as c) {
+                    <a class="small" [routerLink]="['/challenge', c.id]">
+                      {{ 'home.challenged' | transloco }} ·
+                      {{
+                        'challenge.beliefLine'
+                          | transloco: { before: c.beliefBefore, after: c.beliefAfter }
+                      }}</a
+                    >
+                  } @else if (t.text.trim()) {
+                    <a
+                      class="btn small-btn"
+                      [routerLink]="['/challenge/new', e.id, t.id]"
+                      [attr.aria-label]="('fiveG.detail.challenge' | transloco) + ': ' + t.text"
+                      >{{ 'fiveG.detail.challenge' | transloco }}</a
+                    >
+                  }
                 </li>
               }
             </ul>

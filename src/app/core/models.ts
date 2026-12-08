@@ -35,6 +35,67 @@ export interface FiveGEntry {
   scoresLocked: boolean;
 }
 
+/** Challenge questions (uitdaagvragen). The user picks the 2-3 that fit the thought. */
+export const CHALLENGE_QUESTIONS = [
+  'evidenceFor',
+  'evidenceAgainst',
+  'friend',
+  'caringOther',
+  'otherView',
+  'worstCase',
+  'mostLikely',
+  'inAYear',
+  'costBenefit',
+  'pastExperience',
+] as const;
+export type ChallengeQuestion = (typeof CHALLENGE_QUESTIONS)[number];
+
+/** Common thinking errors (denkfouten). Optional step: pick none or several. */
+export const DISTORTIONS = [
+  'blackWhite',
+  'overgeneralising',
+  'mindReading',
+  'fortuneTelling',
+  'catastrophising',
+  'magnifying',
+  'emotionalReasoning',
+  'shoulds',
+  'labelling',
+  'personalising',
+  'discountingPositive',
+  'mentalFilter',
+] as const;
+export type Distortion = (typeof DISTORTIONS)[number];
+
+export interface ChallengeAnswer {
+  question: ChallengeQuestion;
+  answer: string;
+}
+
+/** One challenged thought from a 5G entry, with ratings before and after. */
+export interface Challenge {
+  id: string;
+  entryId: string;
+  thoughtId: string;
+  /** Copy of the thought as it was when challenged. */
+  thoughtText: string;
+  beliefBefore: number;
+  emotionsBefore: EmotionScores;
+  answers: ChallengeAnswer[];
+  distortions: Distortion[];
+  helpfulThought: string;
+  /** Belief in the old thought after challenging, 0-100. */
+  beliefAfter: number;
+  /** Belief in the helpful thought, 0-100. */
+  helpfulBelief: number;
+  emotionsAfter: EmotionScores;
+  /** Set when pinned as a favourite helpful thought; the latest pin is shown on the overview. */
+  pinnedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  incomplete: boolean;
+}
+
 export type ThemePreference = 'auto' | 'light' | 'dark';
 export type Language = 'en' | 'nl';
 

@@ -18,6 +18,13 @@
     </a>
   </div>
 
+  @if (pinned(); as p) {
+    <a class="card pinned" [routerLink]="['/challenge', p.id]">
+      <span class="muted small">{{ 'home.pinnedTitle' | transloco }}</span>
+      <span class="pinned-text">{{ p.helpfulThought }}</span>
+    </a>
+  }
+
   @if (!hasEntries()) {
     <section class="card">
       <h2>{{ 'home.emptyTitle' | transloco }}</h2>
@@ -86,12 +93,28 @@
 
   <section class="card" aria-labelledby="thoughts-title">
     <h2 id="thoughts-title">{{ 'home.thoughts' | transloco }}</h2>
+    @if (challenged().length) {
+      <h3 class="muted">{{ 'home.challenged' | transloco }}</h3>
+      <ul class="links">
+        @for (c of challenged(); track c.id) {
+          <li>
+            <a [routerLink]="['/challenge', c.id]">{{ c.thoughtText }}</a>
+            <span class="muted small">
+              ·
+              {{
+                'challenge.beliefLine' | transloco: { before: c.beliefBefore, after: c.beliefAfter }
+              }}</span
+            >
+          </li>
+        }
+      </ul>
+    }
     <h3 class="muted">{{ 'home.stillToChallenge' | transloco }}</h3>
     @if (toChallenge().length) {
       <ul class="links">
         @for (x of toChallenge(); track x.thought.id) {
           <li>
-            <a [routerLink]="['/5g', x.entry.id]">{{ x.thought.text }}</a>
+            <a [routerLink]="['/challenge/new', x.entry.id, x.thought.id]">{{ x.thought.text }}</a>
             <span class="muted small">
               · {{ 'home.belief' | transloco: { value: x.thought.belief } }}</span
             >
