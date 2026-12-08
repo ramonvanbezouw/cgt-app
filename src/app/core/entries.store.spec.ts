@@ -186,9 +186,53 @@ describe('EntriesStore challenges', () => {
     await store.togglePin(a.id);
     await new Promise((r) => setTimeout(r, 5));
     await store.togglePin(b.id);
-    expect(store.pinned()?.helpfulThought).toBe('b');
+    expect(store.pinned()?.text).toBe('b');
     await store.togglePin(b.id);
-    expect(store.pinned()?.helpfulThought).toBe('a');
+    expect(store.pinned()?.text).toBe('a');
+  });
+
+  it('starts an experiment from a challenge at the re-rated belief', async () => {
+    const e = await entryWithThought();
+    const c = { ...store.createChallenge(e, e.thoughts[0]), beliefAfter: 40, incomplete: false };
+    await store.saveChallenge(c);
+    const x = store.createExperiment({ challenge: c });
+    expect(x.beliefBefore).toBe(40);
+    expect(x.beliefAfter).toBe(40);
+    expect(x.entryId).toBe(e.id);
+    expect(x.challengeId).toBe(c.id);
+    expect(x.thought).toBe(c.thoughtText);
+  });
+
+  it('lists planned experiments as waiting for an outcome', async () => {
+    const x = { ...store.createExperiment(), thought: 't', stage: 'planned' as const };
+    await store.saveExperiment(x);
+    expect(store.awaitingOutcome().map((a) => a.id)).toEqual([x.id]);
+    await store.saveExperiment({ ...x, stage: 'done', doneAt: new Date().toISOString() });
+    expect(store.awaitingOutcome()).toEqual([]);
+  });
+
+  it('only adds an experiment lesson to the helpful thoughts when chosen', async () => {
+    const x = {
+      ...store.createExperiment(),
+      thought: 't',
+      lesson: 'les',
+      stage: 'done' as const,
+    };
+    await store.saveExperiment(x);
+    expect(store.helpful()).toEqual([]);
+    await store.saveExperiment({ ...x, savedAsHelpful: true });
+    expect(store.helpful().map((h) => [h.kind, h.text])).toEqual([['experiment', 'les']]);
+    await store.togglePinCard({ kind: 'experiment', id: x.id });
+    expect(store.pinned()?.id).toBe(x.id);
+  });
+
+  it('keeps experiments when their entry is deleted, without the link', async () => {
+    const e = await entryWithThought();
+    const x = store.createExperiment({ entry: e, thought: e.thoughts[0] });
+    await store.saveExperiment(x);
+    await store.delete(e.id);
+    expect(store.getExperiment(x.id)?.entryId).toBeNull();
+    expect(store.getExperiment(x.id)?.thoughtId).toBeNull();
   });
 
   it('deletes the challenges together with their entry', async () => {

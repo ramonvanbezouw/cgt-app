@@ -366,7 +366,9 @@
         "desc": "Only seeing the negative details.",
         "example": "I only remember that one critical remark."
       }
-    }
+    },
+    "viewChallenges": "Challenges",
+    "viewExperiments": "Experiments"
   },
   "circle": {
     "title": "Circle of influence",
@@ -445,7 +447,11 @@
     "open": "Session overview",
     "countEntriesOne": "thought record",
     "countChallengesOne": "thought challenged",
-    "countCirclesOne": "circle of influence"
+    "countCirclesOne": "circle of influence",
+    "countExperiments": "experiments",
+    "countExperimentsOne": "experiment",
+    "kindExperiment": "Behavioural experiment",
+    "predictionSure": "{{value}}% sure"
   },
   "mood": {
     "title": "Mood diary",
@@ -484,5 +490,103 @@
     "addMood": "Score this day",
     "editMood": "Change score",
     "empty": "Nothing else was recorded on this day."
+  },
+  "experiment": {
+    "title": "Behavioural experiment",
+    "badge": "Experiment",
+    "new": "New experiment",
+    "awaiting": "Outcome still to fill in",
+    "awaitingEmpty": "Experiments you have planned wait here for their outcome.",
+    "draft": "Not finished",
+    "doneList": "Finished",
+    "doneEmpty": "No finished experiments yet.",
+    "fillOutcome": "Fill in the outcome",
+    "fillOutcomeShort": "Outcome",
+    "editPlan": "Edit plan",
+    "testIt": "Test it",
+    "fromChallengeHint": "Test whether the old thought holds in real life, with a behavioural experiment.",
+    "keepAsHelpful": "Keep what I learned in My helpful thoughts",
+    "savePlan": "Save plan",
+    "confirmDelete": "Delete this experiment? This can't be undone.",
+    "openChallenge": "Open challenge",
+    "intro": {
+      "title": "A behavioural experiment",
+      "p1": "An experiment tests a thought in real life instead of only on paper. You see what actually happens.",
+      "p2": "First you write down what you expect and what you'll do. If you can, drop your safety behaviour: then you see most clearly what happens.",
+      "p3": "Afterwards you fill in the outcome and compare it with your prediction. An outcome that disappoints teaches you something too."
+    },
+    "steps": {
+      "thought": {
+        "title": "Which thought are you testing?",
+        "hint": "Pick one thought and rate how strongly you believe it now.",
+        "help": "A good thought to test is something you expect to happen, like 'if I say no, they'll be angry'. The more concrete, the better you can test it.",
+        "placeholder": "E.g. If I speak up in the meeting, they'll think it's stupid",
+        "fromChallenge": "Your helpful thought from the challenge:"
+      },
+      "prediction": {
+        "title": "What do you predict?",
+        "hint": "Write down what you think will happen if the thought is true.",
+        "help": "Make the prediction concrete enough that you can tell afterwards whether it came true. Not 'it'll go wrong', but 'nobody responds and they look away'.",
+        "placeholder": "E.g. Someone laughs or says it's a bad idea",
+        "noticePlaceholder": "E.g. I'll pay attention to what they say and how they react"
+      },
+      "plan": {
+        "title": "What will you do?",
+        "hint": "What exactly will you do, and when and where?",
+        "help": "Safety behaviour is something you do to feel less unsure, like avoiding eye contact or writing everything out in advance. Leaving it out shows better whether your prediction holds.",
+        "placeholder": "E.g. On Thursday in the team meeting I'll suggest one idea",
+        "extras": "Extra",
+        "safetyPlaceholder": "E.g. I won't read it from paper",
+        "obstaclesPlaceholder": "E.g. If the meeting is cancelled, I'll do it on Monday",
+        "alternativePlaceholder": "E.g. They just respond, maybe with a question"
+      },
+      "outcome": {
+        "title": "What happened?",
+        "hint": "Describe what really happened, as factually as you can.",
+        "help": "Write down what you saw and heard, not what you think others thought. If the experiment went differently than planned, write that down too.",
+        "placeholder": "E.g. I suggested the idea. One colleague asked a question, the others said nothing."
+      },
+      "compare": {
+        "title": "Did your prediction come true?",
+        "hint": "Compare the outcome with what you predicted. You decide the answer.",
+        "help": "Look at what you wrote as your prediction. Did it really happen like that, partly, or not? What does that say about the thought?",
+        "placeholder": "E.g. People react less negatively than I expect"
+      },
+      "rerate": {
+        "title": "How strongly do you believe the thought now?",
+        "hint": "Rate the thought again. A small change counts too.",
+        "help": "The slider starts at your score from before the experiment. If nothing changes, that's good to know too."
+      }
+    },
+    "fields": {
+      "thought": "Thought",
+      "beliefBefore": "How strongly do you believe the thought?",
+      "prediction": "Prediction",
+      "notice": "How will you notice whether it comes true?",
+      "predictionBelief": "How sure are you it will come true?",
+      "plan": "What, when and where",
+      "safetyBehaviour": "Which safety behaviour will you drop?",
+      "obstacles": "What could get in the way, and what will you do then?",
+      "alternative": "What else could happen?",
+      "outcome": "What happened",
+      "result": "Did the prediction come true?",
+      "lesson": "What do I learn from this?",
+      "beliefAfter": "How strongly do you believe the thought now?"
+    },
+    "results": {
+      "yes": "Yes",
+      "partly": "Partly",
+      "no": "No"
+    },
+    "detail": {
+      "title": "Experiment",
+      "beliefInThought": "Belief in the thought",
+      "beliefNow": "You believe the thought {{value}}%.",
+      "outcome": "Outcome",
+      "afterwards": "After the experiment, fill in what happened.",
+      "plan": "Plan",
+      "planned": "Planned on {{date}}",
+      "done": "outcome on {{date}}"
+    }
   }
 }

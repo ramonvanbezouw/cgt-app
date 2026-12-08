@@ -71,6 +71,8 @@ export class Home {
       .slice(0, 3),
   );
   protected readonly pinned = this.store.pinned;
+  /** Planned experiments still waiting for their outcome. A quiet line, never a reminder. */
+  protected readonly awaiting = computed(() => this.store.awaitingOutcome().slice(0, 3));
 
   protected readonly unfinished = computed(() => this.store.entries().filter((e) => e.incomplete));
 }

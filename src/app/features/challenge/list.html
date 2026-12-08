@@ -3,66 +3,138 @@
     <h1 tabindex="-1">{{ 'challenge.title' | transloco }}</h1>
   </div>
 
-  @if (drafts().length) {
-    <section class="card" aria-labelledby="drafts-title">
-      <h2 id="drafts-title">{{ 'challenge.inProgress' | transloco }}</h2>
-      <ul class="links">
-        @for (c of drafts(); track c.id) {
-          <li>
-            <a class="text" [routerLink]="['/challenge', c.id, 'continue']">{{ c.thoughtText }}</a>
-          </li>
-        }
-      </ul>
+  <div class="segmented view" role="group" [attr.aria-label]="'challenge.title' | transloco">
+    <button type="button" [attr.aria-pressed]="!experimentsView()" (click)="show('challenges')">
+      {{ 'challenge.viewChallenges' | transloco }}
+    </button>
+    <button type="button" [attr.aria-pressed]="experimentsView()" (click)="show('experiments')">
+      {{ 'challenge.viewExperiments' | transloco }}
+    </button>
+  </div>
+
+  @if (experimentsView()) {
+    <a routerLink="/challenge/experiment/new" class="btn primary block new">
+      {{ 'experiment.new' | transloco }}
+    </a>
+
+    <section class="card" aria-labelledby="awaiting-title">
+      <h2 id="awaiting-title">{{ 'experiment.awaiting' | transloco }}</h2>
+      @if (store.awaitingOutcome().length) {
+        <ul class="links">
+          @for (x of store.awaitingOutcome(); track x.id) {
+            <li>
+              <a class="text" [routerLink]="['/challenge/experiment', x.id]">{{ x.thought }}</a>
+              <a class="btn" [routerLink]="['/challenge/experiment', x.id, 'outcome']">{{
+                'experiment.fillOutcomeShort' | transloco
+              }}</a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted small">{{ 'experiment.awaitingEmpty' | transloco }}</p>
+      }
+    </section>
+
+    @if (experimentDrafts().length) {
+      <section class="card" aria-labelledby="xdrafts-title">
+        <h2 id="xdrafts-title">{{ 'challenge.inProgress' | transloco }}</h2>
+        <ul class="links">
+          @for (x of experimentDrafts(); track x.id) {
+            <li>
+              <a class="text" [routerLink]="['/challenge/experiment', x.id, 'plan']">{{
+                x.thought || '…'
+              }}</a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="xdone-title">
+      <h2 id="xdone-title">{{ 'experiment.doneList' | transloco }}</h2>
+      @if (experimentsDone().length) {
+        <ul class="links">
+          @for (x of experimentsDone(); track x.id) {
+            <li>
+              <a class="text" [routerLink]="['/challenge/experiment', x.id]">{{ x.thought }}</a>
+              <span class="muted small">{{
+                'challenge.beliefLine' | transloco: { before: x.beliefBefore, after: x.beliefAfter }
+              }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted small">{{ 'experiment.doneEmpty' | transloco }}</p>
+      }
+    </section>
+  } @else {
+    @if (drafts().length) {
+      <section class="card" aria-labelledby="drafts-title">
+        <h2 id="drafts-title">{{ 'challenge.inProgress' | transloco }}</h2>
+        <ul class="links">
+          @for (c of drafts(); track c.id) {
+            <li>
+              <a class="text" [routerLink]="['/challenge', c.id, 'continue']">{{
+                c.thoughtText
+              }}</a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="todo-title">
+      <h2 id="todo-title">{{ 'challenge.toChallenge' | transloco }}</h2>
+      @if (store.toChallenge().length) {
+        <ul class="links">
+          @for (x of store.toChallenge(); track x.thought.id) {
+            <li>
+              <span class="text"
+                >{{ x.thought.text }}
+                <span class="muted small"
+                  >· {{ 'home.belief' | transloco: { value: x.thought.belief } }}</span
+                ></span
+              >
+              <a class="btn" [routerLink]="['/challenge/new', x.entry.id, x.thought.id]">{{
+                'challenge.start' | transloco
+              }}</a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted small">{{ 'challenge.toChallengeEmpty' | transloco }}</p>
+      }
+    </section>
+
+    <section aria-labelledby="helpful-title">
+      <h2 id="helpful-title">{{ 'challenge.helpful' | transloco }}</h2>
+      @if (helpful().length) {
+        <ul class="helpful">
+          @for (c of helpful(); track c.id) {
+            <li class="card">
+              <a
+                [routerLink]="
+                  c.kind === 'challenge' ? ['/challenge', c.id] : ['/challenge/experiment', c.id]
+                "
+              >
+                <p class="main">{{ c.text }}</p>
+                <p class="meta">
+                  @if (c.pinnedAt) {
+                    <span class="badge">{{ 'challenge.pinned' | transloco }}</span>
+                  }
+                  @if (c.kind === 'experiment') {
+                    <span class="badge">{{ 'experiment.badge' | transloco }}</span>
+                  }
+                  {{ c.thought }} ·
+                  {{ 'challenge.beliefLine' | transloco: { before: c.before, after: c.after } }}
+                </p>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted small">{{ 'challenge.helpfulEmpty' | transloco }}</p>
+      }
     </section>
   }
-
-  <section class="card" aria-labelledby="todo-title">
-    <h2 id="todo-title">{{ 'challenge.toChallenge' | transloco }}</h2>
-    @if (store.toChallenge().length) {
-      <ul class="links">
-        @for (x of store.toChallenge(); track x.thought.id) {
-          <li>
-            <span class="text"
-              >{{ x.thought.text }}
-              <span class="muted small"
-                >· {{ 'home.belief' | transloco: { value: x.thought.belief } }}</span
-              ></span
-            >
-            <a class="btn" [routerLink]="['/challenge/new', x.entry.id, x.thought.id]">{{
-              'challenge.start' | transloco
-            }}</a>
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="muted small">{{ 'challenge.toChallengeEmpty' | transloco }}</p>
-    }
-  </section>
-
-  <section aria-labelledby="helpful-title">
-    <h2 id="helpful-title">{{ 'challenge.helpful' | transloco }}</h2>
-    @if (helpful().length) {
-      <ul class="helpful">
-        @for (c of helpful(); track c.id) {
-          <li class="card">
-            <a [routerLink]="['/challenge', c.id]">
-              <p class="main">{{ c.helpfulThought }}</p>
-              <p class="meta">
-                @if (c.pinnedAt) {
-                  <span class="badge">{{ 'challenge.pinned' | transloco }}</span>
-                }
-                {{ c.thoughtText }} ·
-                {{
-                  'challenge.beliefLine'
-                    | transloco: { before: c.beliefBefore, after: c.beliefAfter }
-                }}
-              </p>
-            </a>
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="muted small">{{ 'challenge.helpfulEmpty' | transloco }}</p>
-    }
-  </section>
 </div>

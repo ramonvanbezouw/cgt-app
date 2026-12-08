@@ -97,6 +97,33 @@
     </section>
   }
 
+  @if (experiments().length) {
+    <section class="card" aria-labelledby="experiments-title">
+      <h2 id="experiments-title">{{ 'challenge.viewExperiments' | transloco }}</h2>
+      <ul class="items">
+        @for (x of experiments(); track x.id) {
+          <li>
+            <a [routerLink]="['/challenge/experiment', x.id]">
+              <span>
+                {{ x.thought }}
+                <br /><span class="small muted">
+                  @if (x.stage === 'done') {
+                    {{
+                      'challenge.beliefLine'
+                        | transloco: { before: x.beliefBefore, after: x.beliefAfter }
+                    }}
+                  } @else {
+                    {{ 'experiment.awaiting' | transloco }}
+                  }
+                </span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   @if (empty()) {
     <p class="muted">{{ 'day.empty' | transloco }}</p>
   }

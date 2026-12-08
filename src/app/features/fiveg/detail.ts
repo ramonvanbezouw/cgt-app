@@ -117,6 +117,10 @@ export class Detail {
     return countByRing(c.items);
   }
 
+  protected experimentsOf(thoughtId: string) {
+    return this.store.experimentsFor(this.id()).filter((x) => x.thoughtId === thoughtId);
+  }
+
   protected doneCount(c: Circle): number {
     return c.steps.filter((s) => s.done).length;
   }

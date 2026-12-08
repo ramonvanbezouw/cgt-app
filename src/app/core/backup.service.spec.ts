@@ -104,4 +104,22 @@ describe('BackupService', () => {
     expect(() => backup.parse('nope')).toThrow(BackupError);
     expect(() => backup.parse('{"app":"other"}')).toThrow(BackupError);
   });
+
+  it('includes experiments', async () => {
+    const x = {
+      ...store.createExperiment(),
+      thought: 'Ze vinden me dom',
+      stage: 'planned' as const,
+    };
+    await store.saveExperiment(x);
+    const data = await backup.decrypt(await backup.buildFile());
+    expect(data.experiments?.[0]).toEqual(expect.objectContaining({ id: x.id }));
+    await store.deleteExperiment(x.id);
+    await backup.restore(data);
+    for (let i = 0; i < 20 && !store.getExperiment(x.id); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.getExperiment(x.id)?.thought).toBe('Ze vinden me dom');
+  });
 });

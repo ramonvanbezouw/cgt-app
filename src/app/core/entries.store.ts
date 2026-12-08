@@ -3,6 +3,8 @@ import {
   Challenge,
   Circle,
   DEFAULT_BEHAVIOURS,
+  Experiment,
+  HelpfulCard,
   LEGACY_BEHAVIOUR_KEYS,
   MoodDay,
   FiveGEntry,
@@ -20,6 +22,7 @@ const BEHAVIOURS_KEY = 'behaviourTags';
 const CHALLENGE_PREFIX = 'challenge:';
 const CIRCLE_PREFIX = 'circle:';
 const MOOD_PREFIX = 'mood:';
+const EXPERIMENT_PREFIX = 'experiment:';
 
 const DEFAULT_TAGS = {
   nl: ['werk', 'thuis', 'relatie', 'familie', 'sociaal', 'gezondheid'],
@@ -36,6 +39,7 @@ export class EntriesStore {
   private readonly _challenges = signal<Challenge[]>([]);
   private readonly _circles = signal<Circle[]>([]);
   private readonly _moods = signal<MoodDay[]>([]);
+  private readonly _experiments = signal<Experiment[]>([]);
   private readonly _tags = signal<string[]>([]);
   private readonly _behaviours = signal<string[]>([]);
   private readonly _loaded = signal(false);
@@ -57,16 +61,54 @@ export class EntriesStore {
     [...this._circles()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
   );
 
-  /** Mood scores, oldest day first. */
-  readonly moods = computed(() =>
-    [...this._moods()].sort((a, b) => a.date.localeCompare(b.date)),
+  /** Newest first. */
+  readonly experiments = computed(() =>
+    [...this._experiments()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
   );
+
+  /** Planned experiments still waiting for their outcome, oldest first. */
+  readonly awaitingOutcome = computed(() =>
+    this.experiments()
+      .filter((x) => x.stage === 'planned')
+      .reverse(),
+  );
+
+  /** "My helpful thoughts": finished challenges, plus experiment lessons the user chose to keep. */
+  readonly helpful = computed<HelpfulCard[]>(() => [
+    ...this._challenges()
+      .filter((c) => !c.incomplete)
+      .map((c) => ({
+        kind: 'challenge' as const,
+        id: c.id,
+        text: c.helpfulThought,
+        thought: c.thoughtText,
+        before: c.beliefBefore,
+        after: c.beliefAfter,
+        pinnedAt: c.pinnedAt,
+        createdAt: c.createdAt,
+      })),
+    ...this._experiments()
+      .filter((x) => x.stage === 'done' && x.savedAsHelpful && x.lesson.trim())
+      .map((x) => ({
+        kind: 'experiment' as const,
+        id: x.id,
+        text: x.lesson,
+        thought: x.thought,
+        before: x.beliefBefore,
+        after: x.beliefAfter,
+        pinnedAt: x.pinnedAt,
+        createdAt: x.doneAt ?? x.createdAt,
+      })),
+  ]);
+
+  /** Mood scores, oldest day first. */
+  readonly moods = computed(() => [...this._moods()].sort((a, b) => a.date.localeCompare(b.date)));
 
   /** The most recently pinned helpful thought, shown on the overview. */
   readonly pinned = computed(
     () =>
-      this._challenges()
-        .filter((c) => c.pinnedAt && !c.incomplete)
+      this.helpful()
+        .filter((c) => c.pinnedAt)
         .sort((a, b) => b.pinnedAt!.localeCompare(a.pinnedAt!))[0] ?? null,
   );
 
@@ -90,6 +132,7 @@ export class EntriesStore {
         this._challenges.set([]);
         this._circles.set([]);
         this._moods.set([]);
+        this._experiments.set([]);
         this._tags.set([]);
         this._behaviours.set([]);
         this._loaded.set(false);
@@ -147,6 +190,8 @@ export class EntriesStore {
    */
   async delete(id: string): Promise<void> {
     for (const c of this.circlesFor(id)) await this.saveCircle({ ...c, entryId: null });
+    for (const x of this.experimentsFor(id))
+      await this.saveExperiment({ ...x, entryId: null, thoughtId: null, challengeId: null });
     for (const c of this.challengesFor(id)) await this.vault.remove(CHALLENGE_PREFIX + c.id);
     this._challenges.update((list) => list.filter((c) => c.entryId !== id));
     await this.vault.remove(ENTRY_PREFIX + id);
@@ -250,6 +295,8 @@ export class EntriesStore {
   /** Deletes a challenge; when no finished challenge is left for the entry, its scores unlock again. */
   async deleteChallenge(id: string): Promise<void> {
     const c = this.getChallenge(id);
+    for (const x of this.experimentsForChallenge(id))
+      await this.saveExperiment({ ...x, challengeId: null });
     await this.vault.remove(CHALLENGE_PREFIX + id);
     this._challenges.update((list) => list.filter((x) => x.id !== id));
     const entry = c && this.get(c.entryId);
@@ -258,6 +305,77 @@ export class EntriesStore {
       await this.vault.write(ENTRY_PREFIX + entry.id, unlocked);
       this._entries.update((list) => [...list.filter((e) => e.id !== entry.id), unlocked]);
     }
+  }
+
+  getExperiment(id: string): Experiment | undefined {
+    return this._experiments().find((x) => x.id === id);
+  }
+
+  /** Experiments linked to a 5G entry, directly or through one of its challenges. */
+  experimentsFor(entryId: string): Experiment[] {
+    return this.experiments().filter((x) => x.entryId === entryId);
+  }
+
+  experimentsForChallenge(challengeId: string): Experiment[] {
+    return this.experiments().filter((x) => x.challengeId === challengeId);
+  }
+
+  /**
+   * A new experiment: standalone, from a thought in a 5G entry, or from a finished challenge.
+   * From a challenge, the belief to start from is the re-rated one, since that is where it stands now.
+   */
+  createExperiment(from?: {
+    entry?: FiveGEntry;
+    thought?: Thought;
+    challenge?: Challenge;
+  }): Experiment {
+    const now = new Date().toISOString();
+    const c = from?.challenge;
+    const belief = c ? c.beliefAfter : (from?.thought?.belief ?? 50);
+    return {
+      id: newId(),
+      entryId: c?.entryId ?? from?.entry?.id ?? null,
+      thoughtId: c?.thoughtId ?? from?.thought?.id ?? null,
+      challengeId: c?.id ?? null,
+      thought: c?.thoughtText ?? from?.thought?.text ?? '',
+      beliefBefore: belief,
+      prediction: '',
+      notice: '',
+      predictionBelief: 50,
+      plan: '',
+      safetyBehaviour: '',
+      obstacles: '',
+      alternative: '',
+      outcome: '',
+      result: null,
+      lesson: '',
+      beliefAfter: belief,
+      savedAsHelpful: false,
+      pinnedAt: null,
+      stage: 'draft',
+      createdAt: now,
+      updatedAt: now,
+      doneAt: null,
+    };
+  }
+
+  async saveExperiment(x: Experiment): Promise<void> {
+    const next = { ...x, updatedAt: new Date().toISOString() };
+    await this.vault.write(EXPERIMENT_PREFIX + next.id, next);
+    this._experiments.update((list) => [...list.filter((e) => e.id !== next.id), next]);
+  }
+
+  async deleteExperiment(id: string): Promise<void> {
+    await this.vault.remove(EXPERIMENT_PREFIX + id);
+    this._experiments.update((list) => list.filter((x) => x.id !== id));
+  }
+
+  /** Pins or unpins a helpful thought, from a challenge or from an experiment. */
+  async togglePinCard(card: Pick<HelpfulCard, 'kind' | 'id'>): Promise<void> {
+    if (card.kind === 'challenge') return this.togglePin(card.id);
+    const x = this.getExperiment(card.id);
+    if (x)
+      await this.saveExperiment({ ...x, pinnedAt: x.pinnedAt ? null : new Date().toISOString() });
   }
 
   getMood(date: string): MoodDay | undefined {
@@ -304,7 +422,10 @@ export class EntriesStore {
     }
     const field = kind === 'situation' ? 'situationTags' : 'behaviourTags';
     for (const e of this._entries().filter((x) => x[field].includes(from))) {
-      await this.save({ ...e, [field]: [...new Set(e[field].map((t) => (t === from ? name : t)))] });
+      await this.save({
+        ...e,
+        [field]: [...new Set(e[field].map((t) => (t === from ? name : t)))],
+      });
     }
   }
 
@@ -322,6 +443,7 @@ export class EntriesStore {
     challenges: Challenge[];
     circles: Circle[];
     moods: MoodDay[];
+    experiments: Experiment[];
     tags: string[];
     behaviourTags: string[];
   } {
@@ -330,6 +452,7 @@ export class EntriesStore {
       challenges: this._challenges(),
       circles: this._circles(),
       moods: this._moods(),
+      experiments: this._experiments(),
       tags: this._tags(),
       behaviourTags: this._behaviours(),
     };
@@ -341,11 +464,13 @@ export class EntriesStore {
     const challenges: Challenge[] = [];
     const circles: Circle[] = [];
     const moods: MoodDay[] = [];
+    const experiments: Experiment[] = [];
     for (const [k, v] of all) {
       if (k.startsWith(ENTRY_PREFIX)) entries.push(v as FiveGEntry);
       else if (k.startsWith(CHALLENGE_PREFIX)) challenges.push(v as Challenge);
       else if (k.startsWith(CIRCLE_PREFIX)) circles.push(v as Circle);
       else if (k.startsWith(MOOD_PREFIX)) moods.push(v as MoodDay);
+      else if (k.startsWith(EXPERIMENT_PREFIX)) experiments.push(v as Experiment);
     }
     const behaviours = all.get(BEHAVIOURS_KEY) as string[] | undefined;
     if (!behaviours) await this.migrateBehaviours(entries);
@@ -354,6 +479,7 @@ export class EntriesStore {
     this._challenges.set(challenges);
     this._circles.set(circles);
     this._moods.set(moods);
+    this._experiments.set(experiments);
     const tags = all.get(TAGS_KEY) as string[] | undefined;
     if (tags) {
       this._tags.set(tags);
@@ -385,4 +511,12 @@ export class EntriesStore {
 
 export type LabelKind = 'situation' | 'behaviour';
 
-export { BEHAVIOURS_KEY, CHALLENGE_PREFIX, CIRCLE_PREFIX, ENTRY_PREFIX, MOOD_PREFIX, TAGS_KEY };
+export {
+  BEHAVIOURS_KEY,
+  CHALLENGE_PREFIX,
+  CIRCLE_PREFIX,
+  ENTRY_PREFIX,
+  EXPERIMENT_PREFIX,
+  MOOD_PREFIX,
+  TAGS_KEY,
+};

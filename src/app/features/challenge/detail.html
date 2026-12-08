@@ -31,6 +31,36 @@
     </section>
 
     @if (!c.incomplete) {
+      <section class="card" aria-labelledby="exp-title">
+        <h2 id="exp-title">{{ 'experiment.title' | transloco }}</h2>
+        @for (x of experiments(); track x.id) {
+          <p>
+            <a [routerLink]="['/challenge/experiment', x.id]">{{ x.prediction || x.thought }}</a>
+            <span class="muted small">
+              ·
+              @if (x.stage === 'done') {
+                {{
+                  'challenge.beliefLine'
+                    | transloco: { before: x.beliefBefore, after: x.beliefAfter }
+                }}
+              } @else {
+                {{
+                  (x.stage === 'planned' ? 'experiment.awaiting' : 'challenge.inProgress')
+                    | transloco
+                }}
+              }
+            </span>
+          </p>
+        } @empty {
+          <p class="muted small">{{ 'experiment.fromChallengeHint' | transloco }}</p>
+        }
+        <a [routerLink]="['/challenge/experiment/from', c.id]" class="btn">{{
+          'experiment.testIt' | transloco
+        }}</a>
+      </section>
+    }
+
+    @if (!c.incomplete) {
       <section class="card" aria-labelledby="belief-title">
         <h2 id="belief-title">{{ 'challenge.summary.belief' | transloco }}</h2>
         <app-belief-bars

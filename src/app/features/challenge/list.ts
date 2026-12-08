@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 
-/** The Challenge tab: drafts, strongly believed thoughts still to challenge, and the helpful thoughts. */
+/**
+ * The Challenge tab, in two views. Challenges: drafts, strongly believed thoughts still to
+ * challenge, and the helpful thoughts. Experiments: planned ones waiting for an outcome, drafts
+ * and finished ones.
+ */
 @Component({
   selector: 'app-challenge-list',
   imports: [RouterLink, TranslocoPipe],
@@ -51,6 +55,16 @@ import { EntriesStore } from '../../core/entries.store';
       font-size: 1.05rem;
       margin: 0 0 0.25rem;
     }
+    .view {
+      display: flex;
+      margin-bottom: 1rem;
+    }
+    .view button {
+      flex: 1;
+    }
+    .new {
+      margin-bottom: 1rem;
+    }
     .helpful .meta {
       font-size: 0.85rem;
       color: var(--soft);
@@ -60,12 +74,33 @@ import { EntriesStore } from '../../core/entries.store';
 })
 export class ChallengeList {
   protected readonly store = inject(EntriesStore);
+  private readonly router = inject(Router);
+
+  /** From the query string: which view is shown. */
+  readonly view = input<string>();
+  protected readonly experimentsView = computed(() => this.view() === 'experiments');
+
   protected readonly drafts = computed(() => this.store.challenges().filter((c) => c.incomplete));
   /** Pinned first, then newest. */
   protected readonly helpful = computed(() =>
-    this.store
-      .challenges()
-      .filter((c) => !c.incomplete)
-      .sort((a, b) => (b.pinnedAt ?? '').localeCompare(a.pinnedAt ?? '')),
+    [...this.store.helpful()].sort(
+      (a, b) =>
+        (b.pinnedAt ?? '').localeCompare(a.pinnedAt ?? '') ||
+        b.createdAt.localeCompare(a.createdAt),
+    ),
   );
+
+  protected readonly experimentDrafts = computed(() =>
+    this.store.experiments().filter((x) => x.stage === 'draft'),
+  );
+  protected readonly experimentsDone = computed(() =>
+    this.store.experiments().filter((x) => x.stage === 'done'),
+  );
+
+  protected show(view: 'challenges' | 'experiments'): void {
+    void this.router.navigate([], {
+      queryParams: { view: view === 'experiments' ? 'experiments' : null },
+      replaceUrl: true,
+    });
+  }
 }

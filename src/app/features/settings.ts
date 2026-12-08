@@ -94,7 +94,12 @@ export class SettingsPage {
   protected readonly busy = signal(false);
 
   protected readonly labelKinds: { kind: LabelKind; title: string; hint: string; add: string }[] = [
-    { kind: 'situation', title: 'settings.tags', hint: 'settings.tagsHint', add: 'settings.newTag' },
+    {
+      kind: 'situation',
+      title: 'settings.tags',
+      hint: 'settings.tagsHint',
+      add: 'settings.newTag',
+    },
     {
       kind: 'behaviour',
       title: 'settings.behaviours',

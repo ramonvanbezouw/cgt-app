@@ -30,6 +30,35 @@ export const routes: Routes = [
     loadComponent: () => import('./features/challenge/wizard').then((m) => m.ChallengeWizard),
   },
   {
+    path: 'challenge/experiment/new',
+    data: { fullscreen: true, phase: 'plan' },
+    loadComponent: () => import('./features/experiment/wizard').then((m) => m.ExperimentWizard),
+  },
+  {
+    path: 'challenge/experiment/new/:entryId/:thoughtId',
+    data: { fullscreen: true, phase: 'plan' },
+    loadComponent: () => import('./features/experiment/wizard').then((m) => m.ExperimentWizard),
+  },
+  {
+    path: 'challenge/experiment/from/:challengeId',
+    data: { fullscreen: true, phase: 'plan' },
+    loadComponent: () => import('./features/experiment/wizard').then((m) => m.ExperimentWizard),
+  },
+  {
+    path: 'challenge/experiment/:id/plan',
+    data: { fullscreen: true, phase: 'plan' },
+    loadComponent: () => import('./features/experiment/wizard').then((m) => m.ExperimentWizard),
+  },
+  {
+    path: 'challenge/experiment/:id/outcome',
+    data: { fullscreen: true, phase: 'outcome' },
+    loadComponent: () => import('./features/experiment/wizard').then((m) => m.ExperimentWizard),
+  },
+  {
+    path: 'challenge/experiment/:id',
+    loadComponent: () => import('./features/experiment/detail').then((m) => m.ExperimentDetail),
+  },
+  {
     path: 'challenge/:id',
     loadComponent: () => import('./features/challenge/detail').then((m) => m.ChallengeDetail),
   },

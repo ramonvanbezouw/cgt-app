@@ -65,6 +65,7 @@ export class ChallengeDetail {
     const e = this.entry();
     return e ? formatDateTime(e.occurredAt, this.settings.language()) : '';
   });
+  protected readonly experiments = computed(() => this.store.experimentsForChallenge(this.id()));
   protected readonly strong = computed(() => {
     const c = this.challenge();
     return !!c && EMOTIONS.some((x) => c.emotionsAfter[x] >= HIGH_INTENSITY);

@@ -9,7 +9,7 @@ import { Icon } from '../../shared/icon';
 import { MiniRadar } from '../../shared/mini-radar';
 import { localDayKey } from '../dates';
 
-/** One day, opened from the week strip: its mood, records, challenges and circles. */
+/** One day, opened from the week strip: its mood, records, challenges, circles and experiments. */
 @Component({
   selector: 'app-day',
   imports: [RouterLink, TranslocoPipe, Icon, MiniRadar, MiniRings],
@@ -95,8 +95,23 @@ export class DayPage {
   protected readonly circles = computed(() =>
     this.store.circles().filter((c) => this.sameDay(c.createdAt)),
   );
+  /** Planned or finished that day. */
+  protected readonly experiments = computed(() =>
+    this.store
+      .experiments()
+      .filter(
+        (x) =>
+          x.stage !== 'draft' &&
+          (this.sameDay(x.createdAt) || (!!x.doneAt && this.sameDay(x.doneAt))),
+      )
+      .reverse(),
+  );
   protected readonly empty = computed(
-    () => !this.entries().length && !this.challenges().length && !this.circles().length,
+    () =>
+      !this.entries().length &&
+      !this.challenges().length &&
+      !this.circles().length &&
+      !this.experiments().length,
   );
 
   protected time(iso: string): string {

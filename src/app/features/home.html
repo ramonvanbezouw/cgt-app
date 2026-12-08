@@ -36,9 +36,12 @@
   </section>
 
   @if (pinned(); as p) {
-    <a class="card pinned" [routerLink]="['/challenge', p.id]">
+    <a
+      class="card pinned"
+      [routerLink]="p.kind === 'challenge' ? ['/challenge', p.id] : ['/challenge/experiment', p.id]"
+    >
       <span class="muted small">{{ 'home.pinnedTitle' | transloco }}</span>
-      <span class="pinned-text">{{ p.helpfulThought }}</span>
+      <span class="pinned-text">{{ p.text }}</span>
     </a>
   }
 
@@ -140,6 +143,16 @@
                 'challenge.beliefLine' | transloco: { before: c.beliefBefore, after: c.beliefAfter }
               }}</span
             >
+          </li>
+        }
+      </ul>
+    }
+    @if (awaiting().length) {
+      <h3 class="muted">{{ 'experiment.awaiting' | transloco }}</h3>
+      <ul class="links">
+        @for (x of awaiting(); track x.id) {
+          <li>
+            <a [routerLink]="['/challenge/experiment', x.id, 'outcome']">{{ x.thought }}</a>
           </li>
         }
       </ul>

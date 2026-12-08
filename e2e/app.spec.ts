@@ -371,3 +371,71 @@ test('a day in the week strip opens that day', async ({ page }) => {
   await page.getByRole('link', { name: '‹ Previous day' }).click();
   await expect(page.getByText('Nothing else was recorded on this day.')).toBeVisible();
 });
+
+test('plans an experiment, fills in the outcome and keeps the lesson', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Challenge', exact: true }).click();
+  await page.getByRole('button', { name: 'Experiments' }).click();
+  await page.getByRole('link', { name: 'New experiment' }).click();
+
+  await expect(page.getByRole('heading', { name: 'A behavioural experiment' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Which thought are you testing?' })).toBeVisible();
+  await page
+    .getByRole('textbox', { name: 'Thought' })
+    .fill('If I speak up, they think it is stupid');
+  await page.getByRole('slider', { name: 'How strongly do you believe the thought?' }).fill('80');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('textbox', { name: 'Prediction' }).fill('Someone laughs');
+  await page
+    .getByRole('textbox', { name: 'How will you notice whether it comes true?' })
+    .fill('I watch how they react');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('textbox', { name: 'What, when and where' }).fill('Thursday meeting');
+  await page
+    .getByRole('textbox', { name: 'Which safety behaviour will you drop?' })
+    .fill('Reading from paper');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save plan' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Experiment', exact: true })).toBeVisible();
+  await expectAccessible(page);
+
+  // The overview quietly shows it is waiting for an outcome.
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByText('Outcome still to fill in')).toBeVisible();
+  await page.getByRole('link', { name: 'If I speak up, they think it is stupid' }).click();
+
+  await expect(page.getByRole('heading', { name: 'What happened?' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'What happened' }).fill('One colleague asked a question');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('button', { name: 'No', exact: true }).click();
+  await page
+    .getByRole('textbox', { name: 'What do I learn from this?' })
+    .fill('People react less negatively than I expect');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Re-rating starts at the belief from before.
+  const slider = page.getByRole('slider', { name: 'How strongly do you believe the thought now?' });
+  await expect(slider).toHaveValue('80');
+  await slider.fill('45');
+  await page.getByRole('checkbox', { name: 'Keep what I learned in My helpful thoughts' }).check();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await expect(page.getByText('People react less negatively than I expect')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Challenge', exact: true }).click();
+  await expect(
+    page.getByRole('link', { name: /People react less negatively than I expect/ }),
+  ).toBeVisible();
+});

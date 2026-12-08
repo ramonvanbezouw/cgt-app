@@ -1,0 +1,244 @@
+<div class="page">
+  @if (showIntro()) {
+    <app-tool-intro ns="experiment.intro" (done)="closeIntro()" />
+  } @else if (experiment(); as x) {
+    <div class="page-head">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="close()"
+      >
+        <app-icon name="close" />
+      </button>
+      <span class="muted small">{{
+        'fiveG.stepOf' | transloco: { step: stepIndex() + 1, total: steps().length }
+      }}</span>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <span [style.width.%]="((stepIndex() + 1) / steps().length) * 100"></span>
+    </div>
+
+    <div class="row head">
+      <h1 tabindex="-1" class="grow">{{ 'experiment.steps.' + step() + '.title' | transloco }}</h1>
+      <app-help-toggle [text]="'experiment.steps.' + step() + '.help' | transloco" />
+    </div>
+    <p class="hint">{{ 'experiment.steps.' + step() + '.hint' | transloco }}</p>
+
+    @if (step() !== 'thought') {
+      <blockquote class="thought small">{{ x.thought }}</blockquote>
+    }
+
+    @switch (step()) {
+      @case ('thought') {
+        <div class="stack">
+          @if (x.thoughtId) {
+            <blockquote class="thought big">{{ x.thought }}</blockquote>
+          } @else {
+            <label class="field">
+              <span class="label">{{ 'experiment.fields.thought' | transloco }}</span>
+              <textarea
+                class="input"
+                rows="3"
+                [value]="x.thought"
+                [placeholder]="'experiment.steps.thought.placeholder' | transloco"
+                (input)="patch({ thought: $any($event.target).value })"
+              ></textarea>
+            </label>
+          }
+          @if (challenge(); as c) {
+            <p class="small muted">{{ 'experiment.steps.thought.fromChallenge' | transloco }}</p>
+            <blockquote class="thought small helpful">{{ c.helpfulThought }}</blockquote>
+          }
+          <label class="field">
+            <span class="label"
+              >{{ 'experiment.fields.beliefBefore' | transloco }}
+              <span class="val" aria-hidden="true">{{ x.beliefBefore }}%</span></span
+            >
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              [value]="x.beliefBefore"
+              [attr.aria-valuetext]="x.beliefBefore + '%'"
+              (input)="patch({ beliefBefore: +$any($event.target).value })"
+            />
+          </label>
+        </div>
+      }
+      @case ('prediction') {
+        <div class="stack">
+          <label class="field">
+            <span class="label">{{ 'experiment.fields.prediction' | transloco }}</span>
+            <textarea
+              class="input"
+              rows="3"
+              [value]="x.prediction"
+              [placeholder]="'experiment.steps.prediction.placeholder' | transloco"
+              (input)="patch({ prediction: $any($event.target).value })"
+            ></textarea>
+          </label>
+          <label class="field">
+            <span class="label">{{ 'experiment.fields.notice' | transloco }}</span>
+            <textarea
+              class="input"
+              rows="2"
+              [value]="x.notice"
+              [placeholder]="'experiment.steps.prediction.noticePlaceholder' | transloco"
+              (input)="patch({ notice: $any($event.target).value })"
+            ></textarea>
+          </label>
+          <label class="field">
+            <span class="label"
+              >{{ 'experiment.fields.predictionBelief' | transloco }}
+              <span class="val" aria-hidden="true">{{ x.predictionBelief }}%</span></span
+            >
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              [value]="x.predictionBelief"
+              [attr.aria-valuetext]="x.predictionBelief + '%'"
+              (input)="patch({ predictionBelief: +$any($event.target).value })"
+            />
+          </label>
+        </div>
+      }
+      @case ('plan') {
+        <div class="stack">
+          <label class="field">
+            <span class="label">{{ 'experiment.fields.plan' | transloco }}</span>
+            <textarea
+              class="input"
+              rows="3"
+              [value]="x.plan"
+              [placeholder]="'experiment.steps.plan.placeholder' | transloco"
+              (input)="patch({ plan: $any($event.target).value })"
+            ></textarea>
+          </label>
+          <h2 class="sub optional-title">
+            {{ 'experiment.steps.plan.extras' | transloco }}
+            <span class="muted small">({{ 'common.optional' | transloco }})</span>
+          </h2>
+          <label class="field">
+            <span class="label">{{ 'experiment.fields.safetyBehaviour' | transloco }}</span>
+            <textarea
+              class="input"
+              rows="2"
+              [value]="x.safetyBehaviour"
+              [placeholder]="'experiment.steps.plan.safetyPlaceholder' | transloco"
+              (input)="patch({ safetyBehaviour: $any($event.target).value })"
+            ></textarea>
+          </label>
+          <label class="field">
+            <span class="label">{{ 'experiment.fields.obstacles' | transloco }}</span>
+            <textarea
+              class="input"
+              rows="2"
+              [value]="x.obstacles"
+              [placeholder]="'experiment.steps.plan.obstaclesPlaceholder' | transloco"
+              (input)="patch({ obstacles: $any($event.target).value })"
+            ></textarea>
+          </label>
+          <label class="field">
+            <span class="label">{{ 'experiment.fields.alternative' | transloco }}</span>
+            <textarea
+              class="input"
+              rows="2"
+              [value]="x.alternative"
+              [placeholder]="'experiment.steps.plan.alternativePlaceholder' | transloco"
+              (input)="patch({ alternative: $any($event.target).value })"
+            ></textarea>
+          </label>
+        </div>
+      }
+      @case ('outcome') {
+        <p class="small muted">{{ 'experiment.fields.prediction' | transloco }}</p>
+        <blockquote class="thought small">{{ x.prediction }}</blockquote>
+        <label class="field">
+          <span class="label">{{ 'experiment.fields.outcome' | transloco }}</span>
+          <textarea
+            class="input"
+            rows="4"
+            [value]="x.outcome"
+            [placeholder]="'experiment.steps.outcome.placeholder' | transloco"
+            (input)="patch({ outcome: $any($event.target).value })"
+          ></textarea>
+        </label>
+      }
+      @case ('compare') {
+        <dl class="recap-list small">
+          <dt class="muted">{{ 'experiment.fields.prediction' | transloco }}</dt>
+          <dd>{{ x.prediction }}</dd>
+          <dt class="muted">{{ 'experiment.fields.outcome' | transloco }}</dt>
+          <dd>{{ x.outcome }}</dd>
+        </dl>
+        <p class="label" id="result-label">{{ 'experiment.fields.result' | transloco }}</p>
+        <div class="segmented" role="group" aria-labelledby="result-label">
+          @for (r of results; track r) {
+            <button
+              type="button"
+              [attr.aria-pressed]="x.result === r"
+              (click)="patch({ result: r })"
+            >
+              {{ 'experiment.results.' + r | transloco }}
+            </button>
+          }
+        </div>
+        <label class="field">
+          <span class="label">{{ 'experiment.fields.lesson' | transloco }}</span>
+          <textarea
+            class="input"
+            rows="3"
+            [value]="x.lesson"
+            [placeholder]="'experiment.steps.compare.placeholder' | transloco"
+            (input)="patch({ lesson: $any($event.target).value })"
+          ></textarea>
+        </label>
+      }
+      @case ('rerate') {
+        <label class="field">
+          <span class="label"
+            >{{ 'experiment.fields.beliefAfter' | transloco }}
+            <span class="muted small"
+              >({{
+                'challenge.steps.rerate.before' | transloco: { value: x.beliefBefore + '%' }
+              }})</span
+            >
+            <span class="val" aria-hidden="true">{{ x.beliefAfter }}%</span></span
+          >
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            [value]="x.beliefAfter"
+            [attr.aria-valuetext]="x.beliefAfter + '%'"
+            (input)="patch({ beliefAfter: +$any($event.target).value })"
+          />
+        </label>
+        <blockquote class="thought small helpful">{{ x.lesson }}</blockquote>
+        <label class="keep">
+          <input
+            type="checkbox"
+            [checked]="x.savedAsHelpful"
+            (change)="patch({ savedAsHelpful: $any($event.target).checked })"
+          />
+          <span>{{ 'experiment.keepAsHelpful' | transloco }}</span>
+        </label>
+      }
+    }
+
+    <div class="foot">
+      <button type="button" class="btn" (click)="back()">{{ 'common.back' | transloco }}</button>
+      <button type="button" class="btn primary" [disabled]="!canNext()" (click)="next()">
+        {{
+          (isLast() ? (phase() === 'plan' ? 'experiment.savePlan' : 'fiveG.finish') : 'common.next')
+            | transloco
+        }}
+      </button>
+    </div>
+  }
+</div>
