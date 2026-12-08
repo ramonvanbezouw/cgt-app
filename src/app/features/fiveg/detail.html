@@ -125,7 +125,7 @@
           class="circle-link"
           [routerLink]="c.incomplete ? ['/circle', c.id, 'edit'] : ['/circle', c.id]"
         >
-          <app-mini-rings [size]="48" />
+          <app-mini-rings [size]="48" [items]="c.items" />
           <span>
             <span class="what">{{ 'circle.counts' | transloco: counts(c) }}</span>
             <span class="muted small">

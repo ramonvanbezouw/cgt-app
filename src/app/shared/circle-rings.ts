@@ -108,7 +108,38 @@ export class CircleRings {
   });
 }
 
-/** A small decorative version for lists. */
+/** Most dots that still read as separate dots at list size; the exact counts are in the text beside it. */
+const MINI_CAP: Record<Ring, number> = { control: 4, influence: 12, none: 18 };
+const MINI_RADIUS: Record<Ring, number> = { control: 8.5, influence: 24.5, none: 39.5 };
+
+/** Dots spread evenly around each ring, starting at the top, for the small circles in lists. */
+export function miniDots(items: CircleItem[]): Dot[] {
+  const counts = countByRing(items);
+  const out: Dot[] = [];
+  for (const ring of ['control', 'influence', 'none'] as Ring[]) {
+    const n = Math.min(counts[ring], MINI_CAP[ring]);
+    if (ring === 'control' && n === 1) {
+      out.push({ x: 50, y: 50, fill: FILL[ring] });
+      continue;
+    }
+    // Rotate each ring a little so dots of neighbouring rings don't line up in spokes.
+    const offset = { control: -90, influence: -75, none: -90 }[ring];
+    for (let i = 0; i < n; i++) {
+      const a = ((offset + (360 * i) / n) * Math.PI) / 180;
+      out.push({
+        x: +(50 + MINI_RADIUS[ring] * Math.cos(a)).toFixed(2),
+        y: +(50 + MINI_RADIUS[ring] * Math.sin(a)).toFixed(2),
+        fill: FILL[ring],
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * A small decorative version for lists, with one dot per item (up to a few per ring).
+ * Hidden from screen readers: the counts are always written out next to it.
+ */
 @Component({
   selector: 'app-mini-rings',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -122,6 +153,9 @@ export class CircleRings {
     <circle cx="50" cy="50" r="47" fill="var(--ring-none)" />
     <circle cx="50" cy="50" r="32" fill="var(--ring-influence)" />
     <circle cx="50" cy="50" r="17" fill="var(--ring-control)" />
+    @for (d of dots(); track $index) {
+      <circle [attr.cx]="d.x" [attr.cy]="d.y" r="5" [attr.fill]="d.fill" />
+    }
   </svg>`,
   styles: `
     :host {
@@ -132,4 +166,6 @@ export class CircleRings {
 })
 export class MiniRings {
   readonly size = input(44);
+  readonly items = input<CircleItem[]>([]);
+  protected readonly dots = computed(() => miniDots(this.items()));
 }
