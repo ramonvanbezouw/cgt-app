@@ -4,8 +4,6 @@ export interface RadarSlice {
   point: [number, number];
   /** Centre, half-way to the previous point, the point, half-way to the next point. */
   fill: [number, number][];
-  /** The outline part that belongs to this feeling: half-way in, the point, half-way out. */
-  edge: [number, number][];
 }
 
 /**
@@ -25,6 +23,6 @@ export function radarSlices(values: number[]): RadarSlice[] {
   return pts.map((p, i) => {
     const prev = mid(pts[(i + n - 1) % n], p);
     const next = mid(p, pts[(i + 1) % n]);
-    return { point: p, fill: [[0, 0], prev, p, next], edge: [prev, p, next] };
+    return { point: p, fill: [[0, 0], prev, p, next] };
   });
 }

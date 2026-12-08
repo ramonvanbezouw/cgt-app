@@ -1,9 +1,10 @@
-// Tree-shaken ECharts: only the radar and line charts, their components and the SVG renderer are bundled.
+// Tree-shaken ECharts: only the line chart, its components and the SVG renderer are bundled.
+// The feelings radar is drawn as plain SVG (shared/radar-chart.ts) so each feeling gets its own slice.
 import * as echartsCore from 'echarts/core';
-import { LineChart, RadarChart } from 'echarts/charts';
-import { GridComponent, LegendComponent, RadarComponent } from 'echarts/components';
+import { LineChart } from 'echarts/charts';
+import { GridComponent, LegendComponent } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 
-echartsCore.use([RadarChart, RadarComponent, LineChart, GridComponent, LegendComponent, SVGRenderer]);
+echartsCore.use([LineChart, GridComponent, LegendComponent, SVGRenderer]);
 
 export const echarts = echartsCore;

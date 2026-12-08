@@ -18,7 +18,11 @@ describe('miniDots', () => {
   });
 
   it('caps the dots per ring so they stay separate dots', () => {
-    const dots = miniDots([...items('control', 9), ...items('influence', 30), ...items('none', 30)]);
+    const dots = miniDots([
+      ...items('control', 9),
+      ...items('influence', 30),
+      ...items('none', 30),
+    ]);
     expect(dots.length).toBe(4 + 12 + 18);
   });
 
