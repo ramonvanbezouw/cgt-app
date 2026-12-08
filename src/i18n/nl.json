@@ -475,5 +475,14 @@
     "weekMood": "stemming {{score}}",
     "countDays": "dagen met een stemmingsscore",
     "countDaysOne": "dag met een stemmingsscore"
+  },
+  "day": {
+    "nav": "Andere dagen",
+    "prev": "‹ Vorige dag",
+    "next": "Volgende dag ›",
+    "noMood": "Geen stemmingsscore voor deze dag.",
+    "addMood": "Deze dag scoren",
+    "editMood": "Score aanpassen",
+    "empty": "Verder niets vastgelegd op deze dag."
   }
 }

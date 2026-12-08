@@ -1,0 +1,103 @@
+<div class="page">
+  <div class="page-head">
+    <a routerLink="/" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    <h1 tabindex="-1" class="day-title">{{ title() }}</h1>
+  </div>
+
+  <nav class="nav" [attr.aria-label]="'day.nav' | transloco">
+    <a class="btn" [routerLink]="['/day', prev()]">{{ 'day.prev' | transloco }}</a>
+    @if (next(); as n) {
+      <a class="btn" [routerLink]="['/day', n]">{{ 'day.next' | transloco }}</a>
+    }
+  </nav>
+
+  <section class="card" aria-labelledby="mood-title">
+    <h2 id="mood-title">{{ 'mood.overall' | transloco }}</h2>
+    @if (mood(); as m) {
+      <p class="mood">
+        <b>{{ m.score }}</b><span class="muted">/10</span>
+        @if (areaText(m.areas); as t) {
+          <span class="muted small">· {{ t }}</span>
+        }
+        @if (m.note) {
+          <span class="note">{{ m.note }}</span>
+        }
+      </p>
+    } @else {
+      <p class="muted">{{ 'day.noMood' | transloco }}</p>
+    }
+    <a class="btn" [routerLink]="date() === today ? ['/mood'] : ['/mood', date()]">
+      {{ (mood() ? 'day.editMood' : 'day.addMood') | transloco }}
+    </a>
+  </section>
+
+  @if (entries().length) {
+    <section class="card" aria-labelledby="entries-title">
+      <h2 id="entries-title">{{ 'fiveG.title' | transloco }}</h2>
+      <ul class="items">
+        @for (e of entries(); track e.id) {
+          <li>
+            <a [routerLink]="['/5g', e.id]">
+              <app-mini-radar [scores]="e.emotions" />
+              <span>
+                <span class="small muted"
+                  >{{ time(e.occurredAt) }}
+                  @if (e.incomplete) {
+                    · <span class="badge">{{ 'fiveG.incomplete' | transloco }}</span>
+                  }
+                </span>
+                <br />{{ e.event || '…' }}
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (challenges().length) {
+    <section class="card" aria-labelledby="challenges-title">
+      <h2 id="challenges-title">{{ 'home.challenged' | transloco }}</h2>
+      <ul class="items">
+        @for (c of challenges(); track c.id) {
+          <li>
+            <a [routerLink]="['/challenge', c.id]">
+              <span>
+                {{ c.thoughtText }}
+                <br /><span class="small muted">{{
+                  'challenge.beliefLine'
+                    | transloco: { before: c.beliefBefore, after: c.beliefAfter }
+                }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (circles().length) {
+    <section class="card" aria-labelledby="circles-title">
+      <h2 id="circles-title">{{ 'circle.title' | transloco }}</h2>
+      <ul class="items">
+        @for (c of circles(); track c.id) {
+          <li>
+            <a [routerLink]="['/circle', c.id]">
+              <app-mini-rings [items]="c.items" />
+              <span>
+                {{ c.topic || '…' }}
+                <br /><span class="small muted">{{ 'circle.counts' | transloco: counts(c) }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (empty()) {
+    <p class="muted">{{ 'day.empty' | transloco }}</p>
+  }
+</div>
