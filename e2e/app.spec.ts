@@ -182,7 +182,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await expect(page.getByText('belief 90% → 40%')).toBeVisible();
 
   // The original scores are now locked.
-  await page.getByRole('link', { name: 'Records' }).click();
+  await page.getByRole('link', { name: 'Records', exact: true }).click();
   await page.getByRole('link', { name: /Presentation at work/ }).click();
   await expect(page.getByText('The original scores are locked')).toBeVisible();
 });
@@ -240,7 +240,7 @@ test('makes a circle of influence from a record, with a step to tick off', async
 
   await page.getByRole('link', { name: 'Circle', exact: true }).click();
   await expect(page.getByText('1 of 1 steps done')).toBeVisible();
-  await page.getByRole('link', { name: 'Records' }).click();
+  await page.getByRole('link', { name: 'Records', exact: true }).click();
   await page.getByRole('link', { name: /Presentation at work/ }).click();
   await expect(page.getByText('1 control · 0 influence · 1 no influence')).toBeVisible();
 });
@@ -254,7 +254,7 @@ test('record filters only offer labels that are in use', async ({ page }) => {
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Finish' }).click();
 
-  await page.getByRole('link', { name: 'Records' }).click();
+  await page.getByRole('link', { name: 'Records', exact: true }).click();
   await expect(page.getByRole('button', { name: 'family', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'work', exact: true })).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Behaviour' })).toHaveCount(0);
@@ -350,4 +350,24 @@ test('scores the mood of today, with an area and a note', async ({ page }) => {
   await expect(page.getByRole('slider', { name: /How is your mood/ })).toHaveValue('3');
   await page.getByRole('button', { name: 'work', exact: true }).last().click();
   await expectAccessible(page);
+});
+
+test('a day in the week strip opens that day', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page
+    .getByRole('textbox', { name: 'Situation', exact: true })
+    .fill('Lunch with a colleague');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('link', { name: 'Overview' }).click();
+
+  await page.locator('.week li.today a').click();
+  await expect(page.getByRole('link', { name: /Lunch with a colleague/ })).toBeVisible();
+  await expect(page.getByText('No mood score for this day.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Next day ›' })).toHaveCount(0);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: '‹ Previous day' }).click();
+  await expect(page.getByText('Nothing else was recorded on this day.')).toBeVisible();
 });
