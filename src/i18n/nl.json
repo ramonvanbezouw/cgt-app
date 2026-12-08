@@ -205,7 +205,14 @@
     "wipe": "Alle gegevens wissen",
     "wipeConfirm": "Alle schema's en instellingen op dit apparaat worden definitief gewist. Weet je het zeker?",
     "about": "Over Cogito",
-    "disclaimer": "Cogito ondersteunt je oefeningen, maar vervangt geen behandeling."
+    "disclaimer": "Cogito ondersteunt je oefeningen, maar vervangt geen behandeling.",
+    "version": "Versie {{version}}",
+    "checkUpdates": "Zoeken naar updates",
+    "checking": "Bezig met zoeken…",
+    "upToDate": "Je hebt de nieuwste versie.",
+    "updateReady": "Er is een nieuwe versie klaar.",
+    "updateFailed": "Zoeken lukte niet. Ben je online?",
+    "updateUnsupported": "In deze browser kan niet naar updates worden gezocht."
   },
   "update": {
     "ready": "Nieuwe versie beschikbaar.",

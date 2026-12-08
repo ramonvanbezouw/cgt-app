@@ -233,9 +233,45 @@
     </button>
   </section>
 
-  <section class="card" aria-labelledby="s-about">
+  <section class="card stack" aria-labelledby="s-about">
     <h2 id="s-about">{{ 'settings.about' | transloco }}</h2>
     <p class="small muted">{{ 'settings.disclaimer' | transloco }}</p>
+    <p class="small muted">{{ 'settings.version' | transloco: { version: update.version } }}</p>
+    <div class="row" style="flex-wrap: wrap">
+      @if (update.available()) {
+        <button type="button" class="btn primary" (click)="update.apply()">
+          {{ 'update.apply' | transloco }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn"
+          [disabled]="update.lastCheck() === 'checking'"
+          (click)="update.check()"
+        >
+          {{ 'settings.checkUpdates' | transloco }}
+        </button>
+      }
+    </div>
+    <p class="small status" aria-live="polite">
+      @switch (update.lastCheck()) {
+        @case ('checking') {
+          {{ 'settings.checking' | transloco }}
+        }
+        @case ('ready') {
+          {{ 'settings.updateReady' | transloco }}
+        }
+        @case ('latest') {
+          {{ 'settings.upToDate' | transloco }}
+        }
+        @case ('failed') {
+          {{ 'settings.updateFailed' | transloco }}
+        }
+        @case ('unsupported') {
+          {{ 'settings.updateUnsupported' | transloco }}
+        }
+      }
+    </p>
   </section>
 
   <app-confirm-dialog />

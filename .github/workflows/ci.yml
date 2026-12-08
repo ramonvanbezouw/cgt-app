@@ -33,7 +33,7 @@ jobs:
         run: npx playwright test --trace off
       - name: Build for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: npx ng build --base-href /cgt-app/
+        run: npx ng build --base-href /cgt-app/ --define "BUILD_ID='$(date -u +%Y-%m-%d) · ${GITHUB_SHA::7}'"
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:

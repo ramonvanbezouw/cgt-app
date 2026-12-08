@@ -1,0 +1,40 @@
+import { TestBed } from '@angular/core/testing';
+import { SwUpdate } from '@angular/service-worker';
+import { Subject } from 'rxjs';
+import { UpdateService } from './update.service';
+
+function setup(sw: Partial<SwUpdate>): UpdateService {
+  TestBed.configureTestingModule({
+    providers: [{ provide: SwUpdate, useValue: { versionUpdates: new Subject(), ...sw } }],
+  });
+  return TestBed.inject(UpdateService);
+}
+
+describe('UpdateService.check', () => {
+  it('says so when the service worker is off', async () => {
+    const s = setup({ isEnabled: false });
+    expect(await s.check()).toBe('unsupported');
+  });
+
+  it('reports the latest version when nothing new is found', async () => {
+    const s = setup({ isEnabled: true, checkForUpdate: () => Promise.resolve(false) });
+    expect(await s.check()).toBe('latest');
+    expect(s.available()).toBe(false);
+  });
+
+  it('marks a found version as ready, without applying it', async () => {
+    const s = setup({ isEnabled: true, checkForUpdate: () => Promise.resolve(true) });
+    expect(await s.check()).toBe('ready');
+    expect(s.available()).toBe(true);
+    expect(s.lastCheck()).toBe('ready');
+  });
+
+  it('reports a failed check, for example when offline', async () => {
+    const s = setup({ isEnabled: true, checkForUpdate: () => Promise.reject(new Error('offline')) });
+    expect(await s.check()).toBe('failed');
+  });
+
+  it('shows dev as version in local builds', () => {
+    expect(setup({ isEnabled: false }).version).toBe('dev');
+  });
+});
