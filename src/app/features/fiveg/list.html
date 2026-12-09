@@ -59,7 +59,7 @@
       @for (e of filtered(); track e.id) {
         <li>
           <a [routerLink]="['/5g', e.id]">
-            <app-mini-radar [scores]="e.emotions" />
+            <app-mini-petal [scores]="e.emotions" />
             <span class="text">
               <span class="meta"
                 >{{ when(e) }}

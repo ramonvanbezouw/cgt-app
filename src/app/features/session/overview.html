@@ -143,7 +143,7 @@
             }
 
             <h3>{{ 'fiveG.steps.feelings.title' | transloco }}</h3>
-            <app-radar-chart [scores]="e.emotions" />
+            <app-petal-chart [scores]="e.emotions" />
             <ul class="feelings" aria-hidden="true">
               @for (x of emotions; track x) {
                 <li>
@@ -244,7 +244,7 @@
               >
             </p>
             <h3>{{ 'challenge.summary.feelings' | transloco }}</h3>
-            <app-radar-chart [scores]="c.emotionsAfter" [before]="c.emotionsBefore" />
+            <app-petal-chart [scores]="c.emotionsAfter" [before]="c.emotionsBefore" />
           }
 
           @case ('circle') {
