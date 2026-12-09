@@ -21,7 +21,7 @@ import { radarSlices, scoreRadius } from './radar-geometry';
       <path
         [attr.d]="s.d"
         [attr.fill]="s.value > 0 ? 'var(--emo-' + s.emotion + ')' : 'var(--soft)'"
-        [attr.fill-opacity]="s.value > 0 ? 0.75 : 0.2"
+        [attr.fill-opacity]="s.value > 0 ? 0.75 : 0.3"
       />
     }
   </svg>`,
