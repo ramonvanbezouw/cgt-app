@@ -5,13 +5,13 @@ import { EntriesStore } from '../../core/entries.store';
 import { FiveGEntry } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { Icon } from '../../shared/icon';
-import { MiniRadar } from '../../shared/mini-radar';
+import { MiniPetal } from '../../shared/mini-petal';
 import { formatDateTime } from '../dates';
 
 /** All records, newest first, with on-device search and neutral filters (no conclusions drawn). */
 @Component({
   selector: 'app-fiveg-list',
-  imports: [RouterLink, TranslocoPipe, Icon, MiniRadar],
+  imports: [RouterLink, TranslocoPipe, Icon, MiniPetal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './list.html',
   styles: `

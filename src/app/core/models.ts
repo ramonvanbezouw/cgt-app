@@ -1,4 +1,4 @@
-/** The five basic emotions ("5 B's"), in radar order: clockwise starting at the top. */
+/** The five basic emotions ("5 B's"), in chart order: clockwise starting at the top. */
 export const EMOTIONS = ['ashamed', 'afraid', 'sad', 'angry', 'happy'] as const;
 export type Emotion = (typeof EMOTIONS)[number];
 
