@@ -7,8 +7,21 @@ export interface RadarSlice {
 }
 
 /**
+ * Radius (as a share of the full radius) where a score of 0 sits. The scale starts at this
+ * inner "zero ring" instead of the centre, so a feeling scored 0 still has a visible point and
+ * the shape stays one closed polygon when neighbouring feelings are 0 too.
+ */
+export const RADAR_ZERO = 0.15;
+
+/** Maps a 0..10 score onto the radar radius (0..1), starting at the zero ring. */
+export function scoreRadius(score: number): number {
+  const s = Math.min(10, Math.max(0, score));
+  return RADAR_ZERO + ((1 - RADAR_ZERO) * s) / 10;
+}
+
+/**
  * Splits a radar polygon into one slice per axis, so each feeling can be drawn in its own colour.
- * Values are 0..1; axis 0 points up and the axes go clockwise.
+ * Values are radii 0..1 (see scoreRadius); axis 0 points up and the axes go clockwise.
  */
 export function radarSlices(values: number[]): RadarSlice[] {
   const n = values.length;

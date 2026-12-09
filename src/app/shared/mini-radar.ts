@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { EMOTIONS, EmotionScores } from '../core/models';
-import { radarSlices } from './radar-geometry';
+import { radarSlices, scoreRadius } from './radar-geometry';
 
 /**
  * A small, static radar for list rows, with one coloured slice per feeling like the big one.
@@ -18,7 +18,11 @@ import { radarSlices } from './radar-geometry';
   >
     <polygon [attr.points]="grid" fill="none" stroke="var(--line)" stroke-width="1" />
     @for (s of slices(); track s.emotion) {
-      <path [attr.d]="s.d" [attr.fill]="'var(--emo-' + s.emotion + ')'" fill-opacity="0.75" />
+      <path
+        [attr.d]="s.d"
+        [attr.fill]="s.value > 0 ? 'var(--emo-' + s.emotion + ')' : 'var(--soft)'"
+        [attr.fill-opacity]="s.value > 0 ? 0.75 : 0.2"
+      />
     }
   </svg>`,
   styles: `
@@ -33,19 +37,18 @@ export class MiniRadar {
   readonly size = input(40);
 
   protected readonly grid = points(EMOTIONS.map(() => 1));
+  /** Scores start at a small zero ring (see scoreRadius); a 0 keeps a neutral slice. */
   protected readonly slices = computed(() =>
-    radarSlices(EMOTIONS.map((e) => this.scores()[e] / 10))
-      .map((s, i) => ({
-        emotion: EMOTIONS[i],
-        value: this.scores()[EMOTIONS[i]],
-        d:
-          'M' +
-          s.fill
-            .map(([x, y]) => `${(20 + 17 * x).toFixed(1)} ${(20 - 17 * y).toFixed(1)}`)
-            .join(' L') +
-          ' Z',
-      }))
-      .filter((s) => s.value > 0),
+    radarSlices(EMOTIONS.map((e) => scoreRadius(this.scores()[e]))).map((s, i) => ({
+      emotion: EMOTIONS[i],
+      value: this.scores()[EMOTIONS[i]],
+      d:
+        'M' +
+        s.fill
+          .map(([x, y]) => `${(20 + 17 * x).toFixed(1)} ${(20 - 17 * y).toFixed(1)}`)
+          .join(' L') +
+        ' Z',
+    })),
   );
 }
 

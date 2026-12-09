@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EMOTIONS, Emotion, EmotionScores } from '../core/models';
 import { EMOTION_SHAPES } from './emotion-shape';
-import { radarSlices } from './radar-geometry';
+import { RADAR_ZERO, radarSlices, scoreRadius } from './radar-geometry';
 
 const CX = 160;
 const CY = 125;
@@ -32,15 +32,27 @@ interface Label {
         <polygon [attr.points]="g" class="grid" />
       }
       @for (a of axes; track $index) {
-        <line [attr.x1]="cx" [attr.y1]="cy" [attr.x2]="a[0]" [attr.y2]="a[1]" class="grid" />
+        <line
+          [attr.x1]="a[0][0]"
+          [attr.y1]="a[0][1]"
+          [attr.x2]="a[1][0]"
+          [attr.y2]="a[1][1]"
+          class="grid"
+        />
       }
       @if (beforeShape(); as b) {
         <polygon [attr.points]="b" class="before" />
       }
-      @for (s of shown(); track s.emotion) {
-        <path [attr.d]="s.fill" [attr.fill]="'var(--emo-' + s.emotion + ')'" class="slice" />
+      @for (s of slices(); track s.emotion) {
+        <path
+          [attr.d]="s.fill"
+          [attr.fill]="s.value > 0 ? 'var(--emo-' + s.emotion + ')' : null"
+          class="slice"
+          [class.empty]="s.value === 0"
+        />
       }
-      @for (s of shown(); track s.emotion) {
+      <polygon [attr.points]="zeroRing" class="zero" />
+      @for (s of marked(); track s.emotion) {
         <path
           [attr.d]="shapes[s.emotion]"
           [attr.transform]="markTransform(s.point)"
@@ -92,6 +104,13 @@ interface Label {
       stroke: var(--line);
       stroke-width: 1;
     }
+    .zero {
+      fill: none;
+      stroke: var(--soft);
+      stroke-opacity: 0.8;
+      stroke-width: 1;
+      stroke-dasharray: 2 3;
+    }
     .before {
       fill: none;
       stroke: var(--soft);
@@ -101,6 +120,11 @@ interface Label {
     }
     .slice {
       fill-opacity: 0.5;
+    }
+    /* A feeling scored 0 keeps its place in the shape, in a neutral tone. */
+    .slice.empty {
+      fill: var(--soft);
+      fill-opacity: 0.12;
     }
     .mark {
       stroke: var(--card, var(--bg));
@@ -154,10 +178,12 @@ export class RadarChart {
   protected readonly cx = CX;
   protected readonly cy = CY;
 
-  protected readonly grid = [1, 2, 3, 4, 5].map((k) =>
-    EMOTIONS.map((_, i) => at(i, (R * k) / 5).join(',')).join(' '),
-  );
-  protected readonly axes = EMOTIONS.map((_, i) => at(i, R));
+  /** Gridlines at 5 (half-way) and 10 (the edge), on the same scale as the scores. */
+  protected readonly grid = [5, 10].map((v) => ring(R * scoreRadius(v)));
+  /** The dashed inner ring where a score of 0 sits. */
+  protected readonly zeroRing = ring(R * RADAR_ZERO);
+  /** Axes run from the zero ring to the edge. */
+  protected readonly axes = EMOTIONS.map((_, i) => [at(i, R * RADAR_ZERO), at(i, R)]);
   protected readonly labels: Label[] = EMOTIONS.map((e, i) => {
     const a = angle(i);
     const [x, y] = at(i, R + 14);
@@ -173,7 +199,7 @@ export class RadarChart {
   });
 
   protected readonly slices = computed(() =>
-    radarSlices(EMOTIONS.map((e) => this.scores()[e] / 10)).map((s, i) => ({
+    radarSlices(EMOTIONS.map((e) => scoreRadius(this.scores()[e]))).map((s, i) => ({
       ...s,
       emotion: EMOTIONS[i],
       value: this.scores()[EMOTIONS[i]],
@@ -181,12 +207,12 @@ export class RadarChart {
     })),
   );
 
-  /** Feelings scored 0 get no slice of their own; their neighbours' halves still meet the centre. */
-  protected readonly shown = computed(() => this.slices().filter((s) => s.value > 0));
+  /** Markers only for scored feelings; a 0 sits on the dashed zero ring, which says it already. */
+  protected readonly marked = computed(() => this.slices().filter((s) => s.value > 0));
 
   protected readonly beforeShape = computed(() => {
     const b = this.before();
-    return b ? EMOTIONS.map((e, i) => at(i, (R * b[e]) / 10).join(',')).join(' ') : null;
+    return b ? EMOTIONS.map((e, i) => at(i, R * scoreRadius(b[e])).join(',')).join(' ') : null;
   });
 
   protected markTransform(p: [number, number]): string {
@@ -197,6 +223,10 @@ export class RadarChart {
 
 function angle(i: number): number {
   return (i / EMOTIONS.length) * Math.PI * 2;
+}
+
+function ring(r: number): string {
+  return EMOTIONS.map((_, i) => at(i, r).join(',')).join(' ');
 }
 
 function at(i: number, r: number): [number, number] {
