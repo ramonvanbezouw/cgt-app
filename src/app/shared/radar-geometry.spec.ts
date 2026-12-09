@@ -1,4 +1,20 @@
-import { radarSlices } from './radar-geometry';
+import { RADAR_ZERO, radarSlices, scoreRadius } from './radar-geometry';
+
+describe('scoreRadius', () => {
+  it('puts 0 on the zero ring and 10 on the edge', () => {
+    expect(scoreRadius(0)).toBeCloseTo(RADAR_ZERO);
+    expect(scoreRadius(10)).toBeCloseTo(1);
+  });
+
+  it('puts 5 half-way between the zero ring and the edge', () => {
+    expect(scoreRadius(5)).toBeCloseTo((RADAR_ZERO + 1) / 2);
+  });
+
+  it('clamps scores outside 0..10', () => {
+    expect(scoreRadius(-3)).toBeCloseTo(RADAR_ZERO);
+    expect(scoreRadius(12)).toBeCloseTo(1);
+  });
+});
 
 describe('radarSlices', () => {
   it('gives each axis a slice from the centre through its point', () => {
@@ -18,8 +34,9 @@ describe('radarSlices', () => {
     }
   });
 
-  it('collapses a zero score to the centre', () => {
-    const s = radarSlices([0, 1, 1, 1, 1]);
-    expect(s[0].point).toEqual([0, 0]);
+  it('keeps a zero score on the zero ring, not in the centre', () => {
+    const s = radarSlices([0, 0, 0, 0, 0].map(scoreRadius));
+    expect(s[0].point[0]).toBeCloseTo(0);
+    expect(s[0].point[1]).toBeCloseTo(RADAR_ZERO);
   });
 });
