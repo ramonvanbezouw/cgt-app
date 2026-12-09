@@ -214,7 +214,11 @@
     "upToDate": "You have the latest version.",
     "updateReady": "A new version is ready.",
     "updateFailed": "Couldn't check. Are you online?",
-    "updateUnsupported": "Updates can't be checked in this browser."
+    "updateUnsupported": "Updates can't be checked in this browser.",
+    "importUndoHint": "Backup restored on {{date}}. The data from before is still kept.",
+    "importUndo": "Undo restore",
+    "importUndoConfirm": "This puts back your data as it was before the restore. Anything added since then is lost. Continue?",
+    "importUndone": "Data from before the restore is back."
   },
   "update": {
     "ready": "New version available.",
@@ -484,5 +488,8 @@
     "addMood": "Score this day",
     "editMood": "Change score",
     "empty": "Nothing else was recorded on this day."
+  },
+  "data": {
+    "unreadable": "Not everything could be read: {{count}} item(s) skipped. They are kept as they are; the rest of your data works as usual."
   }
 }

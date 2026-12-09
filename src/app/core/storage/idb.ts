@@ -68,14 +68,32 @@ export async function idbEntries<T>(store: StoreName): Promise<[string, T][]> {
   return keys.map((k, i) => [String(k), values[i] as T]);
 }
 
-/** Replaces the whole content of a store in one transaction. */
-export async function idbReplaceAll(store: StoreName, items: [string, unknown][]): Promise<void> {
+/**
+ * Replaces every record and changes `kv` values in one transaction, so either all of it is
+ * stored or none of it. Used where records and their encryption metadata must stay in step.
+ */
+export async function idbCommit(change: {
+  records: [string, unknown][];
+  put?: [string, unknown][];
+  delete?: string[];
+}): Promise<void> {
   const db = await open();
-  const tx = db.transaction(store, 'readwrite');
-  const os = tx.objectStore(store);
-  os.clear();
-  for (const [k, v] of items) os.put(v, k);
-  return done(tx);
+  const tx = db.transaction(['kv', 'records'], 'readwrite');
+  const records = tx.objectStore('records');
+  const kv = tx.objectStore('kv');
+  const finished = done(tx);
+  try {
+    records.clear();
+    for (const [k, v] of change.records) records.put(v, k);
+    for (const [k, v] of change.put ?? []) kv.put(v, k);
+    for (const k of change.delete ?? []) kv.delete(k);
+  } catch (e) {
+    // A put can throw synchronously (e.g. a value that can't be stored); undo all of it.
+    tx.abort();
+    finished.catch(() => undefined);
+    throw e;
+  }
+  return finished;
 }
 
 export async function idbClearAll(): Promise<void> {

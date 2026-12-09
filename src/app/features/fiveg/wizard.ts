@@ -26,6 +26,7 @@ import {
   isComplete,
 } from './fields';
 import { ToolIntro } from '../../shared/tool-intro';
+import { flushBeforeLock } from '../../shared/flush-before-lock';
 
 type Step = 'event' | 'thoughts' | 'feelings' | 'behaviour' | 'consequences';
 const FULL: Step[] = ['event', 'thoughts', 'feelings', 'behaviour', 'consequences'];
@@ -129,11 +130,13 @@ export class Wizard {
       this.saveTimer = setTimeout(() => void this.persist(e), 400);
     });
 
-    inject(DestroyRef).onDestroy(() => {
+    const flush = () => {
       clearTimeout(this.saveTimer);
       const e = this.entry();
       if (e && hasContent(e) && e.incomplete) void this.persist(e);
-    });
+    };
+    inject(DestroyRef).onDestroy(flush);
+    flushBeforeLock(flush);
   }
 
   protected setEntry(e: FiveGEntry): void {

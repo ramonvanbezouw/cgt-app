@@ -13,6 +13,7 @@ import {
 } from './models';
 import { VaultService } from './storage/vault.service';
 import { SettingsService } from './settings.service';
+import { isChallenge, isCircle, isEntry, isMood, isStringList } from './validate';
 
 const ENTRY_PREFIX = 'entry:';
 const TAGS_KEY = 'tags';
@@ -40,7 +41,14 @@ export class EntriesStore {
   private readonly _behaviours = signal<string[]>([]);
   private readonly _loaded = signal(false);
 
+  private readonly _invalid = signal<string[]>([]);
+
   readonly loaded = this._loaded.asReadonly();
+  /**
+   * Records that are stored but couldn't be read (damaged or not decryptable). They are skipped
+   * and left as they are, so the rest of the data stays usable.
+   */
+  readonly unreadable = computed(() => [...this.vault.unreadable(), ...this._invalid()]);
   readonly tags = this._tags.asReadonly();
   readonly behaviourTags = this._behaviours.asReadonly();
   /** Newest first. */
@@ -58,9 +66,7 @@ export class EntriesStore {
   );
 
   /** Mood scores, oldest day first. */
-  readonly moods = computed(() =>
-    [...this._moods()].sort((a, b) => a.date.localeCompare(b.date)),
-  );
+  readonly moods = computed(() => [...this._moods()].sort((a, b) => a.date.localeCompare(b.date)));
 
   /** The most recently pinned helpful thought, shown on the overview. */
   readonly pinned = computed(
@@ -304,7 +310,10 @@ export class EntriesStore {
     }
     const field = kind === 'situation' ? 'situationTags' : 'behaviourTags';
     for (const e of this._entries().filter((x) => x[field].includes(from))) {
-      await this.save({ ...e, [field]: [...new Set(e[field].map((t) => (t === from ? name : t)))] });
+      await this.save({
+        ...e,
+        [field]: [...new Set(e[field].map((t) => (t === from ? name : t)))],
+      });
     }
   }
 
@@ -341,15 +350,26 @@ export class EntriesStore {
     const challenges: Challenge[] = [];
     const circles: Circle[] = [];
     const moods: MoodDay[] = [];
+    const invalid: string[] = [];
+    const take = <T>(list: T[], k: string, v: unknown, ok: (v: unknown) => v is T) =>
+      ok(v) ? list.push(v) : invalid.push(k);
     for (const [k, v] of all) {
-      if (k.startsWith(ENTRY_PREFIX)) entries.push(v as FiveGEntry);
-      else if (k.startsWith(CHALLENGE_PREFIX)) challenges.push(v as Challenge);
-      else if (k.startsWith(CIRCLE_PREFIX)) circles.push(v as Circle);
-      else if (k.startsWith(MOOD_PREFIX)) moods.push(v as MoodDay);
+      if (k.startsWith(ENTRY_PREFIX)) take(entries, k, v, isEntry);
+      else if (k.startsWith(CHALLENGE_PREFIX)) take(challenges, k, v, isChallenge);
+      else if (k.startsWith(CIRCLE_PREFIX)) take(circles, k, v, isCircle);
+      else if (k.startsWith(MOOD_PREFIX)) take(moods, k, v, isMood);
     }
+    for (const k of [TAGS_KEY, BEHAVIOURS_KEY]) {
+      if (all.has(k) && !isStringList(all.get(k))) {
+        invalid.push(k);
+        all.delete(k);
+      }
+    }
+    this._invalid.set(invalid);
     const behaviours = all.get(BEHAVIOURS_KEY) as string[] | undefined;
-    if (!behaviours) await this.migrateBehaviours(entries);
-    else this._behaviours.set(behaviours);
+    if (!behaviours && !this.unreadable().includes(BEHAVIOURS_KEY))
+      await this.migrateBehaviours(entries);
+    else this._behaviours.set(behaviours ?? []);
     this._entries.set(entries);
     this._challenges.set(challenges);
     this._circles.set(circles);
@@ -357,6 +377,9 @@ export class EntriesStore {
     const tags = all.get(TAGS_KEY) as string[] | undefined;
     if (tags) {
       this._tags.set(tags);
+    } else if (this.unreadable().includes(TAGS_KEY)) {
+      // Don't write defaults over a label list that is only unreadable.
+      this._tags.set([]);
     } else {
       await this.setTags(DEFAULT_TAGS[this.settings.language()]);
     }

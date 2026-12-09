@@ -21,7 +21,7 @@ import { localDayKey } from './dates';
   styleUrl: './home.css',
 })
 export class Home {
-  private readonly store = inject(EntriesStore);
+  protected readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
 
   protected readonly today = localDayKey(new Date());
