@@ -30,6 +30,11 @@ export class ThoughtsPage {
   protected readonly settings = inject(SettingsService);
   private readonly i18n = inject(TranslocoService);
 
+  /** Records that have a circle of influence made from them; their cards show a small mark. */
+  private readonly circleEntryIds = computed(
+    () => new Set(this.store.circles().flatMap((c) => (c.entryId ? [c.entryId] : []))),
+  );
+
   protected readonly query = signal('');
   protected readonly situations = signal<string[]>([]);
   protected readonly behaviours = signal<string[]>([]);
@@ -102,6 +107,11 @@ export class ThoughtsPage {
         b.createdAt.localeCompare(a.createdAt),
     ),
   );
+
+  protected hasCircle(c: Card): boolean {
+    const e = c.kind === 'record' ? c.entry : c.trail.entry;
+    return !!e && this.circleEntryIds().has(e.id);
+  }
 
   protected link(t: Trail): string[] {
     if (t.entry && t.thought) return ['/thoughts', t.entry.id, t.thought.id];

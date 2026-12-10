@@ -49,7 +49,7 @@
     "unfinished": "Nog afmaken",
     "emptyTitle": "Welkom bij Cogito",
     "emptyText": "Schrijf een moment op dat je bezighield. Fijne momenten tellen ook.",
-    "legend": "Kleur en vorm tonen het sterkste gevoel van elk schema.",
+    "legend": "Elk bloemetje toont de gevoelens van één schema. +n zijn meer schema's die dag.",
     "challenged": "Uitgedaagd",
     "pinnedTitle": "Helpende gedachte",
     "legendMood": "Het getal onderaan is je stemming die dag.",
@@ -649,6 +649,7 @@
     "title": "Gedachten",
     "search": "Zoeken in je gedachten en schema's",
     "noThought": "Geen gedachte",
-    "looseExperiment": "Een experiment zonder schema"
+    "looseExperiment": "Een experiment zonder schema",
+    "hasCircle": "met een cirkel van invloed"
   }
 }

@@ -73,7 +73,10 @@
     <p class="visually-hidden" aria-live="polite">{{ filtered().length }}</p>
     <ul class="cards">
       @for (c of filtered(); track c.key) {
-        <li class="card">
+        <li class="card" [class.with-circle]="hasCircle(c)">
+          @if (hasCircle(c)) {
+            <app-icon name="circle" class="circle-mark" />
+          }
           @if (c.kind === 'trail') {
             @if (c.trail.emotionsLatest; as em) {
               <app-mini-petal [scores]="em" [size]="52" />
@@ -84,6 +87,9 @@
               <a class="stretch" [routerLink]="link(c.trail)">
                 <span class="visually-hidden">{{ 'trail.title' | transloco }}: </span
                 >{{ c.trail.thoughtText }}
+                @if (hasCircle(c)) {
+                  <span class="visually-hidden">, {{ 'thoughts.hasCircle' | transloco }}</span>
+                }
               </a>
               <p class="soft">{{ beliefLine(c.trail) }} · {{ span(c.trail) }}</p>
               <p class="soft step-icons">
@@ -99,7 +105,12 @@
           } @else {
             <app-mini-petal [scores]="c.entry.emotions" [size]="52" />
             <div class="text">
-              <a class="stretch" [routerLink]="['/5g', c.entry.id]">{{ c.entry.event || '…' }}</a>
+              <a class="stretch" [routerLink]="['/5g', c.entry.id]"
+                >{{ c.entry.event || '…' }}
+                @if (hasCircle(c)) {
+                  <span class="visually-hidden">, {{ 'thoughts.hasCircle' | transloco }}</span>
+                }
+              </a>
               <p class="soft">
                 {{ 'thoughts.noThought' | transloco }} · {{ day(c.entry.occurredAt) }}
               </p>

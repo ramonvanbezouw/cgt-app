@@ -128,3 +128,15 @@ a.stretch:focus-visible::after {
   margin: 1rem 0;
   text-align: center;
 }
+/* A circle of influence was made from this record: a quiet mark, not a button of its own. */
+.circle-mark {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  --icon-size: 14px;
+  color: var(--soft);
+  pointer-events: none;
+}
+.with-circle .text {
+  padding-right: 0.75rem;
+}

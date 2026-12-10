@@ -49,7 +49,7 @@
     "unfinished": "To finish",
     "emptyTitle": "Welcome to Cogito",
     "emptyText": "Write down a moment that stayed with you. Good moments count too.",
-    "legend": "Colour and shape show the strongest feeling of each record.",
+    "legend": "Each little flower shows the feelings of one record. +n means more records that day.",
     "challenged": "Challenged",
     "pinnedTitle": "Helpful thought",
     "legendMood": "The number at the bottom is your mood that day.",
@@ -649,6 +649,7 @@
     "title": "Thoughts",
     "search": "Search your thoughts and records",
     "noThought": "No thought",
-    "looseExperiment": "An experiment without a record"
+    "looseExperiment": "An experiment without a record",
+    "hasCircle": "has a circle of influence"
   }
 }
