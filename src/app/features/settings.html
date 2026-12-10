@@ -10,6 +10,8 @@
     'help.title' | transloco
   }}</a>
 
+  <app-install-hint [inSettings]="true" />
+
   <section class="card stack" aria-labelledby="s-appearance">
     <h2 id="s-appearance">{{ 'settings.appearance' | transloco }}</h2>
     <div>
@@ -146,7 +148,11 @@
           </li>
         }
       </ul>
-      <form class="row" style="flex-wrap: nowrap" (submit)="$event.preventDefault(); addTag(k.kind)">
+      <form
+        class="row"
+        style="flex-wrap: nowrap"
+        (submit)="$event.preventDefault(); addTag(k.kind)"
+      >
         <label style="flex: 1">
           <span class="visually-hidden">{{ k.add | transloco }}</span>
           <input

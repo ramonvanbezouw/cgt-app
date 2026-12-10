@@ -392,4 +392,11 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
   await page.reload();
   await expect(page.getByRole('link', { name: 'New thought record' })).toBeVisible();
   await expect(hint).toBeHidden();
+
+  // Settings keeps the steps for as long as the app runs in a browser tab.
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const section = page.getByRole('region', { name: 'Add Cogito to your home screen' });
+  await expect(section.getByText(/Open the browser menu/)).toBeVisible();
+  await expect(section.getByRole('button', { name: "Don't show again" })).toHaveCount(0);
+  await expectAccessible(page);
 });

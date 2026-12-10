@@ -1,36 +1,30 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { InstallService } from '../core/install.service';
 import { Icon } from './icon';
 
-/** Quiet card on the overview while Cogito runs in a browser tab. Never a pop-up. */
+/**
+ * Quiet card on the overview while Cogito runs in a browser tab, never a pop-up. In settings
+ * (`inSettings`) it stays available after the card was dismissed, as a section without ✕.
+ */
 @Component({
   selector: 'app-install-hint',
-  imports: [TranslocoPipe, Icon],
+  imports: [TranslocoPipe, Icon, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (install.hint(); as hint) {
+    @if (inSettings()) {
+      @if (install.method(); as hint) {
+        <section class="card stack" aria-labelledby="s-install">
+          <h2 id="s-install">{{ 'install.title' | transloco }}</h2>
+          <ng-container *ngTemplateOutlet="body; context: { $implicit: hint }" />
+        </section>
+      }
+    } @else if (install.hint(); as hint) {
       <aside class="install" [attr.aria-label]="'install.title' | transloco">
         <div class="text">
           <p class="title">{{ 'install.title' | transloco }}</p>
-          <p class="small">{{ 'install.why' | transloco }}</p>
-          @switch (hint) {
-            @case ('prompt') {
-              <button type="button" class="btn primary" (click)="install.install()">
-                {{ 'install.button' | transloco }}
-              </button>
-            }
-            @case ('ios') {
-              <p class="small how">
-                {{ 'install.iosBefore' | transloco }}
-                <app-icon name="share" class="inline" />
-                {{ 'install.iosAfter' | transloco }}
-              </p>
-            }
-            @case ('menu') {
-              <p class="small how">{{ 'install.menu' | transloco }}</p>
-            }
-          }
+          <ng-container *ngTemplateOutlet="body; context: { $implicit: hint }" />
         </div>
         <button
           type="button"
@@ -43,6 +37,27 @@ import { Icon } from './icon';
         </button>
       </aside>
     }
+
+    <ng-template #body let-hint>
+      <p class="small">{{ 'install.why' | transloco }}</p>
+      @switch (hint) {
+        @case ('prompt') {
+          <button type="button" class="btn primary" (click)="install.install()">
+            {{ 'install.button' | transloco }}
+          </button>
+        }
+        @case ('ios') {
+          <p class="small how">
+            {{ 'install.iosBefore' | transloco }}
+            <app-icon name="share" class="inline" />
+            {{ 'install.iosAfter' | transloco }}
+          </p>
+        }
+        @case ('menu') {
+          <p class="small how">{{ 'install.menu' | transloco }}</p>
+        }
+      }
+    </ng-template>
   `,
   styles: `
     .install {
@@ -57,8 +72,11 @@ import { Icon } from './icon';
     .text {
       flex: 1;
     }
-    .text p {
+    p {
       margin: 0 0 0.25rem;
+    }
+    .btn {
+      width: fit-content;
     }
     .title {
       font-weight: 700;
@@ -81,4 +99,5 @@ import { Icon } from './icon';
 })
 export class InstallHint {
   protected readonly install = inject(InstallService);
+  readonly inSettings = input(false);
 }
