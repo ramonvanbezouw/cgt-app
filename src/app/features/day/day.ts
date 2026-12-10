@@ -6,13 +6,13 @@ import { Circle, Ring } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { countByRing, MiniRings } from '../../shared/circle-rings';
 import { Icon } from '../../shared/icon';
-import { MiniRadar } from '../../shared/mini-radar';
+import { MiniPetal } from '../../shared/mini-petal';
 import { localDayKey } from '../dates';
 
 /** One day, opened from the week strip: its mood, records, challenges, circles and experiments. */
 @Component({
   selector: 'app-day',
-  imports: [RouterLink, TranslocoPipe, Icon, MiniRadar, MiniRings],
+  imports: [RouterLink, TranslocoPipe, Icon, MiniPetal, MiniRings],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './day.html',
   styles: `

@@ -1,0 +1,206 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { EMOTIONS, Emotion, EmotionScores } from '../core/models';
+import { EMOTION_SHAPES } from './emotion-shape';
+import { petalAngle, petalPath, polar } from './petal-geometry';
+
+const CX = 160;
+const CY = 132;
+const R = 80;
+const MARK = 10;
+/** Distance between the name and score lines of a label. */
+const LINE = 15;
+const N = EMOTIONS.length;
+
+interface Label {
+  e: Emotion;
+  x: number;
+  y: number;
+  anchor: 'start' | 'middle' | 'end';
+  mark: string;
+}
+
+/**
+ * The 5 B's as a petal (rose) chart: one petal per feeling, from the centre, as long as its
+ * score. Petals stand apart, so no shape suggests that neighbouring feelings belong together.
+ * Each feeling has its own colour and its own marker shape next to its label; a 0 has no petal
+ * and its label says 0. With earlier scores, those are drawn as faint petals with a thin outline
+ * on top of the current ones, so a change shows as the strong petal growing past or falling
+ * short of the faint one.
+ */
+@Component({
+  selector: 'app-petal-chart',
+  imports: [TranslocoPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <svg class="chart" viewBox="0 0 320 270" aria-hidden="true" focusable="false">
+      @for (g of grid; track $index) {
+        <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="g" class="grid" />
+      }
+      @for (p of petals(); track p.e) {
+        @if (p.now) {
+          <path [attr.d]="p.now" [attr.fill]="'var(--emo-' + p.e + ')'" class="now" />
+        }
+      }
+      @for (p of petals(); track p.e) {
+        @if (p.before) {
+          <path [attr.d]="p.before" [attr.fill]="'var(--emo-' + p.e + ')'" class="before" />
+        }
+      }
+      @for (l of labels; track l.e) {
+        <path
+          [attr.d]="shapes[l.e]"
+          [attr.transform]="l.mark"
+          [attr.fill]="'var(--emo-' + l.e + ')'"
+        />
+        <text
+          [attr.x]="l.x"
+          [attr.y]="l.y"
+          [attr.text-anchor]="l.anchor"
+          dominant-baseline="middle"
+        >
+          {{ 'emotions.' + l.e | transloco }}
+        </text>
+        <text
+          [attr.x]="l.x"
+          [attr.y]="l.y + LINE"
+          [attr.text-anchor]="l.anchor"
+          dominant-baseline="middle"
+          class="score"
+        >
+          @if (before(); as b) {
+            {{ b[l.e] }} → {{ scores()[l.e] }}
+          } @else {
+            {{ scores()[l.e] }}
+          }
+        </text>
+      }
+    </svg>
+    @if (before()) {
+      <p class="legend small muted" aria-hidden="true">
+        <span class="faint"></span>{{ 'challenge.summary.before' | transloco }}
+        <span class="solid"></span>{{ 'challenge.summary.after' | transloco }}
+      </p>
+    }
+    <ul class="visually-hidden">
+      @for (e of emotions; track e) {
+        <li>
+          {{ 'emotions.' + e | transloco }}:
+          @if (before(); as b) {
+            {{ 'challenge.summary.before' | transloco }} {{ b[e] }}/10,
+            {{ 'challenge.summary.after' | transloco }}
+          }
+          {{ scores()[e] }}/10
+        </li>
+      }
+    </ul>
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+    .chart {
+      display: block;
+      width: 100%;
+      max-height: 290px;
+    }
+    .grid {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1;
+    }
+    .now {
+      fill-opacity: 0.85;
+    }
+    .before {
+      fill-opacity: 0.25;
+      stroke: var(--soft);
+      stroke-opacity: 0.6;
+      stroke-width: 0.8;
+      stroke-linejoin: round;
+    }
+    text {
+      fill: var(--ink);
+      font-family: Nunito, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .score {
+      fill: var(--soft);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .legend {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+    }
+    .legend span {
+      display: inline-block;
+      width: 1.2rem;
+      height: 0.7rem;
+      border-radius: 2px;
+    }
+    .legend .faint {
+      background: color-mix(in srgb, var(--emo-afraid) 25%, transparent);
+      box-shadow: inset 0 0 0 0.8px color-mix(in srgb, var(--soft) 60%, transparent);
+    }
+    .legend .solid {
+      opacity: 0.85;
+      background: linear-gradient(
+        90deg,
+        var(--emo-ashamed) 20%,
+        var(--emo-afraid) 20% 40%,
+        var(--emo-sad) 40% 60%,
+        var(--emo-angry) 60% 80%,
+        var(--emo-happy) 80%
+      );
+      margin-left: 0.75rem;
+    }
+  `,
+})
+export class PetalChart {
+  readonly scores = input.required<EmotionScores>();
+  /** Optional earlier scores, drawn as faint outlined petals on top of the current ones. */
+  readonly before = input<EmotionScores | null>(null);
+
+  protected readonly emotions = EMOTIONS;
+  protected readonly shapes = EMOTION_SHAPES;
+  protected readonly cx = CX;
+  protected readonly cy = CY;
+  protected readonly LINE = LINE;
+
+  /** Faint circles at 5 and 10. */
+  protected readonly grid = [R / 2, R];
+
+  protected readonly labels: Label[] = EMOTIONS.map((e, i) => {
+    const a = petalAngle(i, N);
+    const [mx, my] = svg(polar(R + 9, a));
+    const [x, y0] = svg(polar(R + 20, a));
+    const s = Math.sin(a);
+    const c = Math.cos(a);
+    return {
+      e,
+      x,
+      // y of the name line; the score sits one line below. Grow away from the circle.
+      y: c > 0.3 ? y0 - LINE : c < -0.3 ? y0 + 4 : y0 - LINE / 2,
+      anchor: Math.abs(s) < 0.3 ? 'middle' : s > 0 ? 'start' : 'end',
+      mark: `translate(${(mx - MARK / 2).toFixed(1)} ${(my - MARK / 2).toFixed(1)}) scale(${MARK / 20})`,
+    };
+  });
+
+  protected readonly petals = computed(() => {
+    const b = this.before();
+    return EMOTIONS.map((e, i) => ({
+      e,
+      now: petalPath(i, N, this.scores()[e], CX, CY, R),
+      before: b ? petalPath(i, N, b[e], CX, CY, R) : null,
+    }));
+  });
+}
+
+function svg([x, y]: [number, number]): [number, number] {
+  return [+(CX + x).toFixed(1), +(CY - y).toFixed(1)];
+}

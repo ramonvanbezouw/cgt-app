@@ -21,6 +21,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { formatDateTime } from '../dates';
+import { flushBeforeLock } from '../../shared/flush-before-lock';
 
 export function circleHasContent(c: Circle): boolean {
   return c.items.length > 0;
@@ -102,11 +103,13 @@ export class CircleEditor {
       this.saveTimer = setTimeout(() => void this.persist(c), 400);
     });
 
-    inject(DestroyRef).onDestroy(() => {
+    const flush = () => {
       clearTimeout(this.saveTimer);
       const c = this.circle();
       if (c && circleHasContent(c)) void this.persist(c);
-    });
+    };
+    inject(DestroyRef).onDestroy(flush);
+    flushBeforeLock(flush);
   }
 
   protected patch(p: Partial<Circle>): void {

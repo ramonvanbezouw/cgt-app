@@ -16,11 +16,12 @@ import { UpdateService } from '../core/update.service';
 import { VaultService } from '../core/storage/vault.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { Icon } from '../shared/icon';
+import { InstallHint } from '../shared/install-hint';
 import { buildReminderIcs } from './reminder';
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, TranslocoPipe, Icon, ConfirmDialog],
+  imports: [RouterLink, TranslocoPipe, Icon, ConfirmDialog, InstallHint],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.html',
   styles: `
@@ -123,6 +124,16 @@ export class SettingsPage {
       : null;
   });
 
+  protected readonly importUndoDate = computed(() => {
+    const at = this.vault.importUndoAt();
+    return at
+      ? new Intl.DateTimeFormat(this.settings.language(), {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        }).format(new Date(at))
+      : null;
+  });
+
   private t(k: string): string {
     return this.i18n.translate(k);
   }
@@ -216,6 +227,17 @@ export class SettingsPage {
         error: true,
       });
     }
+  }
+
+  protected async undoImport(): Promise<void> {
+    if (
+      !(await this.confirm().ask(
+        this.t('settings.importUndoConfirm'),
+        this.t('settings.importUndo'),
+      ))
+    )
+      return;
+    this.status.set((await this.vault.undoImport()) ? { key: 'settings.importUndone' } : null);
   }
 
   protected addReminder(): void {

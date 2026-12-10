@@ -14,13 +14,13 @@ import { SettingsService } from '../../core/settings.service';
 import { BeliefBars } from '../../shared/belief-bars';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
-import { RadarChart } from '../../shared/radar-chart';
+import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime } from '../dates';
 
 /** Summary of one challenged thought: the helpful thought, and ratings before and after. */
 @Component({
   selector: 'app-challenge-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, RadarChart, BeliefBars, ConfirmDialog],
+  imports: [RouterLink, TranslocoPipe, Icon, PetalChart, BeliefBars, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `

@@ -214,7 +214,11 @@
     "upToDate": "Je hebt de nieuwste versie.",
     "updateReady": "Er is een nieuwe versie klaar.",
     "updateFailed": "Zoeken lukte niet. Ben je online?",
-    "updateUnsupported": "In deze browser kan niet naar updates worden gezocht."
+    "updateUnsupported": "In deze browser kan niet naar updates worden gezocht.",
+    "importUndoHint": "Back-up teruggezet op {{date}}. De gegevens van daarvoor zijn nog bewaard.",
+    "importUndo": "Terugzetten ongedaan maken",
+    "importUndoConfirm": "Hiermee komen je gegevens terug zoals ze vóór het terugzetten waren. Wat je sindsdien hebt toegevoegd, verdwijnt. Doorgaan?",
+    "importUndone": "De gegevens van vóór het terugzetten zijn terug."
   },
   "update": {
     "ready": "Nieuwe versie beschikbaar.",
@@ -588,5 +592,17 @@
       "planned": "Gepland op {{date}}",
       "done": "uitkomst op {{date}}"
     }
+  },
+  "install": {
+    "title": "Zet Cogito op je beginscherm",
+    "why": "Dan werkt de app offline en blijven je gegevens beter bewaard.",
+    "button": "Installeren",
+    "iosBefore": "Tik op Deel",
+    "iosAfter": "en kies 'Zet op beginscherm'.",
+    "menu": "Open het browsermenu en kies 'App installeren' of 'Toevoegen aan startscherm'.",
+    "dismiss": "Niet meer tonen"
+  },
+  "data": {
+    "unreadable": "Niet alles kon worden gelezen: {{count}} onderdeel(en) overgeslagen. Die blijven bewaard zoals ze zijn; de rest van je gegevens werkt gewoon."
   }
 }

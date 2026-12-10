@@ -25,6 +25,7 @@ import { EmotionSliders } from '../../shared/emotion-sliders';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
+import { flushBeforeLock } from '../../shared/flush-before-lock';
 
 type Step = 'thought' | 'questions' | 'distortions' | 'helpful' | 'rerate';
 const STEPS: Step[] = ['thought', 'questions', 'distortions', 'helpful', 'rerate'];
@@ -106,11 +107,13 @@ export class ChallengeWizard {
       this.saveTimer = setTimeout(() => void this.persist(c), 400);
     });
 
-    inject(DestroyRef).onDestroy(() => {
+    const flush = () => {
       clearTimeout(this.saveTimer);
       const c = this.challenge();
       if (c && c.incomplete && challengeHasContent(c)) void this.persist(c);
-    });
+    };
+    inject(DestroyRef).onDestroy(flush);
+    flushBeforeLock(flush);
   }
 
   protected patch(p: Partial<Challenge>): void {

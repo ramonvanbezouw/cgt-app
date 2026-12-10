@@ -8,7 +8,7 @@ import { CircleRings, countByRing, MiniRings } from '../../shared/circle-rings';
 import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
 import { MoodChart } from '../../shared/mood-chart';
-import { RadarChart } from '../../shared/radar-chart';
+import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime, localDayKey } from '../dates';
 import { daysBack, sessionCounts, sessionItems } from './items';
 
@@ -22,7 +22,7 @@ import { daysBack, sessionCounts, sessionItems } from './items';
     RouterLink,
     TranslocoPipe,
     Icon,
-    RadarChart,
+    PetalChart,
     EmotionShape,
     CircleRings,
     MiniRings,

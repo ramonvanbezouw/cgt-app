@@ -122,4 +122,29 @@ describe('BackupService', () => {
     }
     expect(store.getExperiment(x.id)?.thought).toBe('Ze vinden me dom');
   });
+
+  it('refuses a backup with a broken item before touching current data', async () => {
+    await store.save(store.create({ event: 'Blijft', incomplete: false }));
+    const data = await backup.decrypt(await backup.buildFile());
+    const broken = { ...data, entries: [...data.entries, { id: 'x' }] } as typeof data;
+    await expect(backup.restore(broken)).rejects.toEqual(new BackupError('invalid'));
+    expect(store.entries().map((e) => e.event)).toEqual(['Blijft']);
+    expect(vault.importUndoAt()).toBeNull();
+  });
+
+  it('can undo a restore', async () => {
+    await store.save(store.create({ event: 'Van voor', incomplete: false }));
+    await backup.restore({ entries: [], tags: ['werk'] });
+    for (let i = 0; i < 20 && store.entries().length; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.entries()).toEqual([]);
+    await vault.undoImport();
+    for (let i = 0; i < 20 && !store.entries().length; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.entries().map((e) => e.event)).toEqual(['Van voor']);
+  });
 });

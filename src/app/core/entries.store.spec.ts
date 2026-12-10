@@ -17,6 +17,25 @@ describe('EntriesStore', () => {
     }
   });
 
+  it('skips a damaged record instead of failing to load everything', async () => {
+    const vault = TestBed.inject(VaultService);
+    const good = store.create({ event: 'heel', incomplete: false });
+    await vault.replaceAll(
+      new Map<string, unknown>([
+        [ENTRY_PREFIX + good.id, good],
+        [ENTRY_PREFIX + 'broken', { id: 'broken', thoughts: 'nope' }],
+        [TAGS_KEY, ['werk']],
+      ]),
+    );
+    for (let i = 0; i < 50 && !store.get(good.id); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.entries().map((e) => e.event)).toEqual(['heel']);
+    expect(store.unreadable()).toEqual([ENTRY_PREFIX + 'broken']);
+    expect(await vault.read(ENTRY_PREFIX + 'broken')).toEqual({ id: 'broken', thoughts: 'nope' });
+  });
+
   it('starts with the default situation tags', () => {
     expect(store.tags().length).toBe(6);
   });

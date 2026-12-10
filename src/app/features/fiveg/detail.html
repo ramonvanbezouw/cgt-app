@@ -39,7 +39,7 @@
 
     <section class="card" aria-labelledby="feelings-title">
       <h2 id="feelings-title">{{ 'fiveG.steps.feelings.title' | transloco }}</h2>
-      <app-radar-chart [scores]="e.emotions" />
+      <app-petal-chart [scores]="e.emotions" />
       <ul class="feelings" aria-hidden="true">
         @for (x of emotions; track x) {
           <li>

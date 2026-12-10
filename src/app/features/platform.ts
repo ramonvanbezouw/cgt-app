@@ -7,3 +7,7 @@ export function isIos(): boolean {
   const ua = navigator.userAgent;
   return /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 }
+
+export function isAndroid(): boolean {
+  return /android/i.test(navigator.userAgent);
+}

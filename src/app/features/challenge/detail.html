@@ -72,7 +72,7 @@
 
       <section class="card" aria-labelledby="feelings-title">
         <h2 id="feelings-title">{{ 'challenge.summary.feelings' | transloco }}</h2>
-        <app-radar-chart [scores]="c.emotionsAfter" [before]="c.emotionsBefore" />
+        <app-petal-chart [scores]="c.emotionsAfter" [before]="c.emotionsBefore" />
         @if (strong()) {
           <p class="notice small">
             {{ 'fiveG.detail.helpLine' | transloco }}

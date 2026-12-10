@@ -214,7 +214,11 @@
     "upToDate": "You have the latest version.",
     "updateReady": "A new version is ready.",
     "updateFailed": "Couldn't check. Are you online?",
-    "updateUnsupported": "Updates can't be checked in this browser."
+    "updateUnsupported": "Updates can't be checked in this browser.",
+    "importUndoHint": "Backup restored on {{date}}. The data from before is still kept.",
+    "importUndo": "Undo restore",
+    "importUndoConfirm": "This puts back your data as it was before the restore. Anything added since then is lost. Continue?",
+    "importUndone": "Data from before the restore is back."
   },
   "update": {
     "ready": "New version available.",
@@ -588,5 +592,17 @@
       "planned": "Planned on {{date}}",
       "done": "outcome on {{date}}"
     }
+  },
+  "install": {
+    "title": "Add Cogito to your home screen",
+    "why": "Then it works offline and your data is kept safer.",
+    "button": "Install",
+    "iosBefore": "Tap Share",
+    "iosAfter": "and choose 'Add to Home Screen'.",
+    "menu": "Open the browser menu and choose 'Install app' or 'Add to Home screen'.",
+    "dismiss": "Don't show again"
+  },
+  "data": {
+    "unreadable": "Not everything could be read: {{count}} item(s) skipped. They are kept as they are; the rest of your data works as usual."
   }
 }

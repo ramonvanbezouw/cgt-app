@@ -7,6 +7,11 @@
     </a>
   </div>
 
+  @if (store.unreadable().length; as n) {
+    <p class="notice small warn" role="status">{{ 'data.unreadable' | transloco: { count: n } }}</p>
+  }
+  <app-install-hint />
+
   <div class="actions">
     <a routerLink="/5g/new" class="btn primary big">
       <app-icon name="plus" />
