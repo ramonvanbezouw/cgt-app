@@ -125,7 +125,7 @@ export class Edit {
       if (!this.store.loaded() || untracked(this.entry)) return;
       const e = this.store.get(this.id());
       if (!e) {
-        void this.router.navigate(['/5g'], { replaceUrl: true });
+        void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
       this.entry.set(structuredClone(e));

@@ -23,7 +23,9 @@
     "fiveG": "5G",
     "challenge": "Uitdagen",
     "circle": "Cirkel",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "diary": "Dagboek",
+    "thoughts": "Gedachten"
   },
   "emotions": {
     "ashamed": "Beschaamd",
@@ -49,7 +51,11 @@
     "legend": "Kleur en vorm tonen het sterkste gevoel van elk schema.",
     "challenged": "Uitgedaagd",
     "pinnedTitle": "Helpende gedachte",
-    "legendMood": "Het getal onderaan is je stemming die dag."
+    "legendMood": "Het getal onderaan is je stemming die dag.",
+    "moodToday": "Stemming van vandaag",
+    "continue": "Verder met",
+    "nextStep": "Volgende:",
+    "beliefSoFar": "Geloof nu {{value}}%"
   },
   "fiveG": {
     "title": "5G-schema",
@@ -218,7 +224,14 @@
     "importUndoHint": "Back-up teruggezet op {{date}}. De gegevens van daarvoor zijn nog bewaard.",
     "importUndo": "Terugzetten ongedaan maken",
     "importUndoConfirm": "Hiermee komen je gegevens terug zoals ze vóór het terugzetten waren. Wat je sindsdien hebt toegevoegd, verdwijnt. Doorgaan?",
-    "importUndone": "De gegevens van vóór het terugzetten zijn terug."
+    "importUndone": "De gegevens van vóór het terugzetten zijn terug.",
+    "phase": {
+      "title": "Mijn stappen",
+      "hint": "CGT gaat in stappen die op elkaar voortbouwen. Kies hoe ver je nu bent, bijvoorbeeld als je behandelaar een nieuwe stap introduceert. Wat je al hebt gemaakt, blijft altijd bewaard en zichtbaar.",
+      "record": "Registreren",
+      "challenge": "+ Gedachten uitdagen",
+      "experiment": "+ Gedragsexperimenten"
+    }
   },
   "update": {
     "ready": "Nieuwe versie beschikbaar.",
@@ -370,7 +383,9 @@
         "desc": "Alleen de negatieve details zien.",
         "example": "Ik onthoud alleen die ene kritische opmerking."
       }
-    }
+    },
+    "viewChallenges": "Uitdagingen",
+    "viewExperiments": "Experimenten"
   },
   "circle": {
     "title": "Cirkel van invloed",
@@ -449,7 +464,11 @@
     "open": "Sessie-overzicht",
     "countEntriesOne": "5G-schema",
     "countChallengesOne": "gedachte uitgedaagd",
-    "countCirclesOne": "cirkel van invloed"
+    "countCirclesOne": "cirkel van invloed",
+    "countExperiments": "experimenten",
+    "countExperimentsOne": "experiment",
+    "kindExperiment": "Gedragsexperiment",
+    "predictionSure": "{{value}}% zeker"
   },
   "mood": {
     "title": "Stemmingsdagboek",
@@ -489,6 +508,104 @@
     "editMood": "Score aanpassen",
     "empty": "Verder niets vastgelegd op deze dag."
   },
+  "experiment": {
+    "title": "Gedragsexperiment",
+    "badge": "Experiment",
+    "new": "Nieuw experiment",
+    "awaiting": "Nog uitkomst invullen",
+    "awaitingEmpty": "Experimenten die je gepland hebt, wachten hier op de uitkomst.",
+    "draft": "Nog niet af",
+    "doneList": "Afgerond",
+    "doneEmpty": "Nog geen afgeronde experimenten.",
+    "fillOutcome": "Uitkomst invullen",
+    "fillOutcomeShort": "Uitkomst",
+    "editPlan": "Plan aanpassen",
+    "testIt": "Test deze gedachte",
+    "fromChallengeHint": "Klopt de oude gedachte in het echt? Toets het met een gedragsexperiment.",
+    "keepAsHelpful": "Bewaar wat ik leer bij Mijn helpende gedachten",
+    "savePlan": "Plan opslaan",
+    "confirmDelete": "Dit experiment verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "openChallenge": "Open uitdaging",
+    "intro": {
+      "title": "Een gedragsexperiment",
+      "p1": "Met een experiment test je een gedachte in het echt, in plaats van alleen op papier. Je kijkt wat er echt gebeurt.",
+      "p2": "Eerst schrijf je op wat je verwacht en wat je gaat doen. Laat als het lukt je veiligheidsgedrag weg, dan zie je het duidelijkst wat er gebeurt.",
+      "p3": "Daarna vul je de uitkomst in en vergelijk je die met je voorspelling. Ook een uitkomst die tegenvalt, leert je iets."
+    },
+    "steps": {
+      "thought": {
+        "title": "Welke gedachte test je?",
+        "hint": "Kies één gedachte en geef aan hoe sterk je die nu gelooft.",
+        "help": "Een goede gedachte om te testen is iets wat je verwacht dat er gebeurt, zoals 'als ik nee zeg, worden ze boos'. Hoe concreter, hoe beter je het kunt testen.",
+        "placeholder": "Bijv. Als ik iets zeg in het overleg, vinden ze het dom",
+        "fromChallenge": "Je helpende gedachte uit de uitdaging:"
+      },
+      "prediction": {
+        "title": "Wat voorspel je?",
+        "hint": "Schrijf op wat je denkt dat er gaat gebeuren als de gedachte klopt.",
+        "help": "Maak de voorspelling zo concreet dat je achteraf kunt zien of ze uitkwam. Dus niet 'het gaat mis', maar 'ze zeggen niets terug en kijken weg'.",
+        "placeholder": "Bijv. Iemand lacht of zegt dat het een slecht idee is",
+        "noticePlaceholder": "Bijv. Ik let op wat ze zeggen en hoe ze reageren"
+      },
+      "plan": {
+        "title": "Wat ga je doen?",
+        "hint": "Wat ga je precies doen, en wanneer en waar?",
+        "help": "Veiligheidsgedrag is iets wat je doet om je minder onzeker te voelen, zoals oogcontact vermijden of alles van tevoren uitschrijven. Laat je het weg, dan zie je beter of je voorspelling klopt.",
+        "placeholder": "Bijv. Donderdag in het teamoverleg breng ik één idee in",
+        "extras": "Extra",
+        "safetyPlaceholder": "Bijv. Ik lees het niet voor van papier",
+        "obstaclesPlaceholder": "Bijv. Als het overleg uitvalt, doe ik het maandag",
+        "alternativePlaceholder": "Bijv. Ze reageren gewoon, misschien met een vraag"
+      },
+      "outcome": {
+        "title": "Wat gebeurde er?",
+        "hint": "Beschrijf wat er echt gebeurde, zo feitelijk als je kunt.",
+        "help": "Schrijf op wat je zag en hoorde, niet wat je denkt dat anderen dachten. Ging het experiment anders dan gepland, schrijf dat dan ook op.",
+        "placeholder": "Bijv. Ik bracht het idee in. Eén collega vroeg door, de rest zei niets."
+      },
+      "compare": {
+        "title": "Kwam je voorspelling uit?",
+        "hint": "Vergelijk de uitkomst met wat je voorspelde. Jij bepaalt het antwoord.",
+        "help": "Kijk naar wat je opschreef als voorspelling. Kwam dat echt zo uit, deels, of niet? Wat zegt dat over de gedachte?",
+        "placeholder": "Bijv. Mensen reageren minder negatief dan ik verwacht"
+      },
+      "rerate": {
+        "title": "Hoe sterk geloof je de gedachte nu?",
+        "hint": "Scoor de gedachte opnieuw. Ook een kleine verandering telt.",
+        "help": "De schuif begint bij je score van voor het experiment. Verandert er niets, dan is dat ook goed om te weten."
+      }
+    },
+    "fields": {
+      "thought": "Gedachte",
+      "beliefBefore": "Hoe sterk geloof je de gedachte?",
+      "prediction": "Voorspelling",
+      "notice": "Waaraan merk je of het uitkomt?",
+      "predictionBelief": "Hoe zeker ben je dat het uitkomt?",
+      "plan": "Wat, wanneer en waar",
+      "safetyBehaviour": "Welk veiligheidsgedrag laat je weg?",
+      "obstacles": "Wat kan in de weg zitten, en wat doe je dan?",
+      "alternative": "Wat zou er ook kunnen gebeuren?",
+      "outcome": "Wat gebeurde er",
+      "result": "Kwam de voorspelling uit?",
+      "lesson": "Wat leer ik hiervan?",
+      "beliefAfter": "Hoe sterk geloof je de gedachte nu?"
+    },
+    "results": {
+      "yes": "Ja",
+      "partly": "Deels",
+      "no": "Nee"
+    },
+    "detail": {
+      "title": "Experiment",
+      "beliefInThought": "Geloof in de gedachte",
+      "beliefNow": "Je gelooft de gedachte voor {{value}}%.",
+      "outcome": "Uitkomst",
+      "afterwards": "Vul na het experiment in wat er gebeurde.",
+      "plan": "Plan",
+      "planned": "Gepland op {{date}}",
+      "done": "uitkomst op {{date}}"
+    }
+  },
   "install": {
     "title": "Zet Cogito op je beginscherm",
     "why": "Dan werkt de app offline en blijven je gegevens beter bewaard.",
@@ -500,5 +617,35 @@
   },
   "data": {
     "unreadable": "Niet alles kon worden gelezen: {{count}} onderdeel(en) overgeslagen. Die blijven bewaard zoals ze zijn; de rest van je gegevens werkt gewoon."
+  },
+  "trail": {
+    "title": "Spoor",
+    "listTitle": "Uitgedaagde gedachten",
+    "open": "Bekijk het spoor",
+    "steps": {
+      "fiveG": "5G-schema",
+      "challenge": "Uitdagen",
+      "experiment": "Experiment",
+      "outcome": "Uitkomst"
+    },
+    "belief": "Geloof {{value}}%",
+    "beliefChange": "Geloof {{before}}% → {{after}}%",
+    "thought": "Gedachte",
+    "distortions": "{{count}} denkfout(en)",
+    "prediction": "Voorspelling: {{text}}",
+    "result": "kwam uit:",
+    "notYet": "Nog niet ingevuld",
+    "openRecord": "Open het schema",
+    "stepDone": "gedaan",
+    "stepOpen": "nog niet",
+    "challengeHint": "Nog niet uitgedaagd",
+    "challengeIt": "Daag deze gedachte uit",
+    "missing": "Dit spoor bestaat niet meer."
+  },
+  "thoughts": {
+    "title": "Gedachten",
+    "search": "Zoeken in je gedachten en schema's",
+    "noThought": "Geen gedachte",
+    "looseExperiment": "Een experiment zonder schema"
   }
 }

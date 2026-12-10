@@ -1,6 +1,6 @@
 <div class="page">
   <div class="page-head">
-    <a routerLink="/5g" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+    <a routerLink="/thoughts" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
       ><app-icon name="back"
     /></a>
     <h1 tabindex="-1">{{ 'fiveG.title' | transloco }}</h1>
@@ -81,12 +81,45 @@
                           | transloco: { before: c.beliefBefore, after: c.beliefAfter }
                       }}</a
                     >
-                  } @else if (t.text.trim()) {
+                  } @else if (t.text.trim() && settings.challengeOn()) {
                     <a
                       class="btn small-btn"
                       [routerLink]="['/challenge/new', e.id, t.id]"
                       [attr.aria-label]="('fiveG.detail.challenge' | transloco) + ': ' + t.text"
                       >{{ 'fiveG.detail.challenge' | transloco }}</a
+                    >
+                  }
+                  @for (x of experimentsOf(t.id); track x.id) {
+                    <a class="small" [routerLink]="['/challenge/experiment', x.id]">
+                      {{ 'experiment.badge' | transloco }} ·
+                      @if (x.stage === 'done') {
+                        {{
+                          'challenge.beliefLine'
+                            | transloco: { before: x.beliefBefore, after: x.beliefAfter }
+                        }}
+                      } @else {
+                        {{
+                          (x.stage === 'planned' ? 'experiment.awaiting' : 'challenge.inProgress')
+                            | transloco
+                        }}
+                      }
+                    </a>
+                  }
+                  @if (t.text.trim()) {
+                    <a class="small" [routerLink]="['/thoughts', e.id, t.id]">{{
+                      'trail.title' | transloco
+                    }}</a>
+                  }
+                  @if (t.text.trim() && settings.experimentOn()) {
+                    <a
+                      class="btn small-btn ghost"
+                      [routerLink]="
+                        store.challengeOf(t.id)
+                          ? ['/challenge/experiment/from', store.challengeOf(t.id)!.id]
+                          : ['/challenge/experiment/new', e.id, t.id]
+                      "
+                      [attr.aria-label]="('experiment.testIt' | transloco) + ': ' + t.text"
+                      >{{ 'experiment.testIt' | transloco }}</a
                     >
                   }
                 </li>

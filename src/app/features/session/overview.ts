@@ -54,7 +54,13 @@ export class SessionOverview {
     return new Date(y, m - 1, d);
   });
   protected readonly items = computed(() =>
-    sessionItems(this.store.entries(), this.store.challenges(), this.store.circles(), this.from()),
+    sessionItems(
+      this.store.entries(),
+      this.store.challenges(),
+      this.store.circles(),
+      this.from(),
+      this.store.experiments(),
+    ),
   );
   protected readonly counts = computed(() => sessionCounts(this.items()));
   protected readonly moods = this.store.moods;

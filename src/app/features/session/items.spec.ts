@@ -1,4 +1,4 @@
-import { Challenge, Circle, FiveGEntry, emptyEmotions } from '../../core/models';
+import { Challenge, Circle, Experiment, FiveGEntry, emptyEmotions } from '../../core/models';
 import { daysBack, sessionCounts, sessionItems } from './items';
 
 const entry = (id: string, at: string, incomplete = false): FiveGEntry => ({
@@ -48,7 +48,13 @@ describe('sessionItems', () => {
         (i) =>
           i.kind +
           ':' +
-          (i.kind === 'entry' ? i.entry.id : i.kind === 'challenge' ? i.challenge.id : i.circle.id),
+          (i.kind === 'entry'
+            ? i.entry.id
+            : i.kind === 'challenge'
+              ? i.challenge.id
+              : i.kind === 'circle'
+                ? i.circle.id
+                : i.experiment.id),
       ),
     ).toEqual(['circle:k-free', 'entry:b', 'entry:a', 'challenge:c-old']);
   });
@@ -60,7 +66,32 @@ describe('sessionItems', () => {
   });
 
   it('counts plainly', () => {
-    expect(sessionCounts(items)).toEqual({ entries: 2, unfinished: 1, challenges: 2, circles: 2 });
+    expect(sessionCounts(items)).toEqual({
+      entries: 2,
+      unfinished: 1,
+      challenges: 2,
+      circles: 2,
+      experiments: 0,
+    });
+  });
+});
+
+describe('sessionItems with experiments', () => {
+  const x = (id: string, at: string, stage: Experiment['stage']) =>
+    ({ id, createdAt: at, stage }) as Experiment;
+  const items = sessionItems([], [], [], new Date('2026-12-01T00:00:00Z'), [
+    x('planned', '2026-12-02T10:00:00Z', 'planned'),
+    x('done', '2026-12-03T10:00:00Z', 'done'),
+    x('draft', '2026-12-03T11:00:00Z', 'draft'),
+    x('old', '2026-11-03T11:00:00Z', 'done'),
+  ]);
+
+  it('shows planned and finished experiments in the period, not drafts', () => {
+    expect(items.map((i) => (i.kind === 'experiment' ? i.experiment.id : ''))).toEqual([
+      'planned',
+      'done',
+    ]);
+    expect(sessionCounts(items).experiments).toBe(2);
   });
 });
 

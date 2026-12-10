@@ -15,7 +15,9 @@ import { formatDateTime } from '../dates';
   template: `
     <div class="page">
       <div class="page-head">
-        <h1 tabindex="-1">{{ 'circle.title' | transloco }}</h1>
+        <h1 tabindex="-1" class="with-icon">
+          <app-icon name="circle" />{{ 'circle.title' | transloco }}
+        </h1>
       </div>
       <a routerLink="/circle/new" class="btn primary block big"
         ><app-icon name="plus" />{{ 'circle.new' | transloco }}</a

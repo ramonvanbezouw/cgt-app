@@ -97,6 +97,15 @@
                 | transloco
             }}
           </li>
+          <li>
+            <b>{{ counts().experiments }}</b>
+            {{
+              (counts().experiments === 1
+                ? 'session.countExperimentsOne'
+                : 'session.countExperiments'
+              ) | transloco
+            }}
+          </li>
         </ul>
         @if (moodDays()) {
           <h3>{{ 'mood.title' | transloco }}</h3>
@@ -245,6 +254,47 @@
             </p>
             <h3>{{ 'challenge.summary.feelings' | transloco }}</h3>
             <app-petal-chart [scores]="c.emotionsAfter" [before]="c.emotionsBefore" />
+          }
+
+          @case ('experiment') {
+            @let x = it.experiment;
+            <p class="muted small">
+              {{ 'session.kindExperiment' | transloco }} · {{ when(x.createdAt) }}
+            </p>
+            <h2 class="screen-title" tabindex="-1">{{ x.thought }}</h2>
+            @if (x.stage === 'done') {
+              <p class="belief">
+                {{
+                  'challenge.beliefLine'
+                    | transloco: { before: x.beliefBefore, after: x.beliefAfter }
+                }}
+              </p>
+            }
+            <h3>{{ 'experiment.fields.prediction' | transloco }}</h3>
+            <p class="text">
+              {{ x.prediction }}
+              <span class="muted"
+                >· {{ 'session.predictionSure' | transloco: { value: x.predictionBelief } }}</span
+              >
+            </p>
+            <h3>{{ 'experiment.fields.plan' | transloco }}</h3>
+            <p class="text">{{ x.plan }}</p>
+            @if (x.safetyBehaviour) {
+              <h3>{{ 'experiment.fields.safetyBehaviour' | transloco }}</h3>
+              <p class="text">{{ x.safetyBehaviour }}</p>
+            }
+            @if (x.stage === 'done') {
+              <h3>{{ 'experiment.fields.outcome' | transloco }}</h3>
+              <p class="text">{{ x.outcome }}</p>
+              @if (x.result) {
+                <h3>{{ 'experiment.fields.result' | transloco }}</h3>
+                <p class="text">{{ 'experiment.results.' + x.result | transloco }}</p>
+              }
+              <h3>{{ 'experiment.fields.lesson' | transloco }}</h3>
+              <p class="text helpful">{{ x.lesson }}</p>
+            } @else {
+              <p class="muted">{{ 'experiment.awaiting' | transloco }}</p>
+            }
           }
 
           @case ('circle') {

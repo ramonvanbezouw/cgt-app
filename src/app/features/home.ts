@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../core/entries.store';
 import { strongestEmotion } from '../core/models';
 import { SettingsService } from '../core/settings.service';
 import { EmotionShape } from '../shared/emotion-shape';
+import { AppMark } from '../shared/app-mark';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
-import { MoodEditor } from '../shared/mood-editor';
 import { localDayKey } from './dates';
+import { allTrails, nextStep } from './trail/trail-model';
+import { MiniPetal } from '../shared/mini-petal';
 
 /**
  * Overview. Deliberately no greeting, no date header and no automatic "insights":
@@ -16,7 +18,7 @@ import { localDayKey } from './dates';
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslocoPipe, EmotionShape, Icon, InstallHint, MoodEditor],
+  imports: [RouterLink, TranslocoPipe, AppMark, EmotionShape, Icon, InstallHint, MiniPetal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -24,6 +26,7 @@ import { localDayKey } from './dates';
 export class Home {
   protected readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
+  private readonly i18n = inject(TranslocoService);
 
   protected readonly today = localDayKey(new Date());
   protected readonly todayMood = computed(() => this.store.getMood(this.today));
@@ -63,15 +66,36 @@ export class Home {
   protected readonly weekHasMood = computed(() => this.week().some((d) => d.mood !== null));
   protected readonly weekCount = computed(() => this.week().reduce((n, d) => n + d.dots.length, 0));
 
-  protected readonly toChallenge = computed(() => this.store.toChallenge().slice(0, 5));
-  /** Challenged thoughts with belief before and after: progress the user can see, without judging it. */
-  protected readonly challenged = computed(() =>
-    this.store
-      .challenges()
-      .filter((c) => !c.incomplete)
-      .slice(0, 3),
-  );
   protected readonly pinned = this.store.pinned;
 
-  protected readonly unfinished = computed(() => this.store.entries().filter((e) => e.incomplete));
+  /**
+   * "Verder met": one card, for the most recently active trail with a next step waiting. One on
+   * purpose: a list or a count would read as a backlog, and a backlog invites guilt and avoidance.
+   */
+  protected readonly next = computed(() => {
+    const tools = {
+      challenge: this.settings.challengeOn(),
+      experiment: this.settings.experimentOn(),
+    };
+    const trails = allTrails({
+      entries: this.store.entries(),
+      challenges: this.store.challenges(),
+      experiments: this.store.experiments(),
+    });
+    for (const t of trails) {
+      const step = nextStep(t, tools);
+      if (!step) continue;
+      const link =
+        t.entry && t.thought
+          ? ['/thoughts', t.entry.id, t.thought.id]
+          : t.challenge
+            ? ['/challenge', t.challenge.id, 'trail']
+            : ['/challenge/experiment', t.experiments[0].id];
+      const belief = this.i18n.translate('home.beliefSoFar', {
+        value: t.beliefLatest ?? t.beliefStart,
+      });
+      return { trail: t, step, link, belief };
+    }
+    return null;
+  });
 }

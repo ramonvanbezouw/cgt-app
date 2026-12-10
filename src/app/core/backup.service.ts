@@ -6,13 +6,14 @@ import {
   EntriesStore,
   MOOD_PREFIX,
   ENTRY_PREFIX,
+  EXPERIMENT_PREFIX,
   TAGS_KEY,
 } from './entries.store';
-import { Challenge, Circle, FiveGEntry, MoodDay } from './models';
+import { Challenge, Circle, Experiment, FiveGEntry, MoodDay } from './models';
 import { SettingsService } from './settings.service';
 import { Sealed, deriveKey, open, seal } from './storage/crypto';
 import { VaultService } from './storage/vault.service';
-import { isChallenge, isCircle, isEntry, isMood, isStringList } from './validate';
+import { isChallenge, isCircle, isEntry, isExperiment, isMood, isStringList } from './validate';
 
 export interface BackupData {
   entries: FiveGEntry[];
@@ -20,6 +21,7 @@ export interface BackupData {
   challenges?: Challenge[];
   circles?: Circle[];
   moods?: MoodDay[];
+  experiments?: Experiment[];
   tags: string[];
   /** Missing in backups made before behaviour labels were editable. */
   behaviourTags?: string[];
@@ -116,6 +118,7 @@ export class BackupService {
     for (const c of data.challenges ?? []) items.set(CHALLENGE_PREFIX + c.id, c);
     for (const c of data.circles ?? []) items.set(CIRCLE_PREFIX + c.id, c);
     for (const m of data.moods ?? []) items.set(MOOD_PREFIX + m.date, m);
+    for (const x of data.experiments ?? []) items.set(EXPERIMENT_PREFIX + x.id, x);
     items.set(TAGS_KEY, data.tags);
     if (data.behaviourTags) items.set(BEHAVIOURS_KEY, data.behaviourTags);
     await this.vault.replaceAll(items);
@@ -133,6 +136,7 @@ function isValidBackupData(d: unknown): d is BackupData {
     listOf(data.challenges, isChallenge, true) &&
     listOf(data.circles, isCircle, true) &&
     listOf(data.moods, isMood, true) &&
+    listOf(data.experiments, isExperiment, true) &&
     (data.behaviourTags === undefined || isStringList(data.behaviourTags))
   );
 }

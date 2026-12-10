@@ -138,3 +138,52 @@ h3 + .links,
   font-weight: 700;
   color: var(--acc);
 }
+
+.mood-btn {
+  margin-bottom: 1rem;
+  border-radius: 1rem;
+}
+.next-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.next-text {
+  flex: 1;
+  min-width: 0;
+}
+.next-text p {
+  margin: 0.15rem 0 0;
+}
+.soft {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.next-step {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  --icon-size: 18px;
+}
+.chev {
+  color: var(--soft);
+}
+a.stretch {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+a.stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+a.stretch:focus-visible {
+  outline: none;
+}
+a.stretch:focus-visible::after {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}

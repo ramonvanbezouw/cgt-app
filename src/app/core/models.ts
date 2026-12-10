@@ -135,6 +135,10 @@ export type ThemePreference = 'auto' | 'light' | 'dark';
 export type Language = 'en' | 'nl';
 
 /** Non-sensitive preferences, stored unencrypted so they work before unlocking. */
+/** The CBT steps in order; each phase includes the ones before it. */
+export const PHASES = ['record', 'challenge', 'experiment'] as const;
+export type Phase = (typeof PHASES)[number];
+
 export interface Settings {
   theme: ThemePreference;
   language: Language | null;
@@ -145,6 +149,12 @@ export interface Settings {
   seenIntro: Record<string, boolean>;
   /** The user closed the "add to home screen" hint; don't show it again. */
   installHintDismissed?: boolean;
+  /**
+   * How far along the CBT steps the user works: only recording, plus challenging, plus
+   * experiments. Each builds on the one before; a therapist introduces them when the time is
+   * right. Missing means everything.
+   */
+  phase?: Phase;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -192,3 +202,65 @@ export interface MoodDay {
 
 /** A mood score at or below this gets the same gentle help line as strong feelings. */
 export const LOW_MOOD = 2;
+
+/** The user's own judgement of whether the prediction came true. */
+export const PREDICTION_RESULTS = ['yes', 'partly', 'no'] as const;
+export type PredictionResult = (typeof PREDICTION_RESULTS)[number];
+
+/**
+ * Gedragsexperiment: test a thought in real life. Planned first (prediction + plan), the outcome
+ * is filled in afterwards. Once the outcome is in, it is fixed, like a finished challenge.
+ */
+export interface Experiment {
+  id: string;
+  /** The 5G entry and thought it started from, if any. */
+  entryId: string | null;
+  thoughtId: string | null;
+  /** The finished challenge it started from, if any. */
+  challengeId: string | null;
+  /** The thought being tested (copied, or typed for a standalone experiment). */
+  thought: string;
+  /** Belief in the thought before the experiment, 0-100. */
+  beliefBefore: number;
+  prediction: string;
+  /** How you'll notice whether the prediction comes true. */
+  notice: string;
+  /** How sure you are the prediction comes true, 0-100. */
+  predictionBelief: number;
+  /** What you'll do, when and where. */
+  plan: string;
+  /** Optional: safety behaviour you'll leave out. */
+  safetyBehaviour: string;
+  /** Optional: what could get in the way, and what you'll do then. */
+  obstacles: string;
+  /** Optional: an alternative prediction. */
+  alternative: string;
+  /** Filled in afterwards. */
+  outcome: string;
+  result: PredictionResult | null;
+  lesson: string;
+  /** Belief in the thought after the experiment, 0-100. Starts at beliefBefore. */
+  beliefAfter: number;
+  /** The user chose to keep the lesson in "My helpful thoughts". */
+  savedAsHelpful: boolean;
+  pinnedAt: string | null;
+  /** draft: plan not finished; planned: waiting for the outcome; done: outcome filled in. */
+  stage: 'draft' | 'planned' | 'done';
+  createdAt: string;
+  updatedAt: string;
+  /** When the outcome was filled in. */
+  doneAt: string | null;
+}
+
+/** One card in "My helpful thoughts": from a challenge, or a lesson kept from an experiment. */
+export interface HelpfulCard {
+  kind: 'challenge' | 'experiment';
+  id: string;
+  text: string;
+  /** The thought it answers. */
+  thought: string;
+  before: number;
+  after: number;
+  pinnedAt: string | null;
+  createdAt: string;
+}

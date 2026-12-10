@@ -50,7 +50,7 @@ import { formatDateTime } from '../dates';
 })
 export class ChallengeDetail {
   private readonly store = inject(EntriesStore);
-  private readonly settings = inject(SettingsService);
+  protected readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);
@@ -65,6 +65,7 @@ export class ChallengeDetail {
     const e = this.entry();
     return e ? formatDateTime(e.occurredAt, this.settings.language()) : '';
   });
+  protected readonly experiments = computed(() => this.store.experimentsForChallenge(this.id()));
   protected readonly strong = computed(() => {
     const c = this.challenge();
     return !!c && EMOTIONS.some((x) => c.emotionsAfter[x] >= HIGH_INTENSITY);
@@ -78,6 +79,6 @@ export class ChallengeDetail {
     const t = (k: string) => this.i18n.translate(k);
     if (!(await this.confirm().ask(t('challenge.confirmDelete'), t('common.delete'), true))) return;
     await this.store.deleteChallenge(this.id());
-    await this.router.navigate(['/challenge'], { replaceUrl: true });
+    await this.router.navigate(['/thoughts'], { replaceUrl: true });
   }
 }

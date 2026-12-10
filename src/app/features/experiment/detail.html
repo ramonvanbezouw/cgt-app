@@ -1,0 +1,134 @@
+<div class="page">
+  <div class="page-head">
+    <a routerLink="/thoughts" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    <h1 tabindex="-1">{{ 'experiment.detail.title' | transloco }}</h1>
+  </div>
+
+  @if (x(); as x) {
+    @if (x.stage === 'draft') {
+      <div class="notice row">
+        <span class="badge">{{ 'experiment.draft' | transloco }}</span>
+        <a [routerLink]="['/challenge/experiment', x.id, 'plan']" class="btn primary">{{
+          'fiveG.detail.complete' | transloco
+        }}</a>
+      </div>
+    }
+
+    <section class="card" aria-labelledby="thought-title">
+      <h2 id="thought-title" class="muted small">{{ 'experiment.fields.thought' | transloco }}</h2>
+      <p class="thought">{{ x.thought }}</p>
+      @if (x.stage === 'done') {
+        <app-belief-bars
+          label="experiment.detail.beliefInThought"
+          [before]="x.beliefBefore"
+          [after]="x.beliefAfter"
+        />
+      } @else {
+        <p class="small muted">
+          {{ 'experiment.detail.beliefNow' | transloco: { value: x.beliefBefore } }}
+        </p>
+      }
+    </section>
+
+    @if (x.stage === 'done') {
+      <section class="card" aria-labelledby="outcome-title">
+        <h2 id="outcome-title">{{ 'experiment.detail.outcome' | transloco }}</h2>
+        <dl>
+          <dt>{{ 'experiment.fields.prediction' | transloco }}</dt>
+          <dd>{{ x.prediction }}</dd>
+          <dt>{{ 'experiment.fields.outcome' | transloco }}</dt>
+          <dd>{{ x.outcome }}</dd>
+          @if (x.result) {
+            <dt>{{ 'experiment.fields.result' | transloco }}</dt>
+            <dd>
+              <span class="badge">{{ 'experiment.results.' + x.result | transloco }}</span>
+            </dd>
+          }
+        </dl>
+        <h2 class="muted small">{{ 'experiment.fields.lesson' | transloco }}</h2>
+        <p class="lesson">{{ x.lesson }}</p>
+        @if (x.savedAsHelpful) {
+          <button
+            type="button"
+            class="btn"
+            [attr.aria-pressed]="!!x.pinnedAt"
+            (click)="togglePin()"
+          >
+            {{ (x.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco }}
+          </button>
+        }
+      </section>
+    }
+
+    @if (x.stage === 'planned') {
+      <section class="card" aria-labelledby="next-title">
+        <h2 id="next-title">{{ 'experiment.awaiting' | transloco }}</h2>
+        <p class="muted small">{{ 'experiment.detail.afterwards' | transloco }}</p>
+        <div class="next">
+          <a [routerLink]="['/challenge/experiment', x.id, 'outcome']" class="btn primary">{{
+            'experiment.fillOutcome' | transloco
+          }}</a>
+          <a [routerLink]="['/challenge/experiment', x.id, 'plan']" class="btn">{{
+            'experiment.editPlan' | transloco
+          }}</a>
+        </div>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="plan-title">
+      <h2 id="plan-title">{{ 'experiment.detail.plan' | transloco }}</h2>
+      <dl>
+        @if (x.stage !== 'done' && x.prediction) {
+          <dt>{{ 'experiment.fields.prediction' | transloco }}</dt>
+          <dd>{{ x.prediction }}</dd>
+        }
+        @if (x.notice) {
+          <dt>{{ 'experiment.fields.notice' | transloco }}</dt>
+          <dd>{{ x.notice }}</dd>
+        }
+        <dt>{{ 'experiment.fields.predictionBelief' | transloco }}</dt>
+        <dd>{{ x.predictionBelief }}%</dd>
+        @if (x.plan) {
+          <dt>{{ 'experiment.fields.plan' | transloco }}</dt>
+          <dd>{{ x.plan }}</dd>
+        }
+        @if (x.safetyBehaviour) {
+          <dt>{{ 'experiment.fields.safetyBehaviour' | transloco }}</dt>
+          <dd>{{ x.safetyBehaviour }}</dd>
+        }
+        @if (x.obstacles) {
+          <dt>{{ 'experiment.fields.obstacles' | transloco }}</dt>
+          <dd>{{ x.obstacles }}</dd>
+        }
+        @if (x.alternative) {
+          <dt>{{ 'experiment.fields.alternative' | transloco }}</dt>
+          <dd>{{ x.alternative }}</dd>
+        }
+      </dl>
+    </section>
+
+    <div class="row actions">
+      <button type="button" class="btn ghost danger" (click)="remove()">
+        <app-icon name="trash" />{{ 'common.delete' | transloco }}
+      </button>
+      @if (challenge(); as c) {
+        <a [routerLink]="['/challenge', c.id]" class="btn ghost">{{
+          'experiment.openChallenge' | transloco
+        }}</a>
+      } @else if (entry(); as e) {
+        <a [routerLink]="['/5g', e.id]" class="btn ghost">{{
+          'challenge.openRecord' | transloco
+        }}</a>
+      }
+    </div>
+    <p class="small muted">
+      {{ 'experiment.detail.planned' | transloco: { date: created() } }}
+      @if (doneAt()) {
+        · {{ 'experiment.detail.done' | transloco: { date: doneAt() } }}
+      }
+    </p>
+  }
+  <app-confirm-dialog />
+</div>

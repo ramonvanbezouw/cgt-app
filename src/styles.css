@@ -341,3 +341,50 @@ input[type='range'] {
   --ring-none-ink: #e7ebec;
   --ring-none-dot: #a3adb1;
 }
+
+/* A heading or label led by its tool icon; the icon stays quiet and neutral. */
+.with-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.with-icon app-icon {
+  color: var(--soft);
+  --icon-size: 1.25em;
+}
+
+/* The stepped choice of CBT steps in settings. */
+.phases {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.phase.on {
+  border-color: var(--acc);
+}
+.phase input {
+  accent-color: var(--acc);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.phase > span:last-child {
+  flex: 1;
+  text-align: left;
+}
+.phase-icons {
+  display: flex;
+  gap: 0.15rem;
+  color: var(--soft);
+  min-width: 4.4rem;
+  --icon-size: 20px;
+}

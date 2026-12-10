@@ -8,7 +8,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dl class="bars">
-      <dt>{{ 'challenge.summary.oldThought' | transloco }}</dt>
+      <dt>{{ label() | transloco }}</dt>
       <dd>
         <span class="lbl">{{ 'challenge.summary.before' | transloco }}</span>
         <span class="track"><span class="bar before" [style.width.%]="before()"></span></span>
@@ -19,12 +19,14 @@ import { TranslocoPipe } from '@jsverse/transloco';
         <span class="track"><span class="bar" [style.width.%]="after()"></span></span>
         <span class="num">{{ after() }}%</span>
       </dd>
-      <dt>{{ 'challenge.summary.helpfulThought' | transloco }}</dt>
-      <dd>
-        <span class="lbl">{{ 'challenge.summary.after' | transloco }}</span>
-        <span class="track"><span class="bar helpful" [style.width.%]="helpful()"></span></span>
-        <span class="num">{{ helpful() }}%</span>
-      </dd>
+      @if (helpful() !== null) {
+        <dt>{{ 'challenge.summary.helpfulThought' | transloco }}</dt>
+        <dd>
+          <span class="lbl">{{ 'challenge.summary.after' | transloco }}</span>
+          <span class="track"><span class="bar helpful" [style.width.%]="helpful()"></span></span>
+          <span class="num">{{ helpful() }}%</span>
+        </dd>
+      }
     </dl>
   `,
   styles: `
@@ -73,6 +75,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 })
 export class BeliefBars {
   readonly before = input.required<number>();
+  readonly label = input('challenge.summary.oldThought');
   readonly after = input.required<number>();
-  readonly helpful = input.required<number>();
+  /** Belief in the helpful thought; left out for an experiment, which has none. */
+  readonly helpful = input<number | null>(null);
 }

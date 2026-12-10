@@ -78,7 +78,7 @@ test('quick note ends up under "To finish" and survives a reload', async ({ page
   await expect(page.getByText('To finish').first()).toBeVisible();
 
   await page.reload();
-  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Argument at dinner' })).toBeVisible();
 });
 
@@ -177,14 +177,58 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Pin to overview' }).click();
 
+  // The overview shows the pinned thought and one card to continue with, no backlog.
   await page.getByRole('link', { name: 'Overview' }).click();
   await expect(page.getByText('I am prepared and can handle a mistake')).toBeVisible();
-  await expect(page.getByText('belief 90% → 40%')).toBeVisible();
+  const continueCard = page.getByRole('region', { name: 'Continue with' });
+  await expect(continueCard.getByText('Belief now 40%')).toBeVisible();
+  await expect(continueCard.getByText('Next: Experiment')).toBeVisible();
+  await expectAccessible(page);
 
   // The original scores are now locked.
-  await page.getByRole('link', { name: 'Records', exact: true }).click();
-  await page.getByRole('link', { name: /Presentation at work/ }).click();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'Trail: Everyone will see I am incompetent' }).click();
+  await page.getByRole('button', { name: /Thought record/ }).click();
+  await page.getByRole('link', { name: 'Open the record' }).click();
   await expect(page.getByText('The original scores are locked')).toBeVisible();
+
+  // The trail offers to test the old thought with an experiment.
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'Trail: Everyone will see I am incompetent' }).click();
+  await page.getByRole('link', { name: 'Test this thought' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByText('Everyone will see I am incompetent')).toBeVisible();
+  // Belief starts where the challenge left it.
+  await expect(page.getByRole('slider', { name: /How strongly/ })).toHaveValue('40');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('textbox', { name: 'Prediction' }).fill('I lose my words');
+  await page
+    .getByRole('textbox', { name: 'How will you notice whether it comes true?' })
+    .fill('I notice if I stop talking');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('textbox', { name: 'What, when and where' }).fill('Monday stand-up');
+  await page.getByRole('button', { name: 'Save plan' }).click();
+
+  // The experiment shows on the trail of the thought it tests, without a tab of its own.
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  const trailLink = page.getByRole('link', { name: 'Trail: Everyone will see I am incompetent' });
+  await expect(trailLink).toBeVisible();
+  await expect(page.getByText('Belief 90% → 40%', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText(/Experiment: done, Outcome: not yet/)).toBeAttached();
+  await expectAccessible(page);
+
+  // The trail shows each step, the record folded away until opened.
+  await trailLink.click();
+  await expect(
+    page.getByRole('heading', { name: 'Everyone will see I am incompetent' }),
+  ).toBeVisible();
+  await expect(page.getByText('Prediction: I lose my words')).toBeVisible();
+  await expect(page.getByText('Not filled in yet')).toBeVisible();
+  await expect(page.getByText('Stayed up late preparing')).toBeHidden();
+  await page.getByRole('button', { name: /Thought record/ }).click();
+  await expect(page.getByText('Stayed up late preparing')).toBeVisible();
+  await expectAccessible(page);
 });
 
 test('makes a circle of influence from a record, with a step to tick off', async ({ page }) => {
@@ -240,7 +284,7 @@ test('makes a circle of influence from a record, with a step to tick off', async
 
   await page.getByRole('link', { name: 'Circle', exact: true }).click();
   await expect(page.getByText('1 of 1 steps done')).toBeVisible();
-  await page.getByRole('link', { name: 'Records', exact: true }).click();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await page.getByRole('link', { name: /Presentation at work/ }).click();
   await expect(page.getByText('1 control · 0 influence · 1 no influence')).toBeVisible();
 });
@@ -254,7 +298,7 @@ test('record filters only offer labels that are in use', async ({ page }) => {
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Finish' }).click();
 
-  await page.getByRole('link', { name: 'Records', exact: true }).click();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('button', { name: 'family', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'work', exact: true })).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Behaviour' })).toHaveCount(0);
@@ -333,20 +377,22 @@ test('session overview shows the period one item per screen', async ({ page }) =
 
 test('scores the mood of today, with an area and a note', async ({ page }) => {
   await startApp(page);
-  const card = page.getByRole('region', { name: 'Mood today' });
-  await card.getByRole('slider', { name: /How is your mood/ }).fill('3');
-  await card.getByText('Per area and a note').click();
-  await card.getByRole('button', { name: 'work', exact: true }).click();
-  await card.getByRole('slider', { name: /work/ }).fill('2');
-  await card.getByRole('textbox', { name: 'Note' }).fill('Long day');
+  await page.getByRole('link', { name: "Today's mood" }).click();
+  await expect(page.getByRole('heading', { name: 'Mood diary' })).toBeVisible();
+  await page.getByRole('slider', { name: /How is your mood/ }).fill('3');
+  await page.getByText('Per area and a note').click();
+  await page.getByRole('button', { name: 'work', exact: true }).click();
+  await page.getByRole('slider', { name: /work/ }).fill('2');
+  await page.getByRole('textbox', { name: 'Note' }).fill('Long day');
   await expectAccessible(page);
-  await card.getByRole('button', { name: 'Save' }).click();
-  await expect(card.getByText('Long day')).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByRole('link', { name: "Today's mood" })).toContainText('3/10');
   await expect(page.getByRole('list').getByText(/mood 3$/)).toBeAttached();
 
-  await card.getByRole('link', { name: 'Mood diary' }).click();
-  await expect(page.getByRole('heading', { name: 'Mood diary' })).toBeVisible();
   // Re-opening the day starts at the earlier score.
+  await page.getByRole('link', { name: 'Diary', exact: true }).click();
   await expect(page.getByRole('slider', { name: /How is your mood/ })).toHaveValue('3');
   await page.getByRole('button', { name: 'work', exact: true }).last().click();
   await expectAccessible(page);
@@ -370,6 +416,74 @@ test('a day in the week strip opens that day', async ({ page }) => {
   await expectAccessible(page);
   await page.getByRole('link', { name: '‹ Previous day' }).click();
   await expect(page.getByText('Nothing else was recorded on this day.')).toBeVisible();
+});
+
+test('plans an experiment, fills in the outcome and keeps the lesson', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'An experiment without a record' }).click();
+
+  await expect(page.getByRole('heading', { name: 'A behavioural experiment' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Which thought are you testing?' })).toBeVisible();
+  await page
+    .getByRole('textbox', { name: 'Thought' })
+    .fill('If I speak up, they think it is stupid');
+  await page.getByRole('slider', { name: 'How strongly do you believe the thought?' }).fill('80');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('textbox', { name: 'Prediction' }).fill('Someone laughs');
+  await page
+    .getByRole('textbox', { name: 'How will you notice whether it comes true?' })
+    .fill('I watch how they react');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('textbox', { name: 'What, when and where' }).fill('Thursday meeting');
+  await page
+    .getByRole('textbox', { name: 'Which safety behaviour will you drop?' })
+    .fill('Reading from paper');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save plan' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Experiment', exact: true })).toBeVisible();
+  await expectAccessible(page);
+
+  // The overview offers it as the one thing to continue with.
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByText('Next: Outcome')).toBeVisible();
+  await page.getByRole('link', { name: 'If I speak up, they think it is stupid' }).click();
+  await page.getByRole('link', { name: 'Fill in the outcome' }).click();
+
+  await expect(page.getByRole('heading', { name: 'What happened?' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'What happened' }).fill('One colleague asked a question');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('button', { name: 'No', exact: true }).click();
+  await page
+    .getByRole('textbox', { name: 'What do I learn from this?' })
+    .fill('People react less negatively than I expect');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Re-rating starts at the belief from before.
+  const slider = page.getByRole('slider', { name: 'How strongly do you believe the thought now?' });
+  await expect(slider).toHaveValue('80');
+  await slider.fill('45');
+  await page.getByRole('checkbox', { name: 'Keep what I learned in My helpful thoughts' }).check();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await expect(page.getByText('People react less negatively than I expect')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(
+    page.getByRole('link', { name: /People react less negatively than I expect/ }),
+  ).toBeVisible();
 });
 
 test('locking right after typing keeps the last words of a draft', async ({ page }) => {
@@ -427,4 +541,32 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
   await expect(section.getByText(/Open the browser menu/)).toBeVisible();
   await expect(section.getByRole('button', { name: "Don't show again" })).toHaveCount(0);
   await expectAccessible(page);
+});
+
+test('my steps: recording only offers no challenge or experiment', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Meeting');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Add thought' }).click();
+  await page.getByRole('textbox', { name: 'Thoughts 1' }).fill('They find me boring');
+  await page.getByRole('slider', { name: /How strongly/ }).fill('80');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('textbox', { name: 'Short term' }).fill('Relief');
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByText('Next: Challenge')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Recording' }).check();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByRole('region', { name: 'Continue with' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'Trail: They find me boring' }).click();
+  await expect(page.getByRole('link', { name: 'Challenge this thought' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Test this thought' })).toHaveCount(0);
 });

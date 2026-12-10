@@ -1,28 +1,32 @@
-import { Challenge, Circle, FiveGEntry } from '../../core/models';
+import { Challenge, Circle, Experiment, FiveGEntry } from '../../core/models';
 
 /** One screen of the session overview. */
 export type SessionItem =
   | { kind: 'entry'; at: string; entry: FiveGEntry; challenges: Challenge[]; circles: Circle[] }
   | { kind: 'challenge'; at: string; challenge: Challenge }
-  | { kind: 'circle'; at: string; circle: Circle };
+  | { kind: 'circle'; at: string; circle: Circle }
+  | { kind: 'experiment'; at: string; experiment: Experiment };
 
 export interface SessionCounts {
   entries: number;
   unfinished: number;
   challenges: number;
   circles: number;
+  experiments: number;
 }
 
 /**
  * Everything done from `from` up to now, oldest first. A record carries its finished challenges
  * and linked circles on its own screen; a challenge or circle whose record falls outside the
- * period (or a circle without a record) gets a screen of its own.
+ * period (or a circle without a record) gets a screen of its own. Experiments (planned or done,
+ * not drafts) always get their own screen, at the time they were planned.
  */
 export function sessionItems(
   entries: FiveGEntry[],
   challenges: Challenge[],
   circles: Circle[],
   from: Date,
+  experiments: Experiment[] = [],
 ): SessionItem[] {
   const start = from.toISOString();
   const inPeriod = (iso: string) => iso >= start;
@@ -48,12 +52,22 @@ export function sessionItems(
     if (!(circle.entryId && shown.has(circle.entryId)) && inPeriod(circle.createdAt))
       items.push({ kind: 'circle', at: circle.createdAt, circle });
   }
+  for (const experiment of experiments) {
+    if (experiment.stage !== 'draft' && inPeriod(experiment.createdAt))
+      items.push({ kind: 'experiment', at: experiment.createdAt, experiment });
+  }
   return items.sort((a, b) => a.at.localeCompare(b.at));
 }
 
 /** Plain counts for the first screen; facts only, no judgement. */
 export function sessionCounts(items: SessionItem[]): SessionCounts {
-  const out: SessionCounts = { entries: 0, unfinished: 0, challenges: 0, circles: 0 };
+  const out: SessionCounts = {
+    entries: 0,
+    unfinished: 0,
+    challenges: 0,
+    circles: 0,
+    experiments: 0,
+  };
   for (const i of items) {
     if (i.kind === 'entry') {
       out.entries++;
@@ -61,6 +75,7 @@ export function sessionCounts(items: SessionItem[]): SessionCounts {
       out.challenges += i.challenges.length;
       out.circles += i.circles.length;
     } else if (i.kind === 'challenge') out.challenges++;
+    else if (i.kind === 'experiment') out.experiments++;
     else out.circles++;
   }
   return out;

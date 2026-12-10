@@ -1,4 +1,4 @@
-import { Challenge, Circle, FiveGEntry, MoodDay } from './models';
+import { Challenge, Circle, Experiment, FiveGEntry, MoodDay } from './models';
 
 /**
  * Light shape checks for stored and imported records. They only cover the fields the app reads
@@ -48,4 +48,14 @@ export function isCircle(v: unknown): v is Circle {
 
 export function isMood(v: unknown): v is MoodDay {
   return isObj(v) && isStr(v['date']) && typeof v['score'] === 'number' && isObj(v['areas']);
+}
+
+export function isExperiment(v: unknown): v is Experiment {
+  return (
+    isObj(v) &&
+    isStr(v['id']) &&
+    isStr(v['createdAt']) &&
+    isStr(v['thought']) &&
+    (v['stage'] === 'draft' || v['stage'] === 'planned' || v['stage'] === 'done')
+  );
 }

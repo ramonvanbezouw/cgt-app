@@ -1,6 +1,7 @@
 <div class="page">
   <div class="page-head">
     <h1 class="visually-hidden" tabindex="-1">{{ 'nav.home' | transloco }}</h1>
+    <app-mark />
     <span class="spacer"></span>
     <a routerLink="/settings" class="icon-btn" [attr.aria-label]="'nav.settings' | transloco">
       <app-icon name="cog" />
@@ -14,7 +15,7 @@
 
   <div class="actions">
     <a routerLink="/5g/new" class="btn primary big">
-      <app-icon name="plus" />
+      <app-icon name="fiveG" />
       {{ 'home.newEntry' | transloco }}
     </a>
     <a routerLink="/5g/quick" class="btn quick">
@@ -23,27 +24,20 @@
     </a>
   </div>
 
-  <section class="card mood" aria-labelledby="mood-title">
-    <div class="row between">
-      <h2 id="mood-title">{{ 'mood.card' | transloco }}</h2>
-      <a routerLink="/mood" class="small">{{ 'mood.open' | transloco }}</a>
-    </div>
+  <a routerLink="/mood" class="btn block mood-btn">
+    <app-icon name="mood" />{{ 'home.moodToday' | transloco }}
     @if (todayMood(); as m) {
-      <p class="mood-done">
-        <b>{{ m.score }}</b><span class="muted">/10</span>
-        @if (m.note) {
-          <span class="muted small note">{{ m.note }}</span>
-        }
-      </p>
-    } @else {
-      <app-mood-editor [date]="today" />
+      <span class="muted">· {{ m.score }}/10</span>
     }
-  </section>
+  </a>
 
   @if (pinned(); as p) {
-    <a class="card pinned" [routerLink]="['/challenge', p.id]">
+    <a
+      class="card pinned"
+      [routerLink]="p.kind === 'challenge' ? ['/challenge', p.id] : ['/challenge/experiment', p.id]"
+    >
       <span class="muted small">{{ 'home.pinnedTitle' | transloco }}</span>
-      <span class="pinned-text">{{ p.helpfulThought }}</span>
+      <span class="pinned-text">{{ p.text }}</span>
     </a>
   }
 
@@ -113,56 +107,28 @@
     }
   </section>
 
+  @if (next(); as n) {
+    <section aria-labelledby="next-title">
+      <h2 id="next-title">{{ 'home.continue' | transloco }}</h2>
+      <div class="card next-card">
+        @if (n.trail.emotionsLatest; as em) {
+          <app-mini-petal [scores]="em" [size]="52" />
+        }
+        <div class="next-text">
+          <a class="stretch" [routerLink]="n.link">{{ n.trail.thoughtText }}</a>
+          <p class="soft">{{ n.belief }}</p>
+          <p class="soft next-step">
+            <app-icon [name]="n.step" />{{ 'home.nextStep' | transloco }}
+            {{ 'trail.steps.' + n.step | transloco }}
+          </p>
+        </div>
+        <app-icon name="next" class="chev" />
+      </div>
+    </section>
+  }
+
   <a routerLink="/session" class="btn block session-link">
     <app-icon name="list" />
     {{ 'session.open' | transloco }}
   </a>
-
-  @if (unfinished().length) {
-    <section class="card" aria-labelledby="unfinished-title">
-      <h2 id="unfinished-title">{{ 'home.unfinished' | transloco }}</h2>
-      <ul class="links">
-        @for (e of unfinished(); track e.id) {
-          <li>
-            <a [routerLink]="['/5g', e.id, 'complete']">{{ e.event || '…' }}</a>
-          </li>
-        }
-      </ul>
-    </section>
-  }
-
-  <section class="card" aria-labelledby="thoughts-title">
-    <h2 id="thoughts-title">{{ 'home.thoughts' | transloco }}</h2>
-    @if (challenged().length) {
-      <h3 class="muted">{{ 'home.challenged' | transloco }}</h3>
-      <ul class="links">
-        @for (c of challenged(); track c.id) {
-          <li>
-            <a [routerLink]="['/challenge', c.id]">{{ c.thoughtText }}</a>
-            <span class="muted small">
-              ·
-              {{
-                'challenge.beliefLine' | transloco: { before: c.beliefBefore, after: c.beliefAfter }
-              }}</span
-            >
-          </li>
-        }
-      </ul>
-    }
-    <h3 class="muted">{{ 'home.stillToChallenge' | transloco }}</h3>
-    @if (toChallenge().length) {
-      <ul class="links">
-        @for (x of toChallenge(); track x.thought.id) {
-          <li>
-            <a [routerLink]="['/challenge/new', x.entry.id, x.thought.id]">{{ x.thought.text }}</a>
-            <span class="muted small">
-              · {{ 'home.belief' | transloco: { value: x.thought.belief } }}</span
-            >
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="muted small">{{ 'home.nothingToChallenge' | transloco }}</p>
-    }
-  </section>
 </div>

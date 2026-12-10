@@ -20,7 +20,9 @@ import { Icon } from '../shared/icon';
         >
           <app-icon name="back" />
         </button>
-        <h1 tabindex="-1">{{ 'help.title' | transloco }}</h1>
+        <h1 tabindex="-1" class="with-icon">
+          <app-icon name="helpNeeded" />{{ 'help.title' | transloco }}
+        </h1>
       </div>
       <p class="lead">{{ 'help.lead' | transloco }}</p>
       <section class="card">
