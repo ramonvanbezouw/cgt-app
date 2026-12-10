@@ -371,3 +371,25 @@ test('a day in the week strip opens that day', async ({ page }) => {
   await page.getByRole('link', { name: '‹ Previous day' }).click();
   await expect(page.getByText('Nothing else was recorded on this day.')).toBeVisible();
 });
+
+test('offers a dismissible hint to add the app to the home screen', async ({ page }) => {
+  await startApp(page);
+  const hint = page.getByRole('complementary', { name: 'Add Cogito to your home screen' });
+  await expect(hint).toBeVisible();
+  await expect(hint.getByText(/Open the browser menu/)).toBeVisible();
+  await expectAccessible(page);
+
+  // When the browser offers its own install prompt, the hint gets an Install button.
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    Object.assign(e, { prompt: () => Promise.resolve(), userChoice: new Promise(() => {}) });
+    window.dispatchEvent(e);
+  });
+  await expect(hint.getByRole('button', { name: 'Install' })).toBeVisible();
+
+  await hint.getByRole('button', { name: "Don't show again" }).click();
+  await expect(hint).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'New thought record' })).toBeVisible();
+  await expect(hint).toBeHidden();
+});

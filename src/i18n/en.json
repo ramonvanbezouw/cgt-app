@@ -484,5 +484,14 @@
     "addMood": "Score this day",
     "editMood": "Change score",
     "empty": "Nothing else was recorded on this day."
+  },
+  "install": {
+    "title": "Add Cogito to your home screen",
+    "why": "Then it works offline and your data is kept safer.",
+    "button": "Install",
+    "iosBefore": "Tap Share",
+    "iosAfter": "and choose 'Add to Home Screen'.",
+    "menu": "Open the browser menu and choose 'Install app' or 'Add to Home screen'.",
+    "dismiss": "Don't show again"
   }
 }

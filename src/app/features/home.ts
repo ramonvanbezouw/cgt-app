@@ -6,6 +6,7 @@ import { strongestEmotion } from '../core/models';
 import { SettingsService } from '../core/settings.service';
 import { EmotionShape } from '../shared/emotion-shape';
 import { Icon } from '../shared/icon';
+import { InstallHint } from '../shared/install-hint';
 import { MoodEditor } from '../shared/mood-editor';
 import { localDayKey } from './dates';
 
@@ -15,7 +16,7 @@ import { localDayKey } from './dates';
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslocoPipe, EmotionShape, Icon, MoodEditor],
+  imports: [RouterLink, TranslocoPipe, EmotionShape, Icon, InstallHint, MoodEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css',
