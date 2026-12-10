@@ -49,7 +49,7 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
         </button>
       </form>
       <p class="muted small forgot">{{ 'lock.forgot' | transloco }}</p>
-      <button type="button" class="btn ghost danger" (click)="reset()">
+      <button type="button" class="reset" (click)="reset()">
         {{ 'lock.reset' | transloco }}
       </button>
       <app-confirm-dialog />
@@ -80,6 +80,21 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
     .forgot {
       margin-top: 2rem;
       max-width: 24rem;
+    }
+    /* Deliberately quiet: a destructive escape hatch, not a call to action. */
+    .reset {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: none;
+      background: transparent;
+      color: var(--soft);
+      font-size: 0.85rem;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
+    .reset:hover {
+      color: var(--ink);
     }
   `,
 })
