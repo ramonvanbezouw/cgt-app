@@ -12,6 +12,7 @@ import { Challenge, Circle, FiveGEntry, MoodDay } from './models';
 import { SettingsService } from './settings.service';
 import { Sealed, deriveKey, open, seal } from './storage/crypto';
 import { VaultService } from './storage/vault.service';
+import { isChallenge, isCircle, isEntry, isMood, isStringList } from './validate';
 
 export interface BackupData {
   entries: FiveGEntry[];
@@ -103,9 +104,13 @@ export class BackupService {
     }
   }
 
-  /** Replaces all current data with the backup's content. */
+  /**
+   * Replaces all current data with the backup's content. Every item is checked first: a file
+   * with anything broken in it is refused as a whole, before current data is touched. The data
+   * as it was is kept, so the import can be undone once (see `VaultService.undoImport`).
+   */
   async restore(data: BackupData): Promise<void> {
-    if (!Array.isArray(data.entries) || !Array.isArray(data.tags)) throw new BackupError('invalid');
+    if (!isValidBackupData(data)) throw new BackupError('invalid');
     const items = new Map<string, unknown>();
     for (const e of data.entries) items.set(ENTRY_PREFIX + e.id, e);
     for (const c of data.challenges ?? []) items.set(CHALLENGE_PREFIX + c.id, c);
@@ -115,4 +120,19 @@ export class BackupService {
     if (data.behaviourTags) items.set(BEHAVIOURS_KEY, data.behaviourTags);
     await this.vault.replaceAll(items);
   }
+}
+
+function isValidBackupData(d: unknown): d is BackupData {
+  if (typeof d !== 'object' || d === null) return false;
+  const data = d as Partial<Record<keyof BackupData, unknown>>;
+  const listOf = (v: unknown, ok: (x: unknown) => boolean, optional: boolean) =>
+    v === undefined ? optional : Array.isArray(v) && v.every(ok);
+  return (
+    listOf(data.entries, isEntry, false) &&
+    isStringList(data.tags) &&
+    listOf(data.challenges, isChallenge, true) &&
+    listOf(data.circles, isCircle, true) &&
+    listOf(data.moods, isMood, true) &&
+    (data.behaviourTags === undefined || isStringList(data.behaviourTags))
+  );
 }

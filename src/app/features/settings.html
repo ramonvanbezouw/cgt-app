@@ -214,6 +214,17 @@
         {{ s.key | transloco }}
       }
     </p>
+    @if (importUndoDate(); as d) {
+      <div class="row">
+        <p class="small muted">{{ 'settings.importUndoHint' | transloco: { date: d } }}</p>
+        <button type="button" class="btn" (click)="undoImport()">
+          {{ 'settings.importUndo' | transloco }}
+        </button>
+      </div>
+    }
+    @if (store.unreadable().length; as n) {
+      <p class="notice small warn">{{ 'data.unreadable' | transloco: { count: n } }}</p>
+    }
   </section>
 
   <section class="card stack" aria-labelledby="s-reminder">

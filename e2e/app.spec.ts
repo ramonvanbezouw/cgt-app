@@ -372,6 +372,34 @@ test('a day in the week strip opens that day', async ({ page }) => {
   await expect(page.getByText('Nothing else was recorded on this day.')).toBeVisible();
 });
 
+test('locking right after typing keeps the last words of a draft', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Set pincode' }).click();
+  await page.getByLabel('New pincode or password').fill('2468');
+  await page.getByLabel('Repeat').fill('2468');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+  await page.getByRole('button', { name: 'Immediately' }).click();
+  await page.goto('./#/');
+
+  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Typed just before');
+  // Switch away at once, before the autosave delay has passed.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
+
+  await page.reload();
+  await page.getByLabel('Pincode or password').fill('2468');
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await page.goto('./#/5g');
+  await expect(page.getByText('Typed just before')).toBeVisible();
+});
+
 test('offers a dismissible hint to add the app to the home screen', async ({ page }) => {
   await startApp(page);
   const hint = page.getByRole('complementary', { name: 'Add Cogito to your home screen' });

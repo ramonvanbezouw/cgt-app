@@ -95,7 +95,12 @@ export class SettingsPage {
   protected readonly busy = signal(false);
 
   protected readonly labelKinds: { kind: LabelKind; title: string; hint: string; add: string }[] = [
-    { kind: 'situation', title: 'settings.tags', hint: 'settings.tagsHint', add: 'settings.newTag' },
+    {
+      kind: 'situation',
+      title: 'settings.tags',
+      hint: 'settings.tagsHint',
+      add: 'settings.newTag',
+    },
     {
       kind: 'behaviour',
       title: 'settings.behaviours',
@@ -116,6 +121,16 @@ export class SettingsPage {
       ? new Intl.DateTimeFormat(this.settings.language(), { dateStyle: 'long' }).format(
           new Date(at),
         )
+      : null;
+  });
+
+  protected readonly importUndoDate = computed(() => {
+    const at = this.vault.importUndoAt();
+    return at
+      ? new Intl.DateTimeFormat(this.settings.language(), {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        }).format(new Date(at))
       : null;
   });
 
@@ -212,6 +227,17 @@ export class SettingsPage {
         error: true,
       });
     }
+  }
+
+  protected async undoImport(): Promise<void> {
+    if (
+      !(await this.confirm().ask(
+        this.t('settings.importUndoConfirm'),
+        this.t('settings.importUndo'),
+      ))
+    )
+      return;
+    this.status.set((await this.vault.undoImport()) ? { key: 'settings.importUndone' } : null);
   }
 
   protected addReminder(): void {
