@@ -23,7 +23,7 @@ test('writes a thought record step by step', async ({ page }) => {
   await startApp(page);
   await expectAccessible(page);
 
-  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('link', { name: 'New record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
 
   await expect(page.getByRole('heading', { name: 'Situation' })).toBeVisible();
@@ -121,7 +121,7 @@ test('settings, help page and pincode lock', async ({ page }) => {
 
 test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('link', { name: 'New record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation at work');
   await page.getByRole('button', { name: 'Next' }).click();
@@ -331,7 +331,7 @@ test('behaviour labels can be renamed and added', async ({ page }) => {
   await expectAccessible(page);
 
   await page.getByRole('link', { name: 'Overview' }).click();
-  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('link', { name: 'New record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Evening at home');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
@@ -497,7 +497,7 @@ test('locking right after typing keeps the last words of a draft', async ({ page
   await page.getByRole('button', { name: 'Immediately' }).click();
   await page.goto('./#/');
 
-  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('link', { name: 'New record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Typed just before');
   // Switch away at once, before the autosave delay has passed.
@@ -532,7 +532,7 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
   await hint.getByRole('button', { name: "Don't show again" }).click();
   await expect(hint).toBeHidden();
   await page.reload();
-  await expect(page.getByRole('link', { name: 'New thought record' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'New record', exact: true })).toBeVisible();
   await expect(hint).toBeHidden();
 
   // Settings keeps the steps for as long as the app runs in a browser tab.
@@ -545,7 +545,7 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
 
 test('my steps: recording only offers no challenge or experiment', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'New thought record' }).click();
+  await page.getByRole('link', { name: 'New record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Meeting');
   await page.getByRole('button', { name: 'Next' }).click();

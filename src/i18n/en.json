@@ -36,6 +36,7 @@
   },
   "home": {
     "newEntry": "New thought record",
+    "newEntryShort": "New record",
     "quickNote": "Quick note",
     "last7Days": "Last 7 days",
     "entryCount": "{{count}} records",

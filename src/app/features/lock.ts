@@ -77,7 +77,11 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
     form {
       width: 100%;
       max-width: 20rem;
-      text-align: left;
+    }
+    /* Centred like the rest of the screen; dots stay centred while typing. */
+    .lock input {
+      text-align: center;
+      letter-spacing: 0.15em;
     }
     .error {
       min-height: 1.5em;
