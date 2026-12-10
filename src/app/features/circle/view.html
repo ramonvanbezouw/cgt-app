@@ -16,8 +16,8 @@
 
   @if (circle(); as c) {
     @if (c.incomplete) {
-      <div class="notice row">
-        <span class="badge">{{ 'circle.inProgress' | transloco }}</span>
+      <div class="notice draft-banner">
+        <span>{{ 'draftBanner.circle' | transloco }}</span>
         <a [routerLink]="['/circle', c.id, 'edit']" class="btn primary">{{
           'fiveG.detail.complete' | transloco
         }}</a>

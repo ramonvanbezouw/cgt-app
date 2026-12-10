@@ -17,8 +17,8 @@
 
   @if (entry(); as e) {
     @if (e.incomplete) {
-      <div class="notice row">
-        <span class="badge">{{ 'fiveG.incomplete' | transloco }}</span>
+      <div class="notice draft-banner">
+        <span>{{ 'draftBanner.fiveG' | transloco }}</span>
         <a [routerLink]="['/5g', e.id, 'complete']" class="btn primary">{{
           'fiveG.detail.complete' | transloco
         }}</a>

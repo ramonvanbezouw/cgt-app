@@ -75,7 +75,7 @@ test('quick note ends up under "To finish" and survives a reload', async ({ page
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('slider', { name: /Angry/ }).fill('6');
   await page.getByRole('button', { name: 'Finish' }).click();
-  await expect(page.getByText('To finish').first()).toBeVisible();
+  await expect(page.getByText(/This record isn.t finished yet/)).toBeVisible();
 
   await page.reload();
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();

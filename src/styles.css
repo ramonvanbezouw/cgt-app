@@ -303,6 +303,23 @@ input[type='range'] {
   background: var(--acc-soft);
 }
 
+/* "Not finished yet" banner above a record, challenge, experiment or circle:
+   short sentence left, the usual button right; wraps on narrow screens. */
+.draft-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+.draft-banner > span {
+  flex: 1 1 10rem;
+}
+.draft-banner > .btn {
+  margin-left: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
