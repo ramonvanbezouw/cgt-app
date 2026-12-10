@@ -1,6 +1,6 @@
 <div class="page">
   <div class="page-head">
-    <a routerLink="/challenge" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+    <a routerLink="/thoughts" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
       ><app-icon name="back"
     /></a>
     <h1 tabindex="-1">{{ 'challenge.summary.title' | transloco }}</h1>
@@ -40,7 +40,7 @@
       }
     </section>
 
-    @if (!c.incomplete) {
+    @if (!c.incomplete && (settings.experimentOn() || experiments().length)) {
       <section class="card" aria-labelledby="exp-title">
         <h2 id="exp-title">{{ 'experiment.title' | transloco }}</h2>
         @for (x of experiments(); track x.id) {
@@ -64,9 +64,11 @@
         } @empty {
           <p class="muted small">{{ 'experiment.fromChallengeHint' | transloco }}</p>
         }
-        <a [routerLink]="['/challenge/experiment/from', c.id]" class="btn"
-          ><app-icon name="experiment" />{{ 'experiment.testIt' | transloco }}</a
-        >
+        @if (settings.experimentOn()) {
+          <a [routerLink]="['/challenge/experiment/from', c.id]" class="btn"
+            ><app-icon name="experiment" />{{ 'experiment.testIt' | transloco }}</a
+          >
+        }
       </section>
     }
 

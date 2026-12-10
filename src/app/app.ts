@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 import { AutoLockService } from './core/lock.service';
@@ -13,7 +13,7 @@ import { Icon } from './shared/icon';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, Icon, LockScreen, Welcome],
+  imports: [RouterOutlet, RouterLink, TranslocoPipe, Icon, LockScreen, Welcome],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -27,12 +27,31 @@ export class App {
   private readonly i18n = inject(TranslocoService);
   private navigations = 0;
 
+  /** Each tab, and the url prefixes that belong to it (records and challenges sit under Gedachten). */
   protected readonly tabs = [
-    { path: '/', label: 'nav.home', icon: 'home', exact: true },
-    { path: '/5g', label: 'nav.fiveG', icon: 'fiveG', exact: false },
-    { path: '/challenge', label: 'nav.challenge', icon: 'challenge', exact: false },
-    { path: '/circle', label: 'nav.circle', icon: 'circle', exact: false },
+    { path: '/', label: 'nav.home', icon: 'home', match: [] as string[] },
+    { path: '/mood', label: 'nav.diary', icon: 'mood', match: ['/mood'] },
+    {
+      path: '/thoughts',
+      label: 'nav.thoughts',
+      icon: 'fiveG',
+      match: ['/thoughts', '/5g', '/challenge'],
+    },
+    { path: '/circle', label: 'nav.circle', icon: 'circle', match: ['/circle'] },
   ];
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => (e as NavigationEnd).urlAfterRedirects.split(/[?#]/)[0]),
+    ),
+    { initialValue: '/' },
+  );
+
+  protected isActive(t: { path: string; match: string[] }): boolean {
+    const u = this.url();
+    return t.match.length ? t.match.some((m) => u === m || u.startsWith(m + '/')) : u === t.path;
+  }
 
   /** Step-by-step flows take the whole screen, without the tab bar. */
   protected readonly fullscreen = toSignal(

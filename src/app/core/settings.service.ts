@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
-import { DEFAULT_SETTINGS, Language, Settings } from './models';
+import { DEFAULT_SETTINGS, Language, Phase, Settings } from './models';
 import { idbGet, idbPut } from './storage/idb';
 
 @Injectable({ providedIn: 'root' })
@@ -15,6 +15,12 @@ export class SettingsService {
     const t = this._settings().theme;
     return t === 'auto' ? (this.systemDark() ? 'dark' : 'light') : t;
   });
+
+  readonly phase = computed<Phase>(() => this._settings().phase ?? 'experiment');
+  /** Challenging thoughts is part of the user's steps (default). */
+  readonly challengeOn = computed(() => this.phase() !== 'record');
+  /** Experiments too; they build on challenging. */
+  readonly experimentOn = computed(() => this.phase() === 'experiment');
 
   constructor() {
     const mq = this.doc.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');

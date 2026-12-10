@@ -1,0 +1,149 @@
+<div class="page">
+  <div class="page-head">
+    <h1 tabindex="-1" class="with-icon">
+      <app-icon name="fiveG" />{{ 'thoughts.title' | transloco }}
+    </h1>
+  </div>
+
+  <a routerLink="/5g/new" class="btn primary block new"
+    ><app-icon name="plus" />{{ 'home.newEntry' | transloco }}</a
+  >
+
+  @if (unfinished().length) {
+    <section class="card" aria-labelledby="unfinished-title">
+      <h2 id="unfinished-title">{{ 'fiveG.incomplete' | transloco }}</h2>
+      <ul class="links">
+        @for (u of unfinished(); track u.key) {
+          <li>
+            <a [routerLink]="u.link">{{ u.text }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (store.entries().length || store.experiments().length) {
+    <label class="search">
+      <app-icon name="search" />
+      <span class="visually-hidden">{{ 'thoughts.search' | transloco }}</span>
+      <input
+        class="input"
+        type="search"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        [placeholder]="'thoughts.search' | transloco"
+      />
+    </label>
+
+    @if (usedSituations().length) {
+      <fieldset>
+        <legend>{{ 'fiveG.filterSituation' | transloco }}</legend>
+        <div class="chips">
+          @for (t of usedSituations(); track t) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="situations().includes(t)"
+              (click)="toggleSituation(t)"
+            >
+              {{ t }}
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+    @if (usedBehaviours().length) {
+      <fieldset>
+        <legend>{{ 'fiveG.filterBehaviour' | transloco }}</legend>
+        <div class="chips">
+          @for (t of usedBehaviours(); track t) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="behaviours().includes(t)"
+              (click)="toggleBehaviour(t)"
+            >
+              {{ t }}
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+
+    <p class="visually-hidden" aria-live="polite">{{ filtered().length }}</p>
+    <ul class="cards">
+      @for (c of filtered(); track c.key) {
+        <li class="card">
+          @if (c.kind === 'trail') {
+            @if (c.trail.emotionsLatest; as em) {
+              <app-mini-petal [scores]="em" [size]="52" />
+            } @else {
+              <span class="no-petal" aria-hidden="true"><app-icon name="experiment" /></span>
+            }
+            <div class="text">
+              <a class="stretch" [routerLink]="link(c.trail)">
+                <span class="visually-hidden">{{ 'trail.title' | transloco }}: </span
+                >{{ c.trail.thoughtText }}
+              </a>
+              <p class="soft">{{ beliefLine(c.trail) }} · {{ span(c.trail) }}</p>
+              <p class="soft step-icons">
+                @for (s of stepsOf(c.trail); track s; let last = $last) {
+                  <app-icon [name]="s" [class.faded]="!c.trail.done[s]" />
+                  @if (!last) {
+                    <span aria-hidden="true">›</span>
+                  }
+                }
+                <span class="visually-hidden">{{ stepsText(c.trail) }}</span>
+              </p>
+            </div>
+          } @else {
+            <app-mini-petal [scores]="c.entry.emotions" [size]="52" />
+            <div class="text">
+              <a class="stretch" [routerLink]="['/5g', c.entry.id]">{{ c.entry.event || '…' }}</a>
+              <p class="soft">
+                {{ 'thoughts.noThought' | transloco }} · {{ day(c.entry.occurredAt) }}
+              </p>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="muted">
+          {{ (filtering() ? 'fiveG.noResults' : 'fiveG.empty') | transloco }}
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="muted">{{ 'fiveG.empty' | transloco }}</p>
+  }
+
+  @if (helpful().length && !filtering()) {
+    <section aria-labelledby="helpful-title">
+      <h2 id="helpful-title">{{ 'challenge.helpful' | transloco }}</h2>
+      <ul class="helpful">
+        @for (c of helpful(); track c.id) {
+          <li class="card">
+            <a
+              [routerLink]="
+                c.kind === 'challenge' ? ['/challenge', c.id] : ['/challenge/experiment', c.id]
+              "
+            >
+              <p class="main">{{ c.text }}</p>
+              <p class="meta">
+                @if (c.pinnedAt) {
+                  <span class="badge">{{ 'challenge.pinned' | transloco }}</span>
+                }
+                {{ c.thought }}
+              </p>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (settings.experimentOn()) {
+    <a routerLink="/challenge/experiment/new" class="loose small">{{
+      'thoughts.looseExperiment' | transloco
+    }}</a>
+  }
+</div>

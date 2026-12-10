@@ -139,7 +139,7 @@ export class ExperimentWizard {
           }
           this.experiment.set(structuredClone(existing));
         } else {
-          void this.router.navigate(existing ? ['/challenge/experiment', id] : ['/challenge'], {
+          void this.router.navigate(existing ? ['/challenge/experiment', id] : ['/thoughts'], {
             replaceUrl: true,
           });
         }
@@ -151,7 +151,7 @@ export class ExperimentWizard {
       const entry = this.entryId() ? this.store.get(this.entryId()!) : undefined;
       const thought = entry?.thoughts.find((t) => t.id === this.thoughtId());
       if ((this.challengeId() && !challenge) || (this.entryId() && !thought)) {
-        void this.router.navigate(['/challenge'], { replaceUrl: true });
+        void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
       this.experiment.set(this.store.createExperiment({ entry, thought, challenge }));
@@ -210,8 +210,7 @@ export class ExperimentWizard {
     const x = this.experiment();
     const saved = x && this.store.getExperiment(x.id);
     await this.router.navigate(
-      saved && saved.stage !== 'draft' ? ['/challenge/experiment', x.id] : ['/challenge'],
-      { queryParams: saved && saved.stage !== 'draft' ? {} : { view: 'experiments' } },
+      saved && saved.stage !== 'draft' ? ['/challenge/experiment', x.id] : ['/thoughts'],
     );
   }
 

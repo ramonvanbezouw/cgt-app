@@ -91,13 +91,13 @@ export class ChallengeWizard {
       if (id) {
         const existing = this.store.getChallenge(id);
         if (existing) this.challenge.set(structuredClone(existing));
-        else void this.router.navigate(['/challenge'], { replaceUrl: true });
+        else void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
       const entry = this.store.get(this.entryId() ?? '');
       const thought = entry?.thoughts.find((t) => t.id === this.thoughtId());
       if (entry && thought) this.challenge.set(this.store.createChallenge(entry, thought));
-      else void this.router.navigate(['/challenge'], { replaceUrl: true });
+      else void this.router.navigate(['/thoughts'], { replaceUrl: true });
     });
 
     effect(() => {
@@ -180,7 +180,7 @@ export class ChallengeWizard {
   }
 
   protected async close(): Promise<void> {
-    await this.router.navigate(['/challenge']);
+    await this.router.navigate(['/thoughts']);
   }
 
   private async finish(): Promise<void> {

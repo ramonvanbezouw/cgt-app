@@ -49,6 +49,30 @@
     </div>
   </section>
 
+  <section class="card stack" aria-labelledby="s-tools">
+    <h2 id="s-tools">{{ 'settings.phase.title' | transloco }}</h2>
+    <p class="small muted" id="s-tools-hint">{{ 'settings.phase.hint' | transloco }}</p>
+    <div class="phases" role="radiogroup" aria-labelledby="s-tools" aria-describedby="s-tools-hint">
+      @for (p of phases; track p.v) {
+        <label class="phase" [class.on]="settings.phase() === p.v">
+          <input
+            type="radio"
+            name="phase"
+            [value]="p.v"
+            [checked]="settings.phase() === p.v"
+            (change)="settings.update({ phase: p.v })"
+          />
+          <span class="phase-icons" aria-hidden="true">
+            @for (i of p.icons; track i) {
+              <app-icon [name]="i" />
+            }
+          </span>
+          <span>{{ 'settings.phase.' + p.v | transloco }}</span>
+        </label>
+      }
+    </div>
+  </section>
+
   <section class="card stack" aria-labelledby="s-pin">
     <h2 id="s-pin" class="with-icon">
       <app-icon name="pin" />{{ 'settings.security' | transloco }}

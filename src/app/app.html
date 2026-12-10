@@ -26,9 +26,8 @@
           @for (t of tabs; track t.path) {
             <a
               [routerLink]="t.path"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: t.exact }"
-              ariaCurrentWhenActive="page"
+              [class.active]="isActive(t)"
+              [attr.aria-current]="isActive(t) ? 'page' : null"
             >
               <app-icon [name]="t.icon" />
               <span>{{ t.label | transloco }}</span>

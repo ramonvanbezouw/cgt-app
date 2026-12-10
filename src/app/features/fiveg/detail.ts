@@ -95,7 +95,7 @@ import { formatDateTime } from '../dates';
 })
 export class Detail {
   protected readonly store = inject(EntriesStore);
-  private readonly settings = inject(SettingsService);
+  protected readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);
@@ -133,6 +133,6 @@ export class Detail {
       : t('fiveG.detail.confirmDelete');
     if (!(await this.confirm().ask(message, t('common.delete'), true))) return;
     await this.store.delete(this.id());
-    await this.router.navigate(['/5g'], { replaceUrl: true });
+    await this.router.navigate(['/thoughts'], { replaceUrl: true });
   }
 }

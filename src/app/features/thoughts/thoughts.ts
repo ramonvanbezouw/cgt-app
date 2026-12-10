@@ -1,0 +1,171 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { EntriesStore } from '../../core/entries.store';
+import { FiveGEntry } from '../../core/models';
+import { SettingsService } from '../../core/settings.service';
+import { Icon } from '../../shared/icon';
+import { MiniPetal } from '../../shared/mini-petal';
+import { formatDay, formatDaySpan } from '../dates';
+import { allTrails, Trail, visibleSteps } from '../trail/trail-model';
+
+type Card =
+  | { kind: 'trail'; key: string; at: string; trail: Trail }
+  | { kind: 'record'; key: string; at: string; entry: FiveGEntry };
+
+/**
+ * The Gedachten tab: every thought as a trail card, from the record it came from through its
+ * challenge and experiments. One place instead of separate record and challenge tabs. Search and
+ * label filters stay neutral: the user looks for patterns, the app draws no conclusions.
+ */
+@Component({
+  selector: 'app-thoughts',
+  imports: [RouterLink, TranslocoPipe, Icon, MiniPetal],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './thoughts.html',
+  styleUrl: './thoughts.css',
+})
+export class ThoughtsPage {
+  protected readonly store = inject(EntriesStore);
+  protected readonly settings = inject(SettingsService);
+  private readonly i18n = inject(TranslocoService);
+
+  protected readonly query = signal('');
+  protected readonly situations = signal<string[]>([]);
+  protected readonly behaviours = signal<string[]>([]);
+  protected readonly filtering = computed(
+    () => !!this.query().trim() || !!this.situations().length || !!this.behaviours().length,
+  );
+
+  /** Only labels that at least one record uses; unused ones would always give an empty list. */
+  protected readonly usedSituations = computed(() => {
+    const used = new Set(this.store.entries().flatMap((e) => e.situationTags));
+    return this.store.tags().filter((t) => used.has(t));
+  });
+  protected readonly usedBehaviours = computed(() => {
+    const used = new Set(this.store.entries().flatMap((e) => e.behaviourTags));
+    return this.store.behaviourTags().filter((t) => used.has(t));
+  });
+
+  /** Unfinished work of any kind: records, challenges and experiment plans. */
+  protected readonly unfinished = computed(() => [
+    ...this.store
+      .entries()
+      .filter((e) => e.incomplete)
+      .map((e) => ({ key: e.id, text: e.event || '…', link: ['/5g', e.id] })),
+    ...this.store
+      .challenges()
+      .filter((c) => c.incomplete)
+      .map((c) => ({ key: c.id, text: c.thoughtText, link: ['/challenge', c.id, 'continue'] })),
+    ...this.store
+      .experiments()
+      .filter((x) => x.stage === 'draft')
+      .map((x) => ({
+        key: x.id,
+        text: x.thought || '…',
+        link: ['/challenge/experiment', x.id, 'plan'],
+      })),
+  ]);
+
+  private readonly cards = computed<Card[]>(() => {
+    const trails = allTrails({
+      entries: this.store.entries(),
+      challenges: this.store.challenges(),
+      experiments: this.store.experiments(),
+    }).map((t): Card => ({ kind: 'trail', key: t.key, at: t.lastAt, trail: t }));
+    // Records without a thought (often good moments) stay findable too.
+    const records = this.store
+      .entries()
+      .filter((e) => !e.incomplete && !e.thoughts.some((t) => t.text.trim()))
+      .map((e): Card => ({ kind: 'record', key: e.id, at: e.occurredAt, entry: e }));
+    return [...trails, ...records].sort((a, b) => b.at.localeCompare(a.at));
+  });
+
+  protected readonly filtered = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const sit = this.situations();
+    const beh = this.behaviours();
+    return this.cards().filter((c) => {
+      const e = c.kind === 'record' ? c.entry : c.trail.entry;
+      if ((sit.length || beh.length) && !e) return false;
+      if (sit.length && !sit.some((t) => e!.situationTags.includes(t))) return false;
+      if (beh.length && !beh.some((t) => e!.behaviourTags.includes(t))) return false;
+      return !q || searchText(c).includes(q);
+    });
+  });
+
+  /** "My helpful thoughts": pinned first, then newest. */
+  protected readonly helpful = computed(() =>
+    [...this.store.helpful()].sort(
+      (a, b) =>
+        (b.pinnedAt ?? '').localeCompare(a.pinnedAt ?? '') ||
+        b.createdAt.localeCompare(a.createdAt),
+    ),
+  );
+
+  protected link(t: Trail): string[] {
+    if (t.entry && t.thought) return ['/thoughts', t.entry.id, t.thought.id];
+    if (t.challenge) return ['/challenge', t.challenge.id, 'trail'];
+    return ['/challenge/experiment', t.experiments[0].id];
+  }
+
+  protected span(t: Trail): string {
+    return formatDaySpan(t.firstAt, t.lastAt, this.settings.language());
+  }
+
+  protected day(iso: string): string {
+    return formatDay(iso, this.settings.language());
+  }
+
+  protected beliefLine(t: Trail): string {
+    return t.beliefLatest === null
+      ? this.i18n.translate('trail.belief', { value: t.beliefStart })
+      : this.i18n.translate('trail.beliefChange', { before: t.beliefStart, after: t.beliefLatest });
+  }
+
+  /** Step icons for a card; switched-off tools drop out unless the trail already used them. */
+  protected stepsOf(t: Trail) {
+    return visibleSteps(t, {
+      challenge: this.settings.challengeOn(),
+      experiment: this.settings.experimentOn(),
+    });
+  }
+
+  /** The step icons, as text for screen readers. */
+  protected stepsText(t: Trail): string {
+    const tr = (k: string) => this.i18n.translate(k);
+    return this.stepsOf(t)
+      .map(
+        (s) => `${tr('trail.steps.' + s)}: ${tr(t.done[s] ? 'trail.stepDone' : 'trail.stepOpen')}`,
+      )
+      .join(', ');
+  }
+
+  protected toggleSituation(t: string): void {
+    this.situations.update((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]));
+  }
+
+  protected toggleBehaviour(t: string): void {
+    this.behaviours.update((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]));
+  }
+}
+
+function searchText(c: Card): string {
+  const e = c.kind === 'record' ? c.entry : c.trail.entry;
+  const parts: string[] = e
+    ? [
+        e.event,
+        ...e.thoughts.map((t) => t.text),
+        e.behaviour,
+        e.consequenceShort,
+        e.consequenceLong,
+        ...e.situationTags,
+      ]
+    : [];
+  if (c.kind === 'trail') {
+    const t = c.trail;
+    parts.push(t.thoughtText, t.challenge?.helpfulThought ?? '');
+    for (const x of t.experiments) parts.push(x.prediction, x.plan, x.outcome, x.lesson);
+  }
+  return parts.join('\n').toLowerCase();
+}

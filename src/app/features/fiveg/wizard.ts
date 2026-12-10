@@ -116,7 +116,7 @@ export class Wizard {
       const id = this.id();
       const existing = id ? this.store.get(id) : undefined;
       if (id && !existing) {
-        void this.router.navigate(['/5g'], { replaceUrl: true });
+        void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
       this.entry.set(existing ? structuredClone(existing) : this.store.create());

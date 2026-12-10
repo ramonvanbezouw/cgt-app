@@ -23,7 +23,9 @@
     "fiveG": "5G",
     "challenge": "Uitdagen",
     "circle": "Cirkel",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "diary": "Dagboek",
+    "thoughts": "Gedachten"
   },
   "emotions": {
     "ashamed": "Beschaamd",
@@ -49,7 +51,11 @@
     "legend": "Kleur en vorm tonen het sterkste gevoel van elk schema.",
     "challenged": "Uitgedaagd",
     "pinnedTitle": "Helpende gedachte",
-    "legendMood": "Het getal onderaan is je stemming die dag."
+    "legendMood": "Het getal onderaan is je stemming die dag.",
+    "moodToday": "Stemming van vandaag",
+    "continue": "Verder met",
+    "nextStep": "Volgende:",
+    "beliefSoFar": "Geloof nu {{value}}%"
   },
   "fiveG": {
     "title": "5G-schema",
@@ -218,7 +224,14 @@
     "importUndoHint": "Back-up teruggezet op {{date}}. De gegevens van daarvoor zijn nog bewaard.",
     "importUndo": "Terugzetten ongedaan maken",
     "importUndoConfirm": "Hiermee komen je gegevens terug zoals ze vóór het terugzetten waren. Wat je sindsdien hebt toegevoegd, verdwijnt. Doorgaan?",
-    "importUndone": "De gegevens van vóór het terugzetten zijn terug."
+    "importUndone": "De gegevens van vóór het terugzetten zijn terug.",
+    "phase": {
+      "title": "Mijn stappen",
+      "hint": "CGT gaat in stappen die op elkaar voortbouwen. Kies hoe ver je nu bent, bijvoorbeeld als je behandelaar een nieuwe stap introduceert. Wat je al hebt gemaakt, blijft altijd bewaard en zichtbaar.",
+      "record": "Registreren",
+      "challenge": "+ Gedachten uitdagen",
+      "experiment": "+ Gedragsexperimenten"
+    }
   },
   "update": {
     "ready": "Nieuwe versie beschikbaar.",
@@ -624,6 +637,15 @@
     "notYet": "Nog niet ingevuld",
     "openRecord": "Open het schema",
     "stepDone": "gedaan",
-    "stepOpen": "nog niet"
+    "stepOpen": "nog niet",
+    "challengeHint": "Nog niet uitgedaagd",
+    "challengeIt": "Daag deze gedachte uit",
+    "missing": "Dit spoor bestaat niet meer."
+  },
+  "thoughts": {
+    "title": "Gedachten",
+    "search": "Zoeken in je gedachten en schema's",
+    "noThought": "Geen gedachte",
+    "looseExperiment": "Een experiment zonder schema"
   }
 }

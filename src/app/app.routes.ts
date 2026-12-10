@@ -2,7 +2,17 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/home').then((m) => m.Home) },
-  { path: '5g', loadComponent: () => import('./features/fiveg/list').then((m) => m.FiveGList) },
+  {
+    path: 'thoughts',
+    loadComponent: () => import('./features/thoughts/thoughts').then((m) => m.ThoughtsPage),
+  },
+  {
+    path: 'thoughts/:entryId/:thoughtId',
+    loadComponent: () => import('./features/trail/trail').then((m) => m.TrailPage),
+  },
+  // Records and challenges now live together under Gedachten.
+  { path: '5g', pathMatch: 'full', redirectTo: 'thoughts' },
+  { path: 'challenge', pathMatch: 'full', redirectTo: 'thoughts' },
   {
     path: '5g/new',
     data: { mode: 'full', fullscreen: true },
@@ -19,10 +29,6 @@ export const routes: Routes = [
     path: '5g/:id/complete',
     data: { mode: 'full', fullscreen: true },
     loadComponent: () => import('./features/fiveg/wizard').then((m) => m.Wizard),
-  },
-  {
-    path: 'challenge',
-    loadComponent: () => import('./features/challenge/list').then((m) => m.ChallengeList),
   },
   {
     path: 'challenge/new/:entryId/:thoughtId',

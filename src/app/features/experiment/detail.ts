@@ -88,9 +88,6 @@ export class ExperimentDetail {
     if (!(await this.confirm().ask(t('experiment.confirmDelete'), t('common.delete'), true)))
       return;
     await this.store.deleteExperiment(this.id());
-    await this.router.navigate(['/challenge'], {
-      replaceUrl: true,
-      queryParams: { view: 'experiments' },
-    });
+    await this.router.navigate(['/thoughts'], { replaceUrl: true });
   }
 }

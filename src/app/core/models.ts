@@ -135,6 +135,10 @@ export type ThemePreference = 'auto' | 'light' | 'dark';
 export type Language = 'en' | 'nl';
 
 /** Non-sensitive preferences, stored unencrypted so they work before unlocking. */
+/** The CBT steps in order; each phase includes the ones before it. */
+export const PHASES = ['record', 'challenge', 'experiment'] as const;
+export type Phase = (typeof PHASES)[number];
+
 export interface Settings {
   theme: ThemePreference;
   language: Language | null;
@@ -145,6 +149,12 @@ export interface Settings {
   seenIntro: Record<string, boolean>;
   /** The user closed the "add to home screen" hint; don't show it again. */
   installHintDismissed?: boolean;
+  /**
+   * How far along the CBT steps the user works: only recording, plus challenging, plus
+   * experiments. Each builds on the one before; a therapist introduces them when the time is
+   * right. Missing means everything.
+   */
+  phase?: Phase;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

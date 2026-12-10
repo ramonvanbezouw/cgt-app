@@ -23,7 +23,9 @@
     "fiveG": "Records",
     "challenge": "Challenge",
     "circle": "Circle",
-    "settings": "Settings"
+    "settings": "Settings",
+    "diary": "Diary",
+    "thoughts": "Thoughts"
   },
   "emotions": {
     "ashamed": "Ashamed",
@@ -49,7 +51,11 @@
     "legend": "Colour and shape show the strongest feeling of each record.",
     "challenged": "Challenged",
     "pinnedTitle": "Helpful thought",
-    "legendMood": "The number at the bottom is your mood that day."
+    "legendMood": "The number at the bottom is your mood that day.",
+    "moodToday": "Today's mood",
+    "continue": "Continue with",
+    "nextStep": "Next:",
+    "beliefSoFar": "Belief now {{value}}%"
   },
   "fiveG": {
     "title": "Thought record",
@@ -218,7 +224,14 @@
     "importUndoHint": "Backup restored on {{date}}. The data from before is still kept.",
     "importUndo": "Undo restore",
     "importUndoConfirm": "This puts back your data as it was before the restore. Anything added since then is lost. Continue?",
-    "importUndone": "Data from before the restore is back."
+    "importUndone": "Data from before the restore is back.",
+    "phase": {
+      "title": "My steps",
+      "hint": "CBT goes in steps that build on each other. Choose how far along you are, for example when your therapist introduces a new step. What you already made is always kept and stays visible.",
+      "record": "Recording",
+      "challenge": "+ Challenging thoughts",
+      "experiment": "+ Behavioural experiments"
+    }
   },
   "update": {
     "ready": "New version available.",
@@ -624,6 +637,15 @@
     "notYet": "Not filled in yet",
     "openRecord": "Open the record",
     "stepDone": "done",
-    "stepOpen": "not yet"
+    "stepOpen": "not yet",
+    "challengeHint": "Not challenged yet",
+    "challengeIt": "Challenge this thought",
+    "missing": "This trail no longer exists."
+  },
+  "thoughts": {
+    "title": "Thoughts",
+    "search": "Search your thoughts and records",
+    "noThought": "No thought",
+    "looseExperiment": "An experiment without a record"
   }
 }

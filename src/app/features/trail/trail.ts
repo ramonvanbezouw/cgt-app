@@ -8,11 +8,11 @@ import { SettingsService } from '../../core/settings.service';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
-import { buildTrail } from './trail-model';
+import { buildTrail, Trail, trailForThought } from './trail-model';
 
 /**
- * The trail (spoor) of one challenged thought, top to bottom: the 5G record it came from, the
- * challenge, then each experiment with its outcome. Cards stay neutral; only the feelings carry
+ * The trail (spoor) of one thought, top to bottom: the 5G record it came from, the challenge,
+ * then each experiment with its outcome. The next step starts from here. Cards stay neutral; only the feelings carry
  * colour. It shows what happened and draws no conclusions.
  */
 @Component({
@@ -138,21 +138,49 @@ import { buildTrail } from './trail-model';
       display: inline-block;
       margin-top: 0.75rem;
     }
+    .next {
+      position: relative;
+      z-index: 1;
+      margin-top: 0.75rem;
+    }
+    .actions {
+      margin-top: 1.25rem;
+    }
   `,
 })
 export class TrailPage {
   private readonly store = inject(EntriesStore);
-  private readonly settings = inject(SettingsService);
+  protected readonly settings = inject(SettingsService);
   private readonly i18n = inject(TranslocoService);
 
-  readonly id = input.required<string>();
+  /** Either a challenge id, or the record and thought the trail starts from. */
+  readonly id = input<string>();
+  readonly entryId = input<string>();
+  readonly thoughtId = input<string>();
   protected readonly open = signal(false);
 
   protected readonly trail = computed(() => {
-    const c = this.store.getChallenge(this.id());
+    const data = {
+      entries: this.store.entries(),
+      challenges: this.store.challenges(),
+      experiments: this.store.experiments(),
+    };
+    const id = this.id();
+    if (!id) return trailForThought(data, this.entryId() ?? '', this.thoughtId() ?? '');
+    const c = this.store.getChallenge(id);
     if (!c) return null;
-    return buildTrail(c, this.store.get(c.entryId), this.store.experiments());
+    return (
+      trailForThought(data, c.entryId, c.thoughtId) ??
+      buildTrail({ challenge: c, experiments: this.store.experimentsForChallenge(c.id) })
+    );
   });
+
+  /** Where "test this thought" starts: from the challenge when there is a finished one. */
+  protected testLink(t: Trail): string[] {
+    if (t.challenge && t.done.challenge) return ['/challenge/experiment/from', t.challenge.id];
+    if (t.entry && t.thought) return ['/challenge/experiment/new', t.entry.id, t.thought.id];
+    return ['/challenge/experiment/new'];
+  }
 
   protected day(iso: string | null | undefined): string {
     return iso ? formatDay(iso, this.settings.language()) : '';
