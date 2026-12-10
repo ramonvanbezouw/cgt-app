@@ -62,8 +62,6 @@ import { formatDateTime } from '../dates';
   `,
   styles: `
     .big {
-      min-height: 60px;
-      border-radius: 1rem;
       margin-bottom: 1rem;
     }
     .circles {
