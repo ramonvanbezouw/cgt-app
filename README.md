@@ -2,18 +2,22 @@
 
 A calm, private companion for CBT (CGT) exercises between therapy sessions. Phone first, installable as a PWA, and fully offline.
 
-Everything stays on the device. There is no server, no account and no analytics. The user keeps a backup file themselves. An optional pincode encrypts the stored data and the backup (PBKDF2 + AES-GCM, Web Crypto). If the pincode is forgotten the data cannot be recovered, by design.
+Everything stays on the device, in IndexedDB. There is no server, no account and no analytics. The user keeps a backup file themselves. An optional pincode encrypts the stored data and the backup (PBKDF2 + AES-GCM, Web Crypto). If the pincode is forgotten the data cannot be recovered, by design.
 
-## What's in this version
+## What's in the app
 
-- Thought record (5G-schema): one step per screen for a new record, all five on one page when editing. Drafts save automatically. Includes quick notes (situation and feelings only, finish later).
-- The five basic feelings, 0–10, shown as a radar. Every emotion colour is colour-blind checked and paired with its own shape.
-- Overview: last 7 days, strongly believed thoughts still to challenge, and records to finish. The app shows what was registered and never draws conclusions for the user.
-- Search and neutral filters (situation, behaviour) in the records list.
-- Settings: theme (auto/light/dark), language (English/Dutch), pincode with auto-lock, situation labels, backup and restore, an opt-in calendar reminder (.ics), and wiping all data.
-- A "Need help?" page that is always reachable.
+Four tabs: **Overzicht**, **Dagboek**, **Gedachten** and **Cirkel**. A "Need help?" page is always reachable.
 
-Challenging a thought and the circle of influence follow in later versions.
+- **Overzicht** (overview): buttons for a new 5G-schema and a mood entry, a week strip with a mini petal per record (tap a day to open it), and one "Verder met" card for the next step. No counts or backlogs, and the app never draws conclusions for the user.
+- **5G-schema** (thought record): one step per screen for a new record, all five on one page when editing. Drafts save automatically. Quick notes hold only the situation and feelings, to finish later.
+- **Uitdagen** (challenging a thought): helpful thoughts and a re-rating of belief and feelings. Re-rating sliders start at the earlier scores.
+- **Gedragsexperiment** (behavioural experiment): prediction, plan and outcome, nested under the challenge it tests.
+- **Gedachten** (thoughts): one card per thought, opening its **Spoor** (trail): 5G → Uitdagen → Experiment → Uitkomst, with the belief percentage at each step.
+- **Dagboek** (mood diary) and a day view.
+- **Cirkel** (circle of influence), linked both ways with the thought record it came from.
+- **Session overview**: a summary of a chosen period to take to a therapy session.
+- **Feelings** are the five basic feelings, 0–10, drawn as leaf-shaped petals sized by area. Before/after shows the earlier scores as a faint petal on top. Every emotion colour is colour-blind checked and paired with its own shape.
+- **Settings**: "Mijn stappen" (which steps to show: record only, plus challenging, or plus experiments), theme, language, pincode with auto-lock, situation and behaviour labels, backup and restore (with undo after import), an opt-in calendar reminder (.ics), install steps for the home screen, update check, and wiping all data.
 
 ## Development
 
@@ -25,7 +29,7 @@ npm run build
 npm run e2e             # Playwright + axe accessibility checks against the production build
 ```
 
-Stack: Angular (standalone components, signals, zoneless), TypeScript strict, Transloco (runtime i18n, translations bundled), Apache ECharts (tree-shaken radar, loaded lazily), Nunito bundled locally via Fontsource. A strict Content Security Policy blocks any outside connection.
+Stack: Angular (standalone components, signals, zoneless), TypeScript strict, Transloco (runtime i18n, translations bundled), Lucide icons, Apache ECharts (tree-shaken line chart for the mood diary, loaded lazily; the feelings petals are plain SVG), Nunito bundled locally via Fontsource. A strict Content Security Policy blocks any outside connection.
 
 Translations live in `src/i18n/en.json` and `src/i18n/nl.json`. English is the default and fallback. On first launch the app follows the device language.
 
