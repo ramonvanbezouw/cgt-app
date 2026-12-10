@@ -489,6 +489,15 @@
     "editMood": "Score aanpassen",
     "empty": "Verder niets vastgelegd op deze dag."
   },
+  "install": {
+    "title": "Zet Cogito op je beginscherm",
+    "why": "Dan werkt de app offline en blijven je gegevens beter bewaard.",
+    "button": "Installeren",
+    "iosBefore": "Tik op Deel",
+    "iosAfter": "en kies 'Zet op beginscherm'.",
+    "menu": "Open het browsermenu en kies 'App installeren' of 'Toevoegen aan startscherm'.",
+    "dismiss": "Niet meer tonen"
+  },
   "data": {
     "unreadable": "Niet alles kon worden gelezen: {{count}} onderdeel(en) overgeslagen. Die blijven bewaard zoals ze zijn; de rest van je gegevens werkt gewoon."
   }

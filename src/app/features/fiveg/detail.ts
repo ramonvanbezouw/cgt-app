@@ -15,12 +15,12 @@ import { SettingsService } from '../../core/settings.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
-import { RadarChart } from '../../shared/radar-chart';
+import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime } from '../dates';
 
 @Component({
   selector: 'app-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, RadarChart, EmotionShape, ConfirmDialog, MiniRings],
+  imports: [RouterLink, TranslocoPipe, Icon, PetalChart, EmotionShape, ConfirmDialog, MiniRings],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `

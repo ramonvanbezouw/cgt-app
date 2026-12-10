@@ -16,11 +16,12 @@ import { UpdateService } from '../core/update.service';
 import { VaultService } from '../core/storage/vault.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { Icon } from '../shared/icon';
+import { InstallHint } from '../shared/install-hint';
 import { buildReminderIcs } from './reminder';
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, TranslocoPipe, Icon, ConfirmDialog],
+  imports: [RouterLink, TranslocoPipe, Icon, ConfirmDialog, InstallHint],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.html',
   styles: `
