@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EMOTIONS, Emotion, EmotionScores } from '../core/models';
 import { EMOTION_SHAPES } from './emotion-shape';
-import { petalAngle, petalPath, polar } from './petal-geometry';
+import { petalAngle, petalPath, petalReach, polar } from './petal-geometry';
 
 const CX = 160;
 const CY = 132;
@@ -21,8 +21,8 @@ interface Label {
 }
 
 /**
- * The 5 B's as a petal (rose) chart: one petal per feeling, from the centre, as long as its
- * score. Petals stand apart, so no shape suggests that neighbouring feelings belong together.
+ * The 5 B's as a petal (rose) chart: one leaf-shaped petal per feeling, its area in proportion to
+ * its score. Petals stand apart, so no shape suggests that neighbouring feelings belong together.
  * Each feeling has its own colour and its own marker shape next to its label; a 0 has no petal
  * and its label says 0. With earlier scores, those are drawn as faint petals with a thin outline
  * on top of the current ones, so a change shows as the strong petal growing past or falling
@@ -172,8 +172,8 @@ export class PetalChart {
   protected readonly cy = CY;
   protected readonly LINE = LINE;
 
-  /** Faint circles at 5 and 10. */
-  protected readonly grid = [R / 2, R];
+  /** Faint circles where the tips of a 5 and a 10 reach (area scale, so 5 is not halfway). */
+  protected readonly grid = [R * petalReach(5), R * petalReach(10)];
 
   protected readonly labels: Label[] = EMOTIONS.map((e, i) => {
     const a = petalAngle(i, N);

@@ -1,5 +1,5 @@
 // Tree-shaken ECharts: only the line chart, its components and the SVG renderer are bundled.
-// The feelings radar is drawn as plain SVG (shared/petal-chart.ts) so each feeling gets its own slice.
+// The feelings chart is drawn as plain SVG (shared/petal-chart.ts) so each feeling gets its own petal.
 import * as echartsCore from 'echarts/core';
 import { LineChart } from 'echarts/charts';
 import { GridComponent, LegendComponent } from 'echarts/components';
