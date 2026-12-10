@@ -651,5 +651,11 @@
     "noThought": "Geen gedachte",
     "looseExperiment": "Een experiment zonder schema",
     "hasCircle": "met een cirkel van invloed"
+  },
+  "draftBanner": {
+    "fiveG": "Dit schema is nog niet af.",
+    "challenge": "Deze uitdaging is nog niet af.",
+    "experiment": "Dit experiment is nog niet af.",
+    "circle": "Deze cirkel is nog niet af."
   }
 }

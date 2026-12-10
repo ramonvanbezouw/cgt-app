@@ -651,5 +651,11 @@
     "noThought": "No thought",
     "looseExperiment": "An experiment without a record",
     "hasCircle": "has a circle of influence"
+  },
+  "draftBanner": {
+    "fiveG": "This record isn’t finished yet.",
+    "challenge": "This challenge isn’t finished yet.",
+    "experiment": "This experiment isn’t finished yet.",
+    "circle": "This circle isn’t finished yet."
   }
 }

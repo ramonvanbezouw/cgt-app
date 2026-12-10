@@ -8,8 +8,8 @@
 
   @if (x(); as x) {
     @if (x.stage === 'draft') {
-      <div class="notice row">
-        <span class="badge">{{ 'experiment.draft' | transloco }}</span>
+      <div class="notice draft-banner">
+        <span>{{ 'draftBanner.experiment' | transloco }}</span>
         <a [routerLink]="['/challenge/experiment', x.id, 'plan']" class="btn primary">{{
           'fiveG.detail.complete' | transloco
         }}</a>

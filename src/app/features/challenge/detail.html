@@ -8,8 +8,8 @@
 
   @if (challenge(); as c) {
     @if (c.incomplete) {
-      <div class="notice row">
-        <span class="badge">{{ 'challenge.inProgress' | transloco }}</span>
+      <div class="notice draft-banner">
+        <span>{{ 'draftBanner.challenge' | transloco }}</span>
         <a [routerLink]="['/challenge', c.id, 'continue']" class="btn primary">{{
           'fiveG.detail.complete' | transloco
         }}</a>
