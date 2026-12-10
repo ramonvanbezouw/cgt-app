@@ -36,6 +36,7 @@
   },
   "home": {
     "newEntry": "Nieuw 5G-schema",
+    "newEntryShort": "Nieuw 5G",
     "quickNote": "Snel noteren",
     "last7Days": "Afgelopen 7 dagen",
     "entryCount": "{{count}} schema's",
