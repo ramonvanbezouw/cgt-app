@@ -507,8 +507,8 @@
     "fillOutcome": "Uitkomst invullen",
     "fillOutcomeShort": "Uitkomst",
     "editPlan": "Plan aanpassen",
-    "testIt": "Test het uit",
-    "fromChallengeHint": "Test in het echt of de oude gedachte klopt, met een gedragsexperiment.",
+    "testIt": "Test deze gedachte",
+    "fromChallengeHint": "Klopt de oude gedachte in het echt? Toets het met een gedragsexperiment.",
     "keepAsHelpful": "Bewaar wat ik leer bij Mijn helpende gedachten",
     "savePlan": "Plan opslaan",
     "confirmDelete": "Dit experiment verwijderen? Dit kan niet ongedaan worden gemaakt.",
@@ -591,7 +591,10 @@
       "plan": "Plan",
       "planned": "Gepland op {{date}}",
       "done": "uitkomst op {{date}}"
-    }
+    },
+    "linkedAwaiting": "Experiment: nog uitkomst",
+    "linkedDone": "Experiment afgerond: geloof {{before}}% → {{after}}%",
+    "linkedDraft": "Experiment bezig"
   },
   "install": {
     "title": "Zet Cogito op je beginscherm",

@@ -128,6 +128,26 @@
                   {{ c.thought }} ·
                   {{ 'challenge.beliefLine' | transloco: { before: c.before, after: c.after } }}
                 </p>
+                @if (c.kind === 'challenge') {
+                  @for (x of linked().get(c.id) ?? []; track x.id) {
+                    <p class="meta linked">
+                      @switch (x.stage) {
+                        @case ('done') {
+                          {{
+                            'experiment.linkedDone'
+                              | transloco: { before: x.beliefBefore, after: x.beliefAfter }
+                          }}
+                        }
+                        @case ('planned') {
+                          {{ 'experiment.linkedAwaiting' | transloco }}
+                        }
+                        @default {
+                          {{ 'experiment.linkedDraft' | transloco }}
+                        }
+                      }
+                    </p>
+                  }
+                }
               </a>
             </li>
           }

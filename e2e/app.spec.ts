@@ -185,6 +185,31 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await page.getByRole('link', { name: 'Records', exact: true }).click();
   await page.getByRole('link', { name: /Presentation at work/ }).click();
   await expect(page.getByText('The original scores are locked')).toBeVisible();
+
+  // A finished challenge offers to test the old thought with an experiment.
+  await page.getByRole('link', { name: 'Challenge', exact: true }).click();
+  await page.getByRole('link', { name: /I am prepared and can handle a mistake/ }).click();
+  await page.getByRole('link', { name: 'Test this thought' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByText('Everyone will see I am incompetent')).toBeVisible();
+  // Belief starts where the challenge left it.
+  await expect(page.getByRole('slider', { name: /How strongly/ })).toHaveValue('40');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('textbox', { name: 'Prediction' }).fill('I lose my words');
+  await page
+    .getByRole('textbox', { name: 'How will you notice whether it comes true?' })
+    .fill('I notice if I stop talking');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('textbox', { name: 'What, when and where' }).fill('Monday stand-up');
+  await page.getByRole('button', { name: 'Save plan' }).click();
+
+  // The experiment shows under the challenge it grew from, without a tab of its own.
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
+  await page.getByRole('link', { name: 'Challenge', exact: true }).click();
+  await expect(
+    page.getByRole('link', { name: /I am prepared and can handle a mistake/ }),
+  ).toContainText('Experiment: outcome to fill in');
+  await expectAccessible(page);
 });
 
 test('makes a circle of influence from a record, with a step to tick off', async ({ page }) => {

@@ -2,11 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
+import { Experiment } from '../../core/models';
 
 /**
- * The Challenge tab, in two views. Challenges: drafts, strongly believed thoughts still to
- * challenge, and the helpful thoughts. Experiments: planned ones waiting for an outcome, drafts
- * and finished ones.
+ * The Challenge tab, in two views. Experiments live here rather than in a tab of their own,
+ * because in CBT an experiment grows out of a challenged thought. Challenges: drafts, strongly
+ * believed thoughts still to challenge, and the helpful thoughts, each with the experiments that
+ * tested it. Experiments: planned ones waiting for an outcome, drafts and finished ones.
  */
 @Component({
   selector: 'app-challenge-list',
@@ -70,6 +72,11 @@ import { EntriesStore } from '../../core/entries.store';
       color: var(--soft);
       margin: 0;
     }
+    .helpful .linked {
+      margin-top: 0.35rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--line);
+    }
   `,
 })
 export class ChallengeList {
@@ -96,6 +103,16 @@ export class ChallengeList {
   protected readonly experimentsDone = computed(() =>
     this.store.experiments().filter((x) => x.stage === 'done'),
   );
+
+  /** Experiments per challenge they grew from, so each challenge shows its follow-up. */
+  protected readonly linked = computed(() => {
+    const map = new Map<string, Experiment[]>();
+    for (const x of [...this.store.experiments()].reverse()) {
+      if (!x.challengeId) continue;
+      map.set(x.challengeId, [...(map.get(x.challengeId) ?? []), x]);
+    }
+    return map;
+  });
 
   protected show(view: 'challenges' | 'experiments'): void {
     void this.router.navigate([], {
