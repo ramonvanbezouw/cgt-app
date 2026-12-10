@@ -649,6 +649,7 @@
     "title": "Thoughts",
     "search": "Search your thoughts and records",
     "noThought": "No thought",
-    "looseExperiment": "An experiment without a record"
+    "looseExperiment": "An experiment without a record",
+    "hasCircle": "has a circle of influence"
   }
 }

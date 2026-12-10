@@ -649,6 +649,7 @@
     "title": "Gedachten",
     "search": "Zoeken in je gedachten en schema's",
     "noThought": "Geen gedachte",
-    "looseExperiment": "Een experiment zonder schema"
+    "looseExperiment": "Een experiment zonder schema",
+    "hasCircle": "met een cirkel van invloed"
   }
 }
