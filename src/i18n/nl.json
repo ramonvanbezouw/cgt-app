@@ -484,5 +484,14 @@
     "addMood": "Deze dag scoren",
     "editMood": "Score aanpassen",
     "empty": "Verder niets vastgelegd op deze dag."
+  },
+  "install": {
+    "title": "Zet Cogito op je beginscherm",
+    "why": "Dan werkt de app offline en blijven je gegevens beter bewaard.",
+    "button": "Installeren",
+    "iosBefore": "Tik op Deel",
+    "iosAfter": "en kies 'Zet op beginscherm'.",
+    "menu": "Open het browsermenu en kies 'App installeren' of 'Toevoegen aan startscherm'.",
+    "dismiss": "Niet meer tonen"
   }
 }

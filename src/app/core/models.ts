@@ -143,6 +143,8 @@ export interface Settings {
   lastBackupAt: string | null;
   onboarded: boolean;
   seenIntro: Record<string, boolean>;
+  /** The user closed the "add to home screen" hint; don't show it again. */
+  installHintDismissed?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
