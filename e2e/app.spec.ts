@@ -284,6 +284,12 @@ test('makes a circle of influence from a record, with a step to tick off', async
 
   await page.getByRole('link', { name: 'Circle', exact: true }).click();
   await expect(page.getByText('1 of 1 steps done')).toBeVisible();
+  await expect(page.getByText('from record')).toBeVisible();
+  // The circle links back to the record it came from.
+  await page.getByRole('link', { name: /Presentation at work/ }).click();
+  await page.getByRole('link', { name: /From your thought record/ }).click();
+  await expect(page).toHaveURL(/\/5g\//);
+  await expect(page.getByText('1 control · 0 influence · 1 no influence')).toBeVisible();
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await page.getByRole('link', { name: /Presentation at work/ }).click();
   await expect(page.getByText('1 control · 0 influence · 1 no influence')).toBeVisible();

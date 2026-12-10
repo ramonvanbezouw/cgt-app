@@ -395,6 +395,8 @@
     "fromRecordHint": "Je kunt ook een cirkel maken vanuit een 5G-schema. De gebeurtenis wordt dan het onderwerp.",
     "inProgress": "Bezig",
     "fromRecord": "Uit je schema van {{date}}",
+    "fromRecordCard": "Vanuit je 5G-schema · {{date}}",
+    "fromRecordTag": "uit 5G",
     "topic": "Waar gaat het over?",
     "topicPlaceholder": "Bijvoorbeeld: presentatie op werk",
     "item": "Wat speelt er mee?",

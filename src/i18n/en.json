@@ -395,6 +395,8 @@
     "fromRecordHint": "You can also make a circle from a thought record. Its situation then becomes the topic.",
     "inProgress": "In progress",
     "fromRecord": "From your record of {{date}}",
+    "fromRecordCard": "From your thought record · {{date}}",
+    "fromRecordTag": "from record",
     "topic": "What is it about?",
     "topicPlaceholder": "For example: presentation at work",
     "item": "What plays a part?",
