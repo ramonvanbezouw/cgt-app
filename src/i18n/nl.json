@@ -504,8 +504,8 @@
   },
   "day": {
     "nav": "Andere dagen",
-    "prev": "‹ Vorige dag",
-    "next": "Volgende dag ›",
+    "prev": "Vorige dag",
+    "next": "Volgende dag",
     "noMood": "Geen stemmingsscore voor deze dag.",
     "addMood": "Deze dag scoren",
     "editMood": "Score aanpassen",

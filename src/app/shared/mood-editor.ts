@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Icon } from './icon';
 import { EntriesStore } from '../core/entries.store';
 import { LOW_MOOD } from '../core/models';
 
@@ -20,7 +21,7 @@ import { LOW_MOOD } from '../core/models';
  */
 @Component({
   selector: 'app-mood-editor',
-  imports: [TranslocoPipe, RouterLink],
+  imports: [TranslocoPipe, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="stack" (submit)="$event.preventDefault(); save()">
@@ -50,7 +51,7 @@ import { LOW_MOOD } from '../core/models';
       }
 
       <details [open]="hasExtras()">
-        <summary>{{ 'mood.more' | transloco }}</summary>
+        <summary><app-icon name="down" class="caret" />{{ 'mood.more' | transloco }}</summary>
         <div class="stack extras">
           <fieldset>
             <legend class="small muted">{{ 'mood.areasHint' | transloco }}</legend>
@@ -124,6 +125,21 @@ import { LOW_MOOD } from '../core/models';
       color: var(--acc);
       font-weight: 600;
       padding: 0.25rem 0;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    .caret {
+      --icon-size: 18px;
+      transition: transform 0.15s;
+      transform: rotate(-90deg);
+    }
+    details[open] .caret {
+      transform: none;
     }
     .extras {
       margin-top: 0.5rem;
