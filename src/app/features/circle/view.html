@@ -23,12 +23,18 @@
         }}</a>
       </div>
     }
-    <p class="muted small meta">
-      {{ when() }}
-      @if (from()) {
-        · {{ 'circle.fromRecord' | transloco: { date: from() } }}
-      }
-    </p>
+    <p class="muted small meta">{{ when() }}</p>
+    @if (entry(); as e) {
+      <a class="card from-record" [routerLink]="recordLink()">
+        <app-icon name="fiveG" />
+        <span class="text">
+          <span class="label">{{ 'circle.fromRecordCard' | transloco: { date: fromDay() } }}</span>
+          <span class="event">{{ e.event || '…' }}</span>
+        </span>
+        <app-mini-petal [scores]="e.emotions" [size]="40" />
+        <app-icon name="next" class="chev" />
+      </a>
+    }
     <h2 class="topic">{{ c.topic }}</h2>
     <app-circle-rings [items]="c.items" [size]="260" />
 
@@ -78,11 +84,6 @@
       <button type="button" class="btn ghost danger" (click)="remove()">
         <app-icon name="trash" />{{ 'common.delete' | transloco }}
       </button>
-      @if (entry(); as e) {
-        <a [routerLink]="['/5g', e.id]" class="btn ghost">{{
-          'challenge.openRecord' | transloco
-        }}</a>
-      }
     </div>
   }
   <app-confirm-dialog />

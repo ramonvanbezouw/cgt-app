@@ -14,12 +14,13 @@ import { SettingsService } from '../../core/settings.service';
 import { CircleRings } from '../../shared/circle-rings';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
-import { formatDateTime } from '../dates';
+import { MiniPetal } from '../../shared/mini-petal';
+import { formatDateTime, formatDay } from '../dates';
 
 /** A saved circle: the rings, the chosen steps (tick off when done) and the items per ring. */
 @Component({
   selector: 'app-circle-view',
-  imports: [RouterLink, TranslocoPipe, Icon, CircleRings, ConfirmDialog],
+  imports: [RouterLink, TranslocoPipe, Icon, CircleRings, ConfirmDialog, MiniPetal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './view.html',
   styles: `
@@ -113,6 +114,34 @@ import { formatDateTime } from '../dates';
     .group li + li {
       border-top: 1px solid var(--line);
     }
+    .from-record {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.7rem 0.9rem;
+      margin: 0.5rem 0 0.75rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .from-record > app-icon {
+      color: var(--soft);
+    }
+    .from-record .text {
+      flex: 1;
+      min-width: 0;
+    }
+    .from-record .label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--soft);
+    }
+    .from-record .event {
+      display: block;
+      font-weight: 600;
+    }
+    .from-record .chev {
+      color: var(--soft);
+    }
     .actions {
       justify-content: space-between;
       margin-top: 1rem;
@@ -132,13 +161,19 @@ export class CircleView {
     const c = this.circle();
     return c?.entryId ? this.store.get(c.entryId) : undefined;
   });
+  /** The record's trail when it has exactly one thought; otherwise the record itself. */
+  protected readonly recordLink = computed(() => {
+    const e = this.entry();
+    if (!e) return [];
+    return e.thoughts.length === 1 ? ['/thoughts', e.id, e.thoughts[0].id] : ['/5g', e.id];
+  });
+  protected readonly fromDay = computed(() => {
+    const e = this.entry();
+    return e ? formatDay(e.occurredAt, this.settings.language()) : '';
+  });
   protected readonly when = computed(() => {
     const c = this.circle();
     return c ? formatDateTime(c.createdAt, this.settings.language()) : '';
-  });
-  protected readonly from = computed(() => {
-    const e = this.entry();
-    return e ? formatDateTime(e.occurredAt, this.settings.language()) : '';
   });
   protected readonly groups = computed(() => {
     const items = this.circle()?.items ?? [];

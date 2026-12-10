@@ -9,9 +9,9 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { Circle, EMOTIONS, HIGH_INTENSITY } from '../../core/models';
-import { countByRing, MiniRings } from '../../shared/circle-rings';
+import { EMOTIONS, HIGH_INTENSITY } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
+import { CircleLinks } from '../../shared/circle-links';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
@@ -20,7 +20,7 @@ import { formatDateTime } from '../dates';
 
 @Component({
   selector: 'app-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, PetalChart, EmotionShape, ConfirmDialog, MiniRings],
+  imports: [RouterLink, TranslocoPipe, Icon, PetalChart, EmotionShape, ConfirmDialog, CircleLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `
@@ -69,24 +69,6 @@ import { formatDateTime } from '../dates';
     .feelings b {
       margin-left: auto;
     }
-    .circle-link {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-      padding: 0.4rem 0;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .circle-link .what {
-      display: block;
-      font-weight: 600;
-    }
-    .circle-make {
-      flex-wrap: nowrap;
-    }
-    .grow {
-      flex: 1;
-    }
     .actions {
       justify-content: space-between;
       margin-top: 1rem;
@@ -113,16 +95,8 @@ export class Detail {
     return !!e && EMOTIONS.some((x) => e.emotions[x] >= HIGH_INTENSITY);
   });
 
-  protected counts(c: Circle) {
-    return countByRing(c.items);
-  }
-
   protected experimentsOf(thoughtId: string) {
     return this.store.experimentsFor(this.id()).filter((x) => x.thoughtId === thoughtId);
-  }
-
-  protected doneCount(c: Circle): number {
-    return c.steps.filter((s) => s.done).length;
   }
 
   protected async remove(): Promise<void> {

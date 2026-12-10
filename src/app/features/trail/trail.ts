@@ -5,6 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { EMOTIONS, EmotionScores } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
+import { CircleLinks } from '../../shared/circle-links';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
@@ -17,7 +18,7 @@ import { buildTrail, Trail, trailForThought } from './trail-model';
  */
 @Component({
   selector: 'app-trail',
-  imports: [RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal],
+  imports: [RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, CircleLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trail.html',
   styles: `
@@ -133,6 +134,10 @@ import { buildTrail, Trail, trailForThought } from './trail-model';
       color: var(--soft);
       padding: 0.3rem 0;
       --icon-size: 20px;
+    }
+    .circles {
+      margin-top: 0.75rem;
+      border-top: 1px solid var(--line);
     }
     .open-record {
       display: inline-block;

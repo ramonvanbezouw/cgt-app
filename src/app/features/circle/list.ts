@@ -31,6 +31,12 @@ import { formatDateTime } from '../dates';
                 <span class="text">
                   <span class="meta"
                     >{{ when(c) }}
+                    @if (c.entryId && store.get(c.entryId)) {
+                      ·
+                      <span class="from"
+                        ><app-icon name="fiveG" />{{ 'circle.fromRecordTag' | transloco }}</span
+                      >
+                    }
                     @if (c.incomplete) {
                       · <span class="badge">{{ 'circle.inProgress' | transloco }}</span>
                     }
@@ -86,6 +92,13 @@ import { formatDateTime } from '../dates';
     .topic {
       display: block;
       font-weight: 600;
+    }
+    .from {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      --icon-size: 14px;
+      vertical-align: -2px;
     }
     .meta {
       display: block;
