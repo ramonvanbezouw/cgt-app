@@ -9,7 +9,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   template: `
     <dialog #dlg (close)="onClose()" aria-labelledby="confirm-text">
       <p id="confirm-text">{{ message() }}</p>
-      <div class="row end">
+      <div class="row actions">
         <button type="button" class="btn" (click)="answer(false)">
           {{ 'common.cancel' | transloco }}
         </button>
@@ -32,12 +32,13 @@ import { TranslocoPipe } from '@jsverse/transloco';
       color: var(--ink);
       max-width: min(26rem, calc(100vw - 2rem));
       padding: 1.25rem;
+      text-align: center;
     }
     dialog::backdrop {
       background: rgb(0 0 0 / 0.4);
     }
-    .end {
-      justify-content: flex-end;
+    .actions {
+      justify-content: center;
     }
     .danger-fill {
       background: var(--danger);
