@@ -41,6 +41,8 @@ describe('InstallService', () => {
     target.dispatchEvent(promptEvent('dismissed'));
     await TestBed.inject(SettingsService).update({ installHintDismissed: true });
     expect(s.hint()).toBeNull();
+    // Settings still offers it.
+    expect(s.method()).toBe('prompt');
   });
 
   it('hides for good once the app is installed', () => {
@@ -48,5 +50,6 @@ describe('InstallService', () => {
     target.dispatchEvent(promptEvent('accepted'));
     target.dispatchEvent(new Event('appinstalled'));
     expect(s.hint()).toBeNull();
+    expect(s.method()).toBeNull();
   });
 });

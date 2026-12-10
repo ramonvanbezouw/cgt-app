@@ -32,6 +32,7 @@ export type InstallHint = 'prompt' | 'ios' | 'menu';
 /**
  * A quiet "add to home screen" hint for when Cogito is opened in a browser tab. Shown until
  * the user installs or dismisses it once; the dismissal is remembered with the settings.
+ * Settings keeps offering the same steps for as long as the app runs in a browser tab.
  */
 @Injectable({ providedIn: 'root' })
 export class InstallService {
@@ -40,10 +41,9 @@ export class InstallService {
   private readonly ios = isIos();
   private readonly android = isAndroid();
 
-  readonly hint = computed<InstallHint | null>(() => {
-    if (this.standalone || installed() || this.settings.settings().installHintDismissed) {
-      return null;
-    }
+  /** How this browser can install Cogito; null when installed or it can't. */
+  readonly method = computed<InstallHint | null>(() => {
+    if (this.standalone || installed()) return null;
     if (deferredPrompt()) return 'prompt';
     if (this.ios) return 'ios';
     // Android browsers without the prompt (e.g. Firefox) still offer it in their menu.
@@ -51,6 +51,11 @@ export class InstallService {
     if (this.android) return 'menu';
     return null;
   });
+
+  /** The card on the overview, until dismissed. Settings keeps showing `method`. */
+  readonly hint = computed(() =>
+    this.settings.settings().installHintDismissed ? null : this.method(),
+  );
 
   async install(): Promise<void> {
     const e = deferredPrompt();
