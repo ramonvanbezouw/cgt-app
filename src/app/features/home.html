@@ -71,8 +71,8 @@
                   : ('home.entryCount' | transloco: { count: d.dots.length })
               }}
               @for (e of d.dots; track $index) {
-                @if (e) {
-                  , {{ 'emotions.' + e | transloco }}
+                @if (e.strongest) {
+                  , {{ 'emotions.' + e.strongest | transloco }}
                 }
               }
             </span>
@@ -84,12 +84,11 @@
               >
             }
             <span class="dots" aria-hidden="true">
-              @for (e of d.dots; track $index) {
-                @if (e) {
-                  <app-emotion-shape [emotion]="e" [size]="14" />
-                } @else {
-                  <span class="none"></span>
-                }
+              @for (e of d.shown; track $index) {
+                <app-mini-petal [scores]="e.emotions" [size]="30" />
+              }
+              @if (d.more > 0) {
+                <span class="more">+{{ d.more }}</span>
               }
             </span>
             @if (d.mood !== null) {
