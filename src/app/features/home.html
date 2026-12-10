@@ -85,7 +85,7 @@
             }
             <span class="dots" aria-hidden="true">
               @for (e of d.shown; track $index) {
-                <app-mini-petal [scores]="e.emotions" [size]="30" />
+                <app-mini-petal [scores]="e.emotions" [size]="22" />
               }
               @if (d.more > 0) {
                 <span class="more">+{{ d.more }}</span>
