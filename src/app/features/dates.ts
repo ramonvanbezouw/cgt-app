@@ -23,3 +23,16 @@ export function formatDateTime(iso: string, lang: string): string {
     minute: '2-digit',
   }).format(new Date(iso));
 }
+
+/** A short day, like "8 dec.", for compact cards. */
+export function formatDay(iso: string, lang: string): string {
+  return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }).format(new Date(iso));
+}
+
+/** A span of days, like "8–12 dec.", or one day when both fall on the same date. */
+export function formatDaySpan(fromIso: string, toIso: string, lang: string): string {
+  const f = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' });
+  const a = new Date(fromIso);
+  const b = new Date(toIso);
+  return localDayKey(a) === localDayKey(b) || b < a ? f.format(a) : f.formatRange(a, b);
+}

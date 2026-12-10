@@ -29,7 +29,7 @@ export class App {
 
   protected readonly tabs = [
     { path: '/', label: 'nav.home', icon: 'home', exact: true },
-    { path: '/5g', label: 'nav.fiveG', icon: 'list', exact: false },
+    { path: '/5g', label: 'nav.fiveG', icon: 'fiveG', exact: false },
     { path: '/challenge', label: 'nav.challenge', icon: 'challenge', exact: false },
     { path: '/circle', label: 'nav.circle', icon: 'circle', exact: false },
   ];

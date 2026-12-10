@@ -591,10 +591,7 @@
       "plan": "Plan",
       "planned": "Planned on {{date}}",
       "done": "outcome on {{date}}"
-    },
-    "linkedAwaiting": "Experiment: outcome to fill in",
-    "linkedDone": "Experiment done: belief {{before}}% → {{after}}%",
-    "linkedDraft": "Experiment in progress"
+    }
   },
   "install": {
     "title": "Add Cogito to your home screen",
@@ -607,5 +604,26 @@
   },
   "data": {
     "unreadable": "Not everything could be read: {{count}} item(s) skipped. They are kept as they are; the rest of your data works as usual."
+  },
+  "trail": {
+    "title": "Trail",
+    "listTitle": "Challenged thoughts",
+    "open": "View the trail",
+    "steps": {
+      "fiveG": "Thought record",
+      "challenge": "Challenge",
+      "experiment": "Experiment",
+      "outcome": "Outcome"
+    },
+    "belief": "Belief {{value}}%",
+    "beliefChange": "Belief {{before}}% → {{after}}%",
+    "thought": "Thought",
+    "distortions": "{{count}} thinking error(s)",
+    "prediction": "Prediction: {{text}}",
+    "result": "came true:",
+    "notYet": "Not filled in yet",
+    "openRecord": "Open the record",
+    "stepDone": "done",
+    "stepOpen": "not yet"
   }
 }

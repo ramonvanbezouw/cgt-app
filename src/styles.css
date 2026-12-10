@@ -341,3 +341,14 @@ input[type='range'] {
   --ring-none-ink: #e7ebec;
   --ring-none-dot: #a3adb1;
 }
+
+/* A heading or label led by its tool icon; the icon stays quiet and neutral. */
+.with-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.with-icon app-icon {
+  color: var(--soft);
+  --icon-size: 1.25em;
+}

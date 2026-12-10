@@ -63,6 +63,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/challenge/detail').then((m) => m.ChallengeDetail),
   },
   {
+    path: 'challenge/:id/trail',
+    loadComponent: () => import('./features/trail/trail').then((m) => m.TrailPage),
+  },
+  {
     path: 'challenge/:id/continue',
     data: { fullscreen: true },
     loadComponent: () => import('./features/challenge/wizard').then((m) => m.ChallengeWizard),

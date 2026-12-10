@@ -1,6 +1,8 @@
 <div class="page">
   <div class="page-head">
-    <h1 tabindex="-1">{{ 'challenge.title' | transloco }}</h1>
+    <h1 tabindex="-1" class="with-icon">
+      <app-icon name="challenge" />{{ 'challenge.title' | transloco }}
+    </h1>
   </div>
 
   <div class="segmented view" role="group" [attr.aria-label]="'challenge.title' | transloco">
@@ -14,11 +16,13 @@
 
   @if (experimentsView()) {
     <a routerLink="/challenge/experiment/new" class="btn primary block new">
-      {{ 'experiment.new' | transloco }}
+      <app-icon name="plus" />{{ 'experiment.new' | transloco }}
     </a>
 
     <section class="card" aria-labelledby="awaiting-title">
-      <h2 id="awaiting-title">{{ 'experiment.awaiting' | transloco }}</h2>
+      <h2 id="awaiting-title" class="with-icon">
+        <app-icon name="outcome" />{{ 'experiment.awaiting' | transloco }}
+      </h2>
       @if (store.awaitingOutcome().length) {
         <ul class="links">
           @for (x of store.awaitingOutcome(); track x.id) {
@@ -51,7 +55,9 @@
     }
 
     <section class="card" aria-labelledby="xdone-title">
-      <h2 id="xdone-title">{{ 'experiment.doneList' | transloco }}</h2>
+      <h2 id="xdone-title" class="with-icon">
+        <app-icon name="experiment" />{{ 'experiment.doneList' | transloco }}
+      </h2>
       @if (experimentsDone().length) {
         <ul class="links">
           @for (x of experimentsDone(); track x.id) {
@@ -106,6 +112,43 @@
       }
     </section>
 
+    @if (trails().length) {
+      <section aria-labelledby="trails-title">
+        <h2 id="trails-title" class="with-icon">
+          <app-icon name="trail" />{{ 'trail.listTitle' | transloco }}
+        </h2>
+        <ul class="trails">
+          @for (t of trails(); track t.challenge.id) {
+            <li class="card">
+              <app-mini-petal [scores]="t.emotionsLatest" [size]="52" />
+              <div class="trail-text">
+                <a class="stretch" [routerLink]="['/challenge', t.challenge.id, 'trail']">
+                  <span class="visually-hidden">{{ 'trail.title' | transloco }}: </span
+                  >{{ t.challenge.thoughtText }}
+                </a>
+                <p class="soft">
+                  {{
+                    'trail.beliefChange'
+                      | transloco: { before: t.beliefStart, after: t.beliefLatest }
+                  }}
+                  · {{ span(t) }}
+                </p>
+                <p class="soft step-icons">
+                  @for (s of steps; track s; let last = $last) {
+                    <app-icon [name]="s" [class.faded]="!t.done[s]" />
+                    @if (!last) {
+                      <span aria-hidden="true">›</span>
+                    }
+                  }
+                  <span class="visually-hidden">{{ stepsText(t) }}</span>
+                </p>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
     <section aria-labelledby="helpful-title">
       <h2 id="helpful-title">{{ 'challenge.helpful' | transloco }}</h2>
       @if (helpful().length) {
@@ -128,26 +171,6 @@
                   {{ c.thought }} ·
                   {{ 'challenge.beliefLine' | transloco: { before: c.before, after: c.after } }}
                 </p>
-                @if (c.kind === 'challenge') {
-                  @for (x of linked().get(c.id) ?? []; track x.id) {
-                    <p class="meta linked">
-                      @switch (x.stage) {
-                        @case ('done') {
-                          {{
-                            'experiment.linkedDone'
-                              | transloco: { before: x.beliefBefore, after: x.beliefAfter }
-                          }}
-                        }
-                        @case ('planned') {
-                          {{ 'experiment.linkedAwaiting' | transloco }}
-                        }
-                        @default {
-                          {{ 'experiment.linkedDraft' | transloco }}
-                        }
-                      }
-                    </p>
-                  }
-                }
               </a>
             </li>
           }

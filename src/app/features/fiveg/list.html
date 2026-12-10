@@ -1,6 +1,8 @@
 <div class="page">
   <div class="page-head">
-    <h1 tabindex="-1">{{ 'fiveG.listTitle' | transloco }}</h1>
+    <h1 tabindex="-1" class="with-icon">
+      <app-icon name="fiveG" />{{ 'fiveG.listTitle' | transloco }}
+    </h1>
     <a routerLink="/5g/new" class="icon-btn" [attr.aria-label]="'home.newEntry' | transloco"
       ><app-icon name="plus"
     /></a>

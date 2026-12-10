@@ -591,10 +591,7 @@
       "plan": "Plan",
       "planned": "Gepland op {{date}}",
       "done": "uitkomst op {{date}}"
-    },
-    "linkedAwaiting": "Experiment: nog uitkomst",
-    "linkedDone": "Experiment afgerond: geloof {{before}}% → {{after}}%",
-    "linkedDraft": "Experiment bezig"
+    }
   },
   "install": {
     "title": "Zet Cogito op je beginscherm",
@@ -607,5 +604,26 @@
   },
   "data": {
     "unreadable": "Niet alles kon worden gelezen: {{count}} onderdeel(en) overgeslagen. Die blijven bewaard zoals ze zijn; de rest van je gegevens werkt gewoon."
+  },
+  "trail": {
+    "title": "Spoor",
+    "listTitle": "Uitgedaagde gedachten",
+    "open": "Bekijk het spoor",
+    "steps": {
+      "fiveG": "5G-schema",
+      "challenge": "Uitdagen",
+      "experiment": "Experiment",
+      "outcome": "Uitkomst"
+    },
+    "belief": "Geloof {{value}}%",
+    "beliefChange": "Geloof {{before}}% → {{after}}%",
+    "thought": "Gedachte",
+    "distortions": "{{count}} denkfout(en)",
+    "prediction": "Voorspelling: {{text}}",
+    "result": "kwam uit:",
+    "notYet": "Nog niet ingevuld",
+    "openRecord": "Open het schema",
+    "stepDone": "gedaan",
+    "stepOpen": "nog niet"
   }
 }

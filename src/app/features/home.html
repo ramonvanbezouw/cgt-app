@@ -25,7 +25,9 @@
 
   <section class="card mood" aria-labelledby="mood-title">
     <div class="row between">
-      <h2 id="mood-title">{{ 'mood.card' | transloco }}</h2>
+      <h2 id="mood-title" class="with-icon">
+        <app-icon name="mood" />{{ 'mood.card' | transloco }}
+      </h2>
       <a routerLink="/mood" class="small">{{ 'mood.open' | transloco }}</a>
     </div>
     @if (todayMood(); as m) {

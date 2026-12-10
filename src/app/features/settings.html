@@ -6,16 +6,18 @@
     <h1 tabindex="-1">{{ 'settings.title' | transloco }}</h1>
   </div>
 
-  <a routerLink="/help" class="btn block" style="margin-bottom: 1rem">{{
-    'help.title' | transloco
-  }}</a>
+  <a routerLink="/help" class="btn block" style="margin-bottom: 1rem"
+    ><app-icon name="helpNeeded" />{{ 'help.title' | transloco }}</a
+  >
 
   <app-install-hint [inSettings]="true" />
 
   <section class="card stack" aria-labelledby="s-appearance">
     <h2 id="s-appearance">{{ 'settings.appearance' | transloco }}</h2>
     <div>
-      <p class="small muted" id="l-theme">{{ 'settings.theme' | transloco }}</p>
+      <p class="small muted with-icon" id="l-theme">
+        <app-icon name="theme" />{{ 'settings.theme' | transloco }}
+      </p>
       <div class="segmented" role="group" aria-labelledby="l-theme">
         @for (o of themes; track o.v) {
           <button
@@ -29,7 +31,9 @@
       </div>
     </div>
     <div>
-      <p class="small muted" id="l-lang">{{ 'settings.language' | transloco }}</p>
+      <p class="small muted with-icon" id="l-lang">
+        <app-icon name="language" />{{ 'settings.language' | transloco }}
+      </p>
       <div class="segmented" role="group" aria-labelledby="l-lang">
         @for (o of langs; track o.v) {
           <button
@@ -46,7 +50,9 @@
   </section>
 
   <section class="card stack" aria-labelledby="s-pin">
-    <h2 id="s-pin">{{ 'settings.security' | transloco }}</h2>
+    <h2 id="s-pin" class="with-icon">
+      <app-icon name="pin" />{{ 'settings.security' | transloco }}
+    </h2>
     <p>{{ (vault.hasPin() ? 'settings.pinOn' : 'settings.pinOff') | transloco }}</p>
     @if (pinFormOpen()) {
       <p class="notice small warn">{{ 'settings.pinWarning' | transloco }}</p>
@@ -101,7 +107,9 @@
     }
     @if (vault.hasPin()) {
       <div>
-        <p class="small muted" id="l-lock">{{ 'settings.autoLock' | transloco }}</p>
+        <p class="small muted with-icon" id="l-lock">
+          <app-icon name="autoLock" />{{ 'settings.autoLock' | transloco }}
+        </p>
         <div class="segmented" role="group" aria-labelledby="l-lock">
           @for (m of lockOptions; track m) {
             <button
@@ -170,7 +178,9 @@
   }
 
   <section class="card stack" aria-labelledby="s-backup">
-    <h2 id="s-backup">{{ 'settings.backup' | transloco }}</h2>
+    <h2 id="s-backup" class="with-icon">
+      <app-icon name="backup" />{{ 'settings.backup' | transloco }}
+    </h2>
     <p class="small">{{ 'settings.backupHint' | transloco }}</p>
     <p class="muted small">
       @if (lastBackup(); as d) {
@@ -181,10 +191,10 @@
     </p>
     <div class="row">
       <button type="button" class="btn primary" (click)="exportBackup()">
-        {{ 'settings.export' | transloco }}
+        <app-icon name="backup" />{{ 'settings.export' | transloco }}
       </button>
       <button type="button" class="btn" (click)="file.click()">
-        {{ 'settings.import' | transloco }}
+        <app-icon name="restore" />{{ 'settings.import' | transloco }}
       </button>
       <input #file type="file" accept="application/json,.json" hidden (change)="pickBackup(file)" />
     </div>
@@ -250,7 +260,7 @@
     <h2 id="s-privacy">{{ 'settings.privacy' | transloco }}</h2>
     <p class="small">{{ 'settings.privacyText' | transloco }}</p>
     <button type="button" class="btn danger" (click)="wipe()">
-      {{ 'settings.wipe' | transloco }}
+      <app-icon name="reset" />{{ 'settings.wipe' | transloco }}
     </button>
   </section>
 

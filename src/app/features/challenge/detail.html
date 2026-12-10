@@ -24,9 +24,19 @@
       <h2 class="muted small">{{ 'challenge.summary.oldThought' | transloco }}</h2>
       <p class="old">{{ c.thoughtText }}</p>
       @if (!c.incomplete) {
-        <button type="button" class="btn" [attr.aria-pressed]="!!c.pinnedAt" (click)="togglePin()">
-          {{ (c.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco }}
-        </button>
+        <div class="row">
+          <button
+            type="button"
+            class="btn"
+            [attr.aria-pressed]="!!c.pinnedAt"
+            (click)="togglePin()"
+          >
+            {{ (c.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco }}
+          </button>
+          <a class="btn" [routerLink]="['/challenge', c.id, 'trail']"
+            ><app-icon name="trail" />{{ 'trail.open' | transloco }}</a
+          >
+        </div>
       }
     </section>
 
@@ -54,9 +64,9 @@
         } @empty {
           <p class="muted small">{{ 'experiment.fromChallengeHint' | transloco }}</p>
         }
-        <a [routerLink]="['/challenge/experiment/from', c.id]" class="btn">{{
-          'experiment.testIt' | transloco
-        }}</a>
+        <a [routerLink]="['/challenge/experiment/from', c.id]" class="btn"
+          ><app-icon name="experiment" />{{ 'experiment.testIt' | transloco }}</a
+        >
       </section>
     }
 

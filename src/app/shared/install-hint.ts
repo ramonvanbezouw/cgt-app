@@ -16,7 +16,9 @@ import { Icon } from './icon';
     @if (inSettings()) {
       @if (install.method(); as hint) {
         <section class="card stack" aria-labelledby="s-install">
-          <h2 id="s-install">{{ 'install.title' | transloco }}</h2>
+          <h2 id="s-install" class="with-icon">
+            <app-icon name="install" />{{ 'install.title' | transloco }}
+          </h2>
           <ng-container *ngTemplateOutlet="body; context: { $implicit: hint }" />
         </section>
       }

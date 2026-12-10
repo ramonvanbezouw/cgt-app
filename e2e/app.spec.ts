@@ -206,9 +206,22 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   // The experiment shows under the challenge it grew from, without a tab of its own.
   await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
   await page.getByRole('link', { name: 'Challenge', exact: true }).click();
+  const trailLink = page.getByRole('link', { name: 'Trail: Everyone will see I am incompetent' });
+  await expect(trailLink).toBeVisible();
+  await expect(page.getByText('Belief 90% → 40%', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText(/Experiment: done, Outcome: not yet/)).toBeAttached();
+  await expectAccessible(page);
+
+  // The trail shows each step, the record folded away until opened.
+  await trailLink.click();
   await expect(
-    page.getByRole('link', { name: /I am prepared and can handle a mistake/ }),
-  ).toContainText('Experiment: outcome to fill in');
+    page.getByRole('heading', { name: 'Everyone will see I am incompetent' }),
+  ).toBeVisible();
+  await expect(page.getByText('Prediction: I lose my words')).toBeVisible();
+  await expect(page.getByText('Not filled in yet')).toBeVisible();
+  await expect(page.getByText('Stayed up late preparing')).toBeHidden();
+  await page.getByRole('button', { name: /Thought record/ }).click();
+  await expect(page.getByText('Stayed up late preparing')).toBeVisible();
   await expectAccessible(page);
 });
 
