@@ -5,6 +5,7 @@ import { EntriesStore } from '../core/entries.store';
 import { strongestEmotion } from '../core/models';
 import { SettingsService } from '../core/settings.service';
 import { EmotionShape } from '../shared/emotion-shape';
+import { AppMark } from '../shared/app-mark';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
 import { localDayKey } from './dates';
@@ -17,7 +18,7 @@ import { MiniPetal } from '../shared/mini-petal';
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslocoPipe, EmotionShape, Icon, InstallHint, MiniPetal],
+  imports: [RouterLink, TranslocoPipe, AppMark, EmotionShape, Icon, InstallHint, MiniPetal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css',
