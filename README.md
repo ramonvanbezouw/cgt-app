@@ -1,3 +1,5 @@
+<img src="public/icons/icon-192x192.png" alt="Cogito logo: five light petals on a teal tile" width="96" height="96">
+
 # Cogito
 
 A calm, private companion for CBT (CGT) exercises between therapy sessions. Phone first, installable as a PWA, and fully offline.
