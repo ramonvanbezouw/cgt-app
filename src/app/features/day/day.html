@@ -7,9 +7,13 @@
   </div>
 
   <nav class="nav" [attr.aria-label]="'day.nav' | transloco">
-    <a class="btn" [routerLink]="['/day', prev()]">{{ 'day.prev' | transloco }}</a>
+    <a class="btn" [routerLink]="['/day', prev()]"
+      ><app-icon name="back" />{{ 'day.prev' | transloco }}</a
+    >
     @if (next(); as n) {
-      <a class="btn" [routerLink]="['/day', n]">{{ 'day.next' | transloco }}</a>
+      <a class="btn" [routerLink]="['/day', n]"
+        >{{ 'day.next' | transloco }}<app-icon name="next"
+      /></a>
     }
   </nav>
 

@@ -74,24 +74,17 @@
                     ></span
                   >
                   @if (store.challengeOf(t.id); as c) {
-                    <a class="small" [routerLink]="['/challenge', c.id]">
-                      {{ 'home.challenged' | transloco }} ·
+                    <a class="small" [routerLink]="['/challenge', c.id]"
+                      >{{ 'home.challenged' | transloco }} ·
                       {{
                         'challenge.beliefLine'
                           | transloco: { before: c.beliefBefore, after: c.beliefAfter }
                       }}</a
                     >
-                  } @else if (t.text.trim() && settings.challengeOn()) {
-                    <a
-                      class="btn small-btn"
-                      [routerLink]="['/challenge/new', e.id, t.id]"
-                      [attr.aria-label]="('fiveG.detail.challenge' | transloco) + ': ' + t.text"
-                      >{{ 'fiveG.detail.challenge' | transloco }}</a
-                    >
                   }
                   @for (x of experimentsOf(t.id); track x.id) {
-                    <a class="small" [routerLink]="['/challenge/experiment', x.id]">
-                      {{ 'experiment.badge' | transloco }} ·
+                    <a class="small" [routerLink]="['/challenge/experiment', x.id]"
+                      >{{ 'experiment.badge' | transloco }} ·
                       @if (x.stage === 'done') {
                         {{
                           'challenge.beliefLine'
@@ -106,21 +99,33 @@
                     </a>
                   }
                   @if (t.text.trim()) {
-                    <a class="small" [routerLink]="['/thoughts', e.id, t.id]">{{
-                      'trail.title' | transloco
-                    }}</a>
-                  }
-                  @if (t.text.trim() && settings.experimentOn()) {
-                    <a
-                      class="btn small-btn ghost"
-                      [routerLink]="
-                        store.challengeOf(t.id)
-                          ? ['/challenge/experiment/from', store.challengeOf(t.id)!.id]
-                          : ['/challenge/experiment/new', e.id, t.id]
-                      "
-                      [attr.aria-label]="('experiment.testIt' | transloco) + ': ' + t.text"
-                      >{{ 'experiment.testIt' | transloco }}</a
-                    >
+                    <div class="row-actions">
+                      @if (!store.challengeOf(t.id) && settings.challengeOn()) {
+                        <a
+                          class="btn small-btn"
+                          [routerLink]="['/challenge/new', e.id, t.id]"
+                          [attr.aria-label]="('fiveG.detail.challenge' | transloco) + ': ' + t.text"
+                          ><app-icon name="challenge" />{{
+                            'fiveG.detail.challenge' | transloco
+                          }}</a
+                        >
+                      }
+                      @if (settings.experimentOn()) {
+                        <a
+                          class="btn small-btn"
+                          [routerLink]="
+                            store.challengeOf(t.id)
+                              ? ['/challenge/experiment/from', store.challengeOf(t.id)!.id]
+                              : ['/challenge/experiment/new', e.id, t.id]
+                          "
+                          [attr.aria-label]="('experiment.testIt' | transloco) + ': ' + t.text"
+                          ><app-icon name="experiment" />{{ 'experiment.testIt' | transloco }}</a
+                        >
+                      }
+                      <a class="btn small-btn" [routerLink]="['/thoughts', e.id, t.id]"
+                        ><app-icon name="trail" />{{ 'trail.title' | transloco }}</a
+                      >
+                    </div>
                   }
                 </li>
               }
@@ -130,7 +135,7 @@
         @if (e.behaviour || e.behaviourTags.length) {
           <dt>{{ 'fiveG.steps.behaviour.title' | transloco }}</dt>
           <dd>
-            {{ e.behaviour }}
+            <span class="pre">{{ e.behaviour }}</span>
             @if (e.behaviourTags.length) {
               <div class="chips">
                 @for (t of e.behaviourTags; track t) {
@@ -142,11 +147,11 @@
         }
         @if (e.consequenceShort) {
           <dt>{{ 'fiveG.steps.consequences.short' | transloco }}</dt>
-          <dd>{{ e.consequenceShort }}</dd>
+          <dd class="pre">{{ e.consequenceShort }}</dd>
         }
         @if (e.consequenceLong) {
           <dt>{{ 'fiveG.steps.consequences.long' | transloco }}</dt>
-          <dd>{{ e.consequenceLong }}</dd>
+          <dd class="pre">{{ e.consequenceLong }}</dd>
         }
       </dl>
     </section>

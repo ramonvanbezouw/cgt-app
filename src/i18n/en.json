@@ -504,8 +504,8 @@
   },
   "day": {
     "nav": "Other days",
-    "prev": "‹ Previous day",
-    "next": "Next day ›",
+    "prev": "Previous day",
+    "next": "Next day",
     "noMood": "No mood score for this day.",
     "addMood": "Score this day",
     "editMood": "Change score",

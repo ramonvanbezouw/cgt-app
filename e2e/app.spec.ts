@@ -418,9 +418,9 @@ test('a day in the week strip opens that day', async ({ page }) => {
   await page.locator('.week li.today a').click();
   await expect(page.getByRole('link', { name: /Lunch with a colleague/ })).toBeVisible();
   await expect(page.getByText('No mood score for this day.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Next day ›' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Next day' })).toHaveCount(0);
   await expectAccessible(page);
-  await page.getByRole('link', { name: '‹ Previous day' }).click();
+  await page.getByRole('link', { name: 'Previous day' }).click();
   await expect(page.getByText('Nothing else was recorded on this day.')).toBeVisible();
 });
 

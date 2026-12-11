@@ -36,7 +36,9 @@
       class="card pinned"
       [routerLink]="p.kind === 'challenge' ? ['/challenge', p.id] : ['/challenge/experiment', p.id]"
     >
-      <span class="muted small">{{ 'home.pinnedTitle' | transloco }}</span>
+      <span class="muted small pinned-label"
+        ><app-icon name="pinned" />{{ 'home.pinnedTitle' | transloco }}</span
+      >
       <span class="pinned-text">{{ p.text }}</span>
     </a>
   }

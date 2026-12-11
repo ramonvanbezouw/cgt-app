@@ -31,8 +31,13 @@ import { formatDateTime } from '../dates';
       font-weight: 700;
       margin-top: 0.75rem;
     }
+    dt:first-child {
+      margin-top: 0;
+    }
     dd {
       margin: 0;
+    }
+    .pre {
       white-space: pre-wrap;
     }
     .thoughts {
@@ -41,17 +46,26 @@ import { formatDateTime } from '../dates';
       margin: 0;
     }
     .thoughts li {
-      padding: 0.4rem 0;
+      padding: 0.5rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+    .thoughts li + li {
+      border-top: 1px solid var(--line);
+    }
+    .row-actions {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.25rem 0.5rem;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
     }
     .small-btn {
       min-height: 36px;
       padding: 0.2rem 0.9rem;
       font-size: 0.9rem;
+      --icon-size: 18px;
     }
     .feelings {
       list-style: none;

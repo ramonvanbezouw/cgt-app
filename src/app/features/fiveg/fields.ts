@@ -76,11 +76,16 @@ function toggle<T>(list: T[], item: T): T[] {
     fieldset {
       border: none;
       padding: 0;
-      margin: 0;
+      /* Keep the top margin from .stack, so a group sits as far from the field above as any. */
+      margin-inline: 0;
+      margin-bottom: 0;
     }
     .label {
       font-weight: 600;
       margin-bottom: 0.4rem;
+    }
+    legend.label {
+      padding: 0;
     }
     .add {
       margin-top: 0.6rem;
@@ -296,11 +301,16 @@ export class FeelingsFields {
     fieldset {
       border: none;
       padding: 0;
-      margin: 0;
+      /* Keep the top margin from .stack, so a group sits as far from the field above as any. */
+      margin-inline: 0;
+      margin-bottom: 0;
     }
     .label {
       font-weight: 600;
       margin-bottom: 0.4rem;
+    }
+    legend.label {
+      padding: 0;
     }
     .add {
       margin-top: 0.6rem;
