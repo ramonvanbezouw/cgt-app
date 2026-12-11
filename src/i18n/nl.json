@@ -635,6 +635,7 @@
     "prediction": "Voorspelling: {{text}}",
     "result": "kwam uit:",
     "notYet": "Nog niet ingevuld",
+    "finishRecord": "Maak het schema af",
     "openRecord": "Open het schema",
     "stepDone": "gedaan",
     "stepOpen": "nog niet",

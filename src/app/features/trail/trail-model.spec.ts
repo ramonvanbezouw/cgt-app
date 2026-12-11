@@ -105,7 +105,7 @@ describe('trails', () => {
   it('lists every thought once, plus orphaned challenges and standalone experiments', () => {
     const orphan = { ...challenge, id: 'c2', entryId: 'gone', thoughtId: 'x' };
     const trails = allTrails({
-      entries: [entry, { ...entry, id: 'draft', incomplete: true }],
+      entries: [entry],
       challenges: [challenge, orphan],
       experiments: [
         exp('alone', { updatedAt: '2026-12-09T10:00:00Z' }),
@@ -115,6 +115,21 @@ describe('trails', () => {
     });
     expect(trails.map((t) => t.key)).toEqual(['alone', 'e1:t1', 'c2', 'e1:t2']);
     expect(trails[1].experiments.map((x) => x.id)).toEqual(['linked']);
+  });
+
+  it('shows thoughts of an unfinished record, with finishing the record as next step', () => {
+    const draft = {
+      ...entry,
+      id: 'd1',
+      occurredAt: '2026-12-05T09:00:00Z',
+      thoughts: [{ id: 'dt', text: 'Ze vinden me niet belangrijk', belief: 85 }],
+      incomplete: true,
+    } as FiveGEntry;
+    const trails = allTrails({ entries: [entry, draft], challenges: [], experiments: [] });
+    expect(trails[0].key).toBe('d1:dt');
+    expect(trails[0].done.fiveG).toBe(false);
+    expect(nextStep(trails[0])).toBe('fiveG');
+    expect(trails.find((t) => t.key === 'e1:t1')!.done.fiveG).toBe(true);
   });
 
   it('names the next step, starting with work already begun', () => {

@@ -71,7 +71,7 @@ export function buildTrail({ entry, thought, challenge, experiments: xs }: Trail
     emotionsStart,
     emotionsLatest: challenged ? challenge.emotionsAfter : emotionsStart,
     done: {
-      fiveG: !!entry,
+      fiveG: !!entry && !entry.incomplete,
       challenge: challenged,
       experiment: experiments.some((x) => x.stage !== 'draft'),
       outcome: finished.length > 0,
@@ -110,14 +110,14 @@ export function trailForThought(d: TrailData, entryId: string, thoughtId: string
 }
 
 /**
- * Every thought as a trail, newest activity first: each thought of each finished record, plus
+ * Every thought as a trail, newest activity first: each thought of each record (unfinished ones
+ * too, so a hot thought written down in the moment is not hidden), plus
  * challenges whose record was deleted and experiments that started without a record.
  */
 export function allTrails(d: TrailData): Trail[] {
   const trails: Trail[] = [];
   const seen = new Set<string>();
   for (const e of d.entries) {
-    if (e.incomplete) continue;
     for (const t of e.thoughts) {
       if (!t.text.trim()) continue;
       const trail = trailForThought(d, e.id, t.id);
@@ -137,7 +137,7 @@ export function allTrails(d: TrailData): Trail[] {
   }
   for (const x of d.experiments) {
     if (seen.has(x.id) || x.stage === 'draft') continue;
-    if (x.entryId && d.entries.some((e) => e.id === x.entryId && !e.incomplete)) continue;
+    if (x.entryId && d.entries.some((e) => e.id === x.entryId)) continue;
     trails.push(buildTrail({ experiments: [x] }));
   }
   return trails.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
@@ -151,6 +151,7 @@ export const CHALLENGE_FROM = 60;
  * a fresh challenge is only offered for a strongly believed thought.
  */
 export function nextStep(t: Trail, tools: Tools = ALL_TOOLS): TrailStep | null {
+  if (t.entry?.incomplete) return 'fiveG';
   if (tools.challenge && t.challenge?.incomplete) return 'challenge';
   if (tools.experiment && t.experiments.some((x) => x.stage === 'draft')) return 'experiment';
   if (tools.experiment && t.experiments.some((x) => x.stage === 'planned')) return 'outcome';

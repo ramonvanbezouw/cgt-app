@@ -25,7 +25,12 @@
               <app-icon name="fiveG" />
               <span class="titles">
                 <h2 id="t-record">{{ 'trail.steps.fiveG' | transloco }}</h2>
-                <p class="meta">{{ day(e.occurredAt) }} · {{ e.event }}</p>
+                <p class="meta">
+                  {{ day(e.occurredAt) }} · {{ e.event }}
+                  @if (e.incomplete) {
+                    · {{ 'fiveG.incomplete' | transloco }}
+                  }
+                </p>
                 <p class="belief">{{ 'trail.belief' | transloco: { value: t.beliefStart } }}</p>
               </span>
               <app-mini-petal [scores]="e.emotions" [size]="56" />
@@ -47,9 +52,15 @@
                   <dd>{{ e.consequenceLong }}</dd>
                 }
               </dl>
-              <a class="open-record small" [routerLink]="['/5g', e.id]">{{
-                'trail.openRecord' | transloco
-              }}</a>
+              @if (e.incomplete) {
+                <a class="open-record small" [routerLink]="['/5g', e.id, 'complete']">{{
+                  'trail.finishRecord' | transloco
+                }}</a>
+              } @else {
+                <a class="open-record small" [routerLink]="['/5g', e.id]">{{
+                  'trail.openRecord' | transloco
+                }}</a>
+              }
             </div>
             <app-circle-links class="circles" [entryId]="e.id" />
           </section>
