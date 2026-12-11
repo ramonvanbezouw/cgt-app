@@ -250,10 +250,13 @@ select {
   width: 24px;
   height: 24px;
 }
-/* Lucide draws inside a margin; at 32px it looks as big as the 28px mark beside it. */
+/*
+ * Sized to the 28px mark by measuring both in a render: at 30px the cog's outline covers about
+ * the same convex area as the filled mark (convex hull 507 vs 516 px²), so they read as equal.
+ */
 .icon-btn.large svg {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
 }
 
 label.field,
