@@ -69,6 +69,23 @@ body {
   font-size: 1.0625rem;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
+  /* No lone last words on a line; long Dutch compounds may break instead of overflowing. */
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* Short text blocks get evenly long lines. */
+h1,
+h2,
+h3,
+h4,
+legend,
+label,
+button,
+.btn,
+th,
+figcaption {
+  text-wrap: balance;
 }
 
 h1,
