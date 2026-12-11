@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   effect,
   inject,
@@ -16,6 +15,7 @@ import { Experiment, PREDICTION_RESULTS } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
+import { autosave } from '../../shared/autosave';
 import { ToolIntro } from '../../shared/tool-intro';
 
 type Phase = 'plan' | 'outcome';
@@ -123,7 +123,11 @@ export class ExperimentWizard {
     }
   });
 
-  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly autosave = autosave(this.experiment, {
+    save: (v) => this.store.saveExperiment(v),
+    hasContent: experimentHasContent,
+    isDraft: (x) => x.stage !== 'done',
+  });
 
   constructor() {
     effect(() => {
@@ -156,19 +160,6 @@ export class ExperimentWizard {
       }
       this.experiment.set(this.store.createExperiment({ entry, thought, challenge }));
       this.showIntro.set(!this.settings.settings().seenIntro['experiment']);
-    });
-
-    effect(() => {
-      const x = this.experiment();
-      if (!x || !experimentHasContent(x)) return;
-      clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(() => void this.persist(x), 400);
-    });
-
-    inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.saveTimer);
-      const x = this.experiment();
-      if (x && x.stage !== 'done' && experimentHasContent(x)) void this.persist(x);
     });
   }
 
@@ -217,22 +208,13 @@ export class ExperimentWizard {
   private async finish(): Promise<void> {
     const x = this.experiment();
     if (!x) return;
-    clearTimeout(this.saveTimer);
     const done: Experiment =
       this.phase() === 'plan'
         ? { ...x, stage: x.stage === 'draft' ? 'planned' : x.stage }
         : { ...x, stage: 'done', doneAt: new Date().toISOString() };
     this.experiment.set(done);
-    await this.persist(done);
+    await this.autosave.saveNow(done);
     await this.router.navigate(['/challenge/experiment', done.id], { replaceUrl: true });
-  }
-
-  private async persist(x: Experiment): Promise<void> {
-    try {
-      await this.store.saveExperiment(x);
-    } catch {
-      // Locked in the meantime; the draft stays in memory and is saved on the next change.
-    }
   }
 
   private focusHeading(): void {

@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, WritableSignal, computed, effect, inject, signal } from '@angular/core';
 import {
   Challenge,
   Circle,
@@ -15,15 +15,18 @@ import {
 } from './models';
 import { VaultService } from './storage/vault.service';
 import { SettingsService } from './settings.service';
-import { isChallenge, isCircle, isEntry, isExperiment, isMood, isStringList } from './validate';
+import {
+  RECORD_FIELDS,
+  RecordData,
+  emptyRecordData,
+  groupRecords,
+  recordKey,
+  recordKeyOf,
+  singleKey,
+} from './record-types';
 
-const ENTRY_PREFIX = 'entry:';
-const TAGS_KEY = 'tags';
-const BEHAVIOURS_KEY = 'behaviourTags';
-const CHALLENGE_PREFIX = 'challenge:';
-const CIRCLE_PREFIX = 'circle:';
-const MOOD_PREFIX = 'mood:';
-const EXPERIMENT_PREFIX = 'experiment:';
+const TAGS_KEY = singleKey('tags');
+const BEHAVIOURS_KEY = singleKey('behaviourTags');
 
 const DEFAULT_TAGS = {
   nl: ['werk', 'thuis', 'relatie', 'familie', 'sociaal', 'gezondheid'],
@@ -36,13 +39,26 @@ export class EntriesStore {
   private readonly vault = inject(VaultService);
   private readonly settings = inject(SettingsService);
 
-  private readonly _entries = signal<FiveGEntry[]>([]);
-  private readonly _challenges = signal<Challenge[]>([]);
-  private readonly _circles = signal<Circle[]>([]);
-  private readonly _moods = signal<MoodDay[]>([]);
-  private readonly _experiments = signal<Experiment[]>([]);
-  private readonly _tags = signal<string[]>([]);
-  private readonly _behaviours = signal<string[]>([]);
+  /** One signal per record type (see RECORD_TYPES). */
+  private readonly data: { [K in keyof RecordData]: WritableSignal<RecordData[K]> } = (() => {
+    const empty = emptyRecordData();
+    return {
+      entries: signal(empty.entries),
+      challenges: signal(empty.challenges),
+      circles: signal(empty.circles),
+      moods: signal(empty.moods),
+      experiments: signal(empty.experiments),
+      tags: signal(empty.tags),
+      behaviourTags: signal(empty.behaviourTags),
+    };
+  })();
+  private readonly _entries = this.data.entries;
+  private readonly _challenges = this.data.challenges;
+  private readonly _circles = this.data.circles;
+  private readonly _moods = this.data.moods;
+  private readonly _experiments = this.data.experiments;
+  private readonly _tags = this.data.tags;
+  private readonly _behaviours = this.data.behaviourTags;
   private readonly _loaded = signal(false);
 
   private readonly _invalid = signal<string[]>([]);
@@ -136,13 +152,7 @@ export class EntriesStore {
       if (this.vault.isOpen()) {
         void this.load();
       } else {
-        this._entries.set([]);
-        this._challenges.set([]);
-        this._circles.set([]);
-        this._moods.set([]);
-        this._experiments.set([]);
-        this._tags.set([]);
-        this._behaviours.set([]);
+        this.setAll(emptyRecordData());
         this._loaded.set(false);
       }
     });
@@ -188,7 +198,7 @@ export class EntriesStore {
         }),
       };
     }
-    await this.vault.write(ENTRY_PREFIX + next.id, next);
+    await this.vault.write(recordKey('entries', next), next);
     this._entries.update((list) => [...list.filter((e) => e.id !== next.id), next]);
   }
 
@@ -200,9 +210,10 @@ export class EntriesStore {
     for (const c of this.circlesFor(id)) await this.saveCircle({ ...c, entryId: null });
     for (const x of this.experimentsFor(id))
       await this.saveExperiment({ ...x, entryId: null, thoughtId: null, challengeId: null });
-    for (const c of this.challengesFor(id)) await this.vault.remove(CHALLENGE_PREFIX + c.id);
+    for (const c of this.challengesFor(id))
+      await this.vault.remove(recordKeyOf('challenges', c.id));
     this._challenges.update((list) => list.filter((c) => c.entryId !== id));
-    await this.vault.remove(ENTRY_PREFIX + id);
+    await this.vault.remove(recordKeyOf('entries', id));
     this._entries.update((list) => list.filter((e) => e.id !== id));
   }
 
@@ -236,12 +247,12 @@ export class EntriesStore {
       steps: c.steps.filter((s) => actionable.has(s.itemId)),
       updatedAt: new Date().toISOString(),
     };
-    await this.vault.write(CIRCLE_PREFIX + next.id, next);
+    await this.vault.write(recordKey('circles', next), next);
     this._circles.update((list) => [...list.filter((x) => x.id !== next.id), next]);
   }
 
   async deleteCircle(id: string): Promise<void> {
-    await this.vault.remove(CIRCLE_PREFIX + id);
+    await this.vault.remove(recordKeyOf('circles', id));
     this._circles.update((list) => list.filter((x) => x.id !== id));
   }
 
@@ -287,7 +298,7 @@ export class EntriesStore {
    */
   async saveChallenge(c: Challenge): Promise<void> {
     const next = { ...c, updatedAt: new Date().toISOString() };
-    await this.vault.write(CHALLENGE_PREFIX + next.id, next);
+    await this.vault.write(recordKey('challenges', next), next);
     this._challenges.update((list) => [...list.filter((x) => x.id !== next.id), next]);
     const entry = this.get(next.entryId);
     if (!next.incomplete && entry && !entry.scoresLocked)
@@ -305,12 +316,12 @@ export class EntriesStore {
     const c = this.getChallenge(id);
     for (const x of this.experimentsForChallenge(id))
       await this.saveExperiment({ ...x, challengeId: null });
-    await this.vault.remove(CHALLENGE_PREFIX + id);
+    await this.vault.remove(recordKeyOf('challenges', id));
     this._challenges.update((list) => list.filter((x) => x.id !== id));
     const entry = c && this.get(c.entryId);
     if (entry?.scoresLocked && !this.challengesFor(entry.id).some((x) => !x.incomplete)) {
       const unlocked = { ...entry, scoresLocked: false, updatedAt: new Date().toISOString() };
-      await this.vault.write(ENTRY_PREFIX + entry.id, unlocked);
+      await this.vault.write(recordKey('entries', unlocked), unlocked);
       this._entries.update((list) => [...list.filter((e) => e.id !== entry.id), unlocked]);
     }
   }
@@ -369,12 +380,12 @@ export class EntriesStore {
 
   async saveExperiment(x: Experiment): Promise<void> {
     const next = { ...x, updatedAt: new Date().toISOString() };
-    await this.vault.write(EXPERIMENT_PREFIX + next.id, next);
+    await this.vault.write(recordKey('experiments', next), next);
     this._experiments.update((list) => [...list.filter((e) => e.id !== next.id), next]);
   }
 
   async deleteExperiment(id: string): Promise<void> {
-    await this.vault.remove(EXPERIMENT_PREFIX + id);
+    await this.vault.remove(recordKeyOf('experiments', id));
     this._experiments.update((list) => list.filter((x) => x.id !== id));
   }
 
@@ -393,12 +404,12 @@ export class EntriesStore {
   /** One score per day: saving a day again replaces it. */
   async saveMood(day: Omit<MoodDay, 'updatedAt'>): Promise<void> {
     const saved: MoodDay = { ...day, note: day.note.trim(), updatedAt: new Date().toISOString() };
-    await this.vault.write(MOOD_PREFIX + day.date, saved);
+    await this.vault.write(recordKey('moods', saved), saved);
     this._moods.update((list) => [...list.filter((m) => m.date !== day.date), saved]);
   }
 
   async deleteMood(date: string): Promise<void> {
-    await this.vault.remove(MOOD_PREFIX + date);
+    await this.vault.remove(recordKeyOf('moods', date));
     this._moods.update((list) => list.filter((m) => m.date !== date));
   }
 
@@ -446,60 +457,29 @@ export class EntriesStore {
   }
 
   /** All user data, for backups. */
-  snapshot(): {
-    entries: FiveGEntry[];
-    challenges: Challenge[];
-    circles: Circle[];
-    moods: MoodDay[];
-    experiments: Experiment[];
-    tags: string[];
-    behaviourTags: string[];
-  } {
-    return {
-      entries: this._entries(),
-      challenges: this._challenges(),
-      circles: this._circles(),
-      moods: this._moods(),
-      experiments: this._experiments(),
-      tags: this._tags(),
-      behaviourTags: this._behaviours(),
-    };
+  snapshot(): RecordData {
+    const out = {} as Record<keyof RecordData, unknown>;
+    for (const field of RECORD_FIELDS) out[field] = this.data[field]();
+    return out as RecordData;
+  }
+
+  private setAll(d: RecordData): void {
+    for (const field of RECORD_FIELDS) (this.data[field] as WritableSignal<unknown>).set(d[field]);
   }
 
   private async load(): Promise<void> {
-    const all = await this.vault.readAll();
-    const entries: FiveGEntry[] = [];
-    const challenges: Challenge[] = [];
-    const circles: Circle[] = [];
-    const moods: MoodDay[] = [];
-    const experiments: Experiment[] = [];
-    const invalid: string[] = [];
-    const take = <T>(list: T[], k: string, v: unknown, ok: (v: unknown) => v is T) =>
-      ok(v) ? list.push(v) : invalid.push(k);
-    for (const [k, v] of all) {
-      if (k.startsWith(ENTRY_PREFIX)) take(entries, k, v, isEntry);
-      else if (k.startsWith(CHALLENGE_PREFIX)) take(challenges, k, v, isChallenge);
-      else if (k.startsWith(CIRCLE_PREFIX)) take(circles, k, v, isCircle);
-      else if (k.startsWith(MOOD_PREFIX)) take(moods, k, v, isMood);
-      else if (k.startsWith(EXPERIMENT_PREFIX)) take(experiments, k, v, isExperiment);
-    }
-    for (const k of [TAGS_KEY, BEHAVIOURS_KEY]) {
-      if (all.has(k) && !isStringList(all.get(k))) {
-        invalid.push(k);
-        all.delete(k);
-      }
-    }
+    const { data, invalid } = groupRecords(await this.vault.readAll());
     this._invalid.set(invalid);
-    const behaviours = all.get(BEHAVIOURS_KEY) as string[] | undefined;
-    if (!behaviours && !this.unreadable().includes(BEHAVIOURS_KEY))
+    const entries = data.entries ?? [];
+    const { tags, behaviourTags } = data;
+    if (!behaviourTags && !this.unreadable().includes(BEHAVIOURS_KEY))
       await this.migrateBehaviours(entries);
-    else this._behaviours.set(behaviours ?? []);
+    else this._behaviours.set(behaviourTags ?? []);
     this._entries.set(entries);
-    this._challenges.set(challenges);
-    this._circles.set(circles);
-    this._moods.set(moods);
-    this._experiments.set(experiments);
-    const tags = all.get(TAGS_KEY) as string[] | undefined;
+    this._challenges.set(data.challenges ?? []);
+    this._circles.set(data.circles ?? []);
+    this._moods.set(data.moods ?? []);
+    this._experiments.set(data.experiments ?? []);
     if (tags) {
       this._tags.set(tags);
     } else if (this.unreadable().includes(TAGS_KEY)) {
@@ -525,7 +505,7 @@ export class EntriesStore {
       });
       if (tags.some((t, k) => t !== e.behaviourTags[k])) {
         entries[i] = { ...e, behaviourTags: tags };
-        await this.vault.write(ENTRY_PREFIX + e.id, entries[i]);
+        await this.vault.write(recordKey('entries', entries[i]), entries[i]);
       }
     }
   }
@@ -533,12 +513,4 @@ export class EntriesStore {
 
 export type LabelKind = 'situation' | 'behaviour';
 
-export {
-  BEHAVIOURS_KEY,
-  CHALLENGE_PREFIX,
-  CIRCLE_PREFIX,
-  ENTRY_PREFIX,
-  EXPERIMENT_PREFIX,
-  MOOD_PREFIX,
-  TAGS_KEY,
-};
+export { BEHAVIOURS_KEY, TAGS_KEY };
