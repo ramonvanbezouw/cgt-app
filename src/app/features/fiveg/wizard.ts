@@ -30,7 +30,15 @@ import { flushBeforeLock } from '../../shared/flush-before-lock';
 
 type Step = 'event' | 'thoughts' | 'feelings' | 'behaviour' | 'consequences';
 const FULL: Step[] = ['event', 'thoughts', 'feelings', 'behaviour', 'consequences'];
-const QUICK: Step[] = ['event', 'feelings'];
+
+/** Finishing a record later picks up at the first step that is still empty. */
+function firstOpenStep(e: FiveGEntry): number {
+  if (!e.event.trim()) return 0;
+  if (!e.thoughts.some((t) => t.text.trim())) return 1;
+  if (!Object.values(e.emotions).some((v) => v > 0)) return 2;
+  if (!e.behaviour.trim()) return 3;
+  return 4;
+}
 
 /**
  * New record: one G per screen. Drafts are saved automatically while typing, so nothing is lost
@@ -70,15 +78,21 @@ const QUICK: Step[] = ['event', 'feelings'];
     .hint {
       color: var(--soft);
     }
+    .icon-only {
+      flex: none;
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
     .foot {
       position: sticky;
       bottom: 0;
+      margin-top: 1.5rem;
       display: flex;
       gap: 0.5rem;
       justify-content: space-between;
       background: var(--bg);
       padding: 0.75rem 0 max(0.75rem, env(safe-area-inset-bottom));
-      margin-top: 1.5rem;
     }
     .foot .btn.primary {
       flex: 1;
@@ -90,13 +104,12 @@ export class Wizard {
   private readonly router = inject(Router);
   private readonly settings = inject(SettingsService);
 
-  readonly mode = input<'full' | 'quick'>('full');
   readonly id = input<string>();
 
   protected readonly entry = signal<FiveGEntry | null>(null);
   protected readonly stepIndex = signal(0);
   protected readonly showIntro = signal(!this.settings.settings().seenIntro['fiveG']);
-  protected readonly steps = computed(() => (this.mode() === 'quick' ? QUICK : FULL));
+  protected readonly steps = computed(() => FULL);
   protected readonly step = computed(() => this.steps()[this.stepIndex()]);
   protected readonly isLast = computed(() => this.stepIndex() === this.steps().length - 1);
   protected readonly canNext = computed(() => {
@@ -105,6 +118,12 @@ export class Wizard {
     if (this.step() === 'event') return !!e.event.trim();
     if (this.step() === 'consequences') return !!e.consequenceShort.trim();
     return true;
+  });
+
+  /** Stop after any step once the event is written down; the rest waits under "Nog afmaken". */
+  protected readonly canLater = computed(() => {
+    const e = this.entry();
+    return !!e && !this.isLast() && this.stepIndex() > 0 && !!e.event.trim();
   });
 
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -120,6 +139,7 @@ export class Wizard {
         return;
       }
       this.entry.set(existing ? structuredClone(existing) : this.store.create());
+      if (existing) this.stepIndex.set(firstOpenStep(existing));
     });
 
     // Autosave drafts shortly after each change.
@@ -171,11 +191,21 @@ export class Wizard {
     await this.router.navigate(['/']);
   }
 
+  protected async later(): Promise<void> {
+    const e = this.entry();
+    if (!e) return;
+    clearTimeout(this.saveTimer);
+    const draft: FiveGEntry = { ...e, incomplete: true };
+    this.entry.set(draft);
+    await this.persist(draft);
+    await this.router.navigate(['/5g', draft.id], { replaceUrl: true });
+  }
+
   private async finish(): Promise<void> {
     const e = this.entry();
     if (!e) return;
     clearTimeout(this.saveTimer);
-    const done: FiveGEntry = { ...e, incomplete: this.mode() === 'quick' ? true : !isComplete(e) };
+    const done: FiveGEntry = { ...e, incomplete: !isComplete(e) };
     this.entry.set(done);
     await this.persist(done);
     await this.router.navigate(['/5g', done.id], { replaceUrl: true });

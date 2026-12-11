@@ -36,8 +36,6 @@
   },
   "home": {
     "newEntry": "Nieuw 5G-schema",
-    "newEntryShort": "Nieuw 5G",
-    "quickNote": "Snel noteren",
     "last7Days": "Afgelopen 7 dagen",
     "entryCount": "{{count}} schema's",
     "entryCountOne": "1 schema",
@@ -69,6 +67,7 @@
     "noResults": "Geen schema's gevonden met deze filters.",
     "incomplete": "Nog afmaken",
     "stepOf": "Stap {{step}} van {{total}}",
+    "later": "Later afmaken",
     "finish": "Afronden",
     "summary": "Overzicht",
     "steps": {
@@ -112,10 +111,6 @@
         "shortPlaceholder": "Bijvoorbeeld: even opgelucht",
         "longPlaceholder": "Bijvoorbeeld: meer piekeren over het gesprek"
       }
-    },
-    "quick": {
-      "title": "Snel noteren",
-      "hint": "Schrijf alleen op wat er gebeurde en hoe je je voelde. De rest maak je later af."
     },
     "detail": {
       "confirmDelete": "Dit schema verwijderen? Dit kan niet ongedaan worden gemaakt.",

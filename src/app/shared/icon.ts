@@ -40,7 +40,6 @@ import {
   Timer,
   Trash2,
   X,
-  Zap,
 } from 'lucide';
 
 /**
@@ -77,7 +76,6 @@ const ICONS: Record<string, IconNode> = {
   close: X,
   share: Share,
   help: CircleHelp,
-  quick: Zap,
   search: Search,
   list: List,
 };

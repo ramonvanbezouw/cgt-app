@@ -21,20 +21,12 @@
 
     <div class="row head">
       <h1 tabindex="-1" style="flex: 1">
-        @if (mode() === 'quick' && stepIndex() === 0) {
-          {{ 'fiveG.quick.title' | transloco }}
-        } @else {
-          {{ 'fiveG.steps.' + step() + '.title' | transloco }}
-        }
+        {{ 'fiveG.steps.' + step() + '.title' | transloco }}
       </h1>
       <app-help-toggle [text]="'fiveG.steps.' + step() + '.help' | transloco" />
     </div>
     <p class="hint">
-      @if (mode() === 'quick' && stepIndex() === 0) {
-        {{ 'fiveG.quick.hint' | transloco }}
-      } @else {
-        {{ 'fiveG.steps.' + step() + '.hint' | transloco }}
-      }
+      {{ 'fiveG.steps.' + step() + '.hint' | transloco }}
     </p>
 
     @switch (step()) {
@@ -60,7 +52,19 @@
     }
 
     <div class="foot">
-      <button type="button" class="btn" (click)="back()">{{ 'common.back' | transloco }}</button>
+      <button
+        type="button"
+        class="btn icon-only"
+        [attr.aria-label]="'common.back' | transloco"
+        (click)="back()"
+      >
+        <app-icon name="back" />
+      </button>
+      @if (canLater()) {
+        <button type="button" class="btn" (click)="later()">
+          {{ 'fiveG.later' | transloco }}
+        </button>
+      }
       <button type="button" class="btn primary" [disabled]="!canNext()" (click)="next()">
         {{ (isLast() ? 'fiveG.finish' : 'common.next') | transloco }}
       </button>

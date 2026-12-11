@@ -30,7 +30,6 @@ export class App {
   /** Each tab, and the url prefixes that belong to it (records and challenges sit under Gedachten). */
   protected readonly tabs = [
     { path: '/', label: 'nav.home', icon: 'home', match: [] as string[] },
-    { path: '/mood', label: 'nav.diary', icon: 'mood', match: ['/mood'] },
     {
       path: '/thoughts',
       label: 'nav.thoughts',
@@ -38,6 +37,7 @@ export class App {
       match: ['/thoughts', '/5g', '/challenge'],
     },
     { path: '/circle', label: 'nav.circle', icon: 'circle', match: ['/circle'] },
+    { path: '/mood', label: 'nav.diary', icon: 'mood', match: ['/mood'] },
   ];
 
   private readonly url = toSignal(

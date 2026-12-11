@@ -34,7 +34,7 @@ export interface FiveGEntry {
   behaviourTags: string[];
   consequenceShort: string;
   consequenceLong: string;
-  /** True while the entry is a draft or a quick note that still needs finishing. */
+  /** True while the entry is a draft that still needs finishing. */
   incomplete: boolean;
   /** Set once one of the thoughts has been challenged; locks the original scores. */
   scoresLocked: boolean;

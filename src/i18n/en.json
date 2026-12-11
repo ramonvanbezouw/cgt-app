@@ -36,8 +36,6 @@
   },
   "home": {
     "newEntry": "New thought record",
-    "newEntryShort": "New record",
-    "quickNote": "Quick note",
     "last7Days": "Last 7 days",
     "entryCount": "{{count}} records",
     "entryCountOne": "1 record",
@@ -69,6 +67,7 @@
     "noResults": "No records match these filters.",
     "incomplete": "To finish",
     "stepOf": "Step {{step}} of {{total}}",
+    "later": "Finish later",
     "finish": "Finish",
     "summary": "Summary",
     "steps": {
@@ -112,10 +111,6 @@
         "shortPlaceholder": "For example: briefly relieved",
         "longPlaceholder": "For example: more worrying about the conversation"
       }
-    },
-    "quick": {
-      "title": "Quick note",
-      "hint": "Only write down what happened and how you felt. You can finish the rest later."
     },
     "detail": {
       "confirmDelete": "Delete this record? This cannot be undone.",
