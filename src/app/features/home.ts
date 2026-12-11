@@ -4,6 +4,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../core/entries.store';
 import { EmotionScores, strongestEmotion } from '../core/models';
 import { SettingsService } from '../core/settings.service';
+import { AppMark } from '../shared/app-mark';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
 import { localDayKey } from './dates';
@@ -24,7 +25,7 @@ interface WeekEntry {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslocoPipe, Icon, InstallHint, MiniPetal],
+  imports: [RouterLink, TranslocoPipe, AppMark, Icon, InstallHint, MiniPetal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css',
