@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ENTRY_PREFIX, EntriesStore, TAGS_KEY } from './entries.store';
+import { EntriesStore, TAGS_KEY } from './entries.store';
+import { recordKeyOf } from './record-types';
+
+const ENTRY_PREFIX = recordKeyOf('entries', '');
 import { idbClearAll } from './storage/idb';
 import { VaultService } from './storage/vault.service';
 
