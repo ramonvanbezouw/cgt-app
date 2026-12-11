@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import {
   CalendarHeart,
+  Pin,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -58,6 +59,7 @@ const ICONS: Record<string, IconNode> = {
   trail: Route,
   helpNeeded: HeartHandshake,
   pin: LockKeyhole,
+  pinned: Pin,
   autoLock: Timer,
   backup: HardDriveDownload,
   restore: HardDriveUpload,

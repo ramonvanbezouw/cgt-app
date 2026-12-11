@@ -25,9 +25,6 @@ import { buildReminderIcs } from './reminder';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.html',
   styles: `
-    .warn {
-      border-left: 4px solid var(--acc);
-    }
     .tags {
       list-style: none;
       padding: 0;

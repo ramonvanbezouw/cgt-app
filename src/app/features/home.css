@@ -94,7 +94,15 @@
   display: block;
   text-decoration: none;
   color: var(--ink);
-  border-left: 4px solid var(--acc);
+}
+.pinned-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  --icon-size: 14px;
+}
+.pinned-label app-icon {
+  color: var(--acc);
 }
 .pinned-text {
   display: block;
