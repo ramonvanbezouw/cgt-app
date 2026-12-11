@@ -7,33 +7,37 @@
   </div>
 }
 
-@switch (vault.state()) {
-  @case ('locked') {
-    <app-lock />
-  }
-  @case ('open') {
-    @if (!settings.settings().onboarded) {
-      <app-welcome />
-    } @else {
-      <a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">{{
-        'a11y.skip' | transloco
-      }}</a>
-      <main id="main" #main tabindex="-1">
-        <router-outlet />
-      </main>
-      @if (!fullscreen()) {
-        <nav class="tabs" [attr.aria-label]="'app.name' | transloco">
-          @for (t of tabs; track t.path) {
-            <a
-              [routerLink]="t.path"
-              [class.active]="isActive(t)"
-              [attr.aria-current]="isActive(t) ? 'page' : null"
-            >
-              <app-icon [name]="t.icon" />
-              <span>{{ t.label | transloco }}</span>
-            </a>
-          }
-        </nav>
+@if (storageProblem(); as problem) {
+  <app-storage-notice [problem]="problem" />
+} @else {
+  @switch (vault.state()) {
+    @case ('locked') {
+      <app-lock />
+    }
+    @case ('open') {
+      @if (!settings.settings().onboarded) {
+        <app-welcome />
+      } @else {
+        <a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">{{
+          'a11y.skip' | transloco
+        }}</a>
+        <main id="main" #main tabindex="-1">
+          <router-outlet />
+        </main>
+        @if (!fullscreen()) {
+          <nav class="tabs" [attr.aria-label]="'app.name' | transloco">
+            @for (t of tabs; track t.path) {
+              <a
+                [routerLink]="t.path"
+                [class.active]="isActive(t)"
+                [attr.aria-current]="isActive(t) ? 'page' : null"
+              >
+                <app-icon [name]="t.icon" />
+                <span>{{ t.label | transloco }}</span>
+              </a>
+            }
+          </nav>
+        }
       }
     }
   }

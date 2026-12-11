@@ -235,6 +235,25 @@
     "ready": "Nieuwe versie beschikbaar.",
     "apply": "Bijwerken"
   },
+  "storage": {
+    "reload": "Opnieuw laden",
+    "blocked": {
+      "title": "Cogito is nog open in een ander venster",
+      "body": "Sluit Cogito in je andere tabbladen of vensters. Daarna gaat het hier vanzelf verder."
+    },
+    "closed": {
+      "title": "Cogito is bijgewerkt in een ander venster",
+      "body": "Wat je hier deed is bewaard. Laad opnieuw om verder te gaan."
+    },
+    "newer": {
+      "title": "Je gegevens zijn van een nieuwere versie",
+      "body": "Ergens is al een nieuwere versie van Cogito gebruikt. Laad opnieuw om die te krijgen. Er gaat niets verloren."
+    },
+    "failed": {
+      "title": "Cogito kan je gegevens nu niet openen",
+      "body": "Dit gebeurt soms in een privévenster, of als de browser opslag blokkeert. Er is niets gewist."
+    }
+  },
   "a11y": {
     "skip": "Naar inhoud",
     "radar": "Gevoelens: {{list}}",

@@ -1,6 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { SettingsService } from '../settings.service';
-import { idbClearAll, idbCommit, idbDelete, idbEntries, idbGet, idbPut } from './idb';
+import {
+  idbClearAll,
+  idbCommit,
+  idbDelete,
+  idbEntries,
+  idbGet,
+  idbPut,
+  onBeforeStorageClose,
+  track,
+} from './idb';
 import {
   KeyParams,
   Sealed,
@@ -80,6 +89,11 @@ export class VaultService {
 
   private readonly beforeLock = new Set<() => void>();
 
+  constructor() {
+    // When another tab upgrades the database, save open drafts before this tab lets go of it.
+    onBeforeStorageClose(() => this.runFlushes());
+  }
+
   async init(): Promise<void> {
     const meta = await idbGet<LockMeta>('kv', LOCK_KEY);
     this._hasPin.set(!!meta);
@@ -122,17 +136,21 @@ export class VaultService {
   lock(reason: LockReason = 'background'): void {
     if (!this._hasPin()) return;
     // Flushes start their writes synchronously, so they still pick up the key cleared below.
-    for (const flush of this.beforeLock) {
-      try {
-        flush();
-      } catch {
-        // A failing flush must never keep the app from locking.
-      }
-    }
+    this.runFlushes();
     this.lockReason.set(reason);
     this.key = null;
     this.dropKept();
     this._state.set('locked');
+  }
+
+  private runFlushes(): void {
+    for (const flush of this.beforeLock) {
+      try {
+        flush();
+      } catch {
+        // A failing flush must never keep the app from locking or letting go.
+      }
+    }
   }
 
   /**
@@ -165,7 +183,9 @@ export class VaultService {
 
   async write(id: string, value: unknown): Promise<void> {
     this.assertOpen();
-    await idbPut('records', id, this.key ? await seal(this.key, value) : value);
+    const key = this.key;
+    // Tracked from the start, encryption included, so a closing tab waits for the whole write.
+    await track((async () => idbPut('records', id, key ? await seal(key, value) : value))());
   }
 
   async remove(id: string): Promise<void> {

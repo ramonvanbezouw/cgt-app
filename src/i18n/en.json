@@ -235,6 +235,25 @@
     "ready": "New version available.",
     "apply": "Update"
   },
+  "storage": {
+    "reload": "Reload",
+    "blocked": {
+      "title": "Cogito is still open in another window",
+      "body": "Close Cogito in your other tabs or windows. It will carry on here by itself."
+    },
+    "closed": {
+      "title": "Cogito was updated in another window",
+      "body": "What you did here is saved. Reload to carry on."
+    },
+    "newer": {
+      "title": "Your data is from a newer version",
+      "body": "A newer version of Cogito has already been used. Reload to get it. Nothing will be lost."
+    },
+    "failed": {
+      "title": "Cogito can't open your data right now",
+      "body": "This sometimes happens in a private window, or when the browser blocks storage. Nothing was deleted."
+    }
+  },
   "a11y": {
     "skip": "Skip to content",
     "radar": "Feelings: {{list}}",

@@ -534,6 +534,48 @@ test('locking right after typing keeps the last words of a draft', async ({ page
   await expect(page.getByText('Typed just before')).toBeVisible();
 });
 
+test('lets go of the data, draft saved, when a newer version opens in another tab', async ({
+  page,
+  context,
+}) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page
+    .getByRole('textbox', { name: 'Situation', exact: true })
+    .fill('Typed before the upgrade');
+
+  // Another tab opens the database at a higher version, as a newer app would.
+  const other = await context.newPage();
+  await other.goto('./favicon.svg');
+  const saved = await other.evaluate(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        const req = indexedDB.open('cogito', 2);
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const get = req.result.transaction('records').objectStore('records').getAll();
+          get.onsuccess = () => {
+            req.result.close();
+            resolve(JSON.stringify(get.result));
+          };
+        };
+      }),
+  );
+  expect(saved).toContain('Typed before the upgrade');
+
+  await expect(
+    page.getByRole('heading', { name: 'Cogito was updated in another window' }),
+  ).toBeVisible();
+  await expectAccessible(page);
+
+  // This copy is now older than the data, so it says so instead of starting.
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Your data is from a newer version' }),
+  ).toBeVisible();
+});
+
 test('offers a dismissible hint to add the app to the home screen', async ({ page }) => {
   await startApp(page);
   const hint = page.getByRole('complementary', { name: 'Add Cogito to your home screen' });

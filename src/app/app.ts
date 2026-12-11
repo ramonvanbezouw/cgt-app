@@ -5,15 +5,17 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 import { AutoLockService } from './core/lock.service';
 import { SettingsService } from './core/settings.service';
+import { storageProblem } from './core/storage/idb';
 import { VaultService } from './core/storage/vault.service';
 import { UpdateService } from './core/update.service';
 import { LockScreen } from './features/lock';
+import { StorageNotice } from './features/storage-notice';
 import { Welcome } from './features/welcome';
 import { Icon } from './shared/icon';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, TranslocoPipe, Icon, LockScreen, Welcome],
+  imports: [RouterOutlet, RouterLink, TranslocoPipe, Icon, LockScreen, StorageNotice, Welcome],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -22,6 +24,7 @@ export class App {
   protected readonly vault = inject(VaultService);
   protected readonly settings = inject(SettingsService);
   protected readonly update = inject(UpdateService);
+  protected readonly storageProblem = storageProblem;
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
   private readonly i18n = inject(TranslocoService);

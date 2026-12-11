@@ -12,6 +12,7 @@ import { provideEchartsCore } from 'ngx-echarts';
 import { routes } from './app.routes';
 import { BundledTranslationLoader } from './core/i18n';
 import { SettingsService } from './core/settings.service';
+import { storageReady } from './core/storage/idb';
 import { VaultService } from './core/storage/vault.service';
 
 export const appConfig: ApplicationConfig = {
@@ -39,6 +40,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       const settings = inject(SettingsService);
       const vault = inject(VaultService);
+      // When the database can't be used, the app shows why instead of starting.
+      if (!(await storageReady())) return;
       await settings.load();
       await vault.init();
       // Ask the browser not to evict our data under storage pressure.
