@@ -635,6 +635,7 @@
     "prediction": "Prediction: {{text}}",
     "result": "came true:",
     "notYet": "Not filled in yet",
+    "finishRecord": "Finish the record",
     "openRecord": "Open the record",
     "stepDone": "done",
     "stepOpen": "not yet",

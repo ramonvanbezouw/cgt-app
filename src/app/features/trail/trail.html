@@ -36,11 +36,6 @@
               <app-mini-petal [scores]="e.emotions" [size]="56" />
               <app-icon name="next" class="chev" />
             </button>
-            @if (e.incomplete) {
-              <a class="btn next" [routerLink]="['/5g', e.id, 'complete']">{{
-                'fiveG.detail.complete' | transloco
-              }}</a>
-            }
             <div id="t-record-body" [hidden]="!open()">
               <dl>
                 <dt>{{ 'fiveG.steps.event.title' | transloco }}</dt>
@@ -57,9 +52,15 @@
                   <dd>{{ e.consequenceLong }}</dd>
                 }
               </dl>
-              <a class="open-record small" [routerLink]="['/5g', e.id]">{{
-                'trail.openRecord' | transloco
-              }}</a>
+              @if (e.incomplete) {
+                <a class="open-record small" [routerLink]="['/5g', e.id, 'complete']">{{
+                  'trail.finishRecord' | transloco
+                }}</a>
+              } @else {
+                <a class="open-record small" [routerLink]="['/5g', e.id]">{{
+                  'trail.openRecord' | transloco
+                }}</a>
+              }
             </div>
             <app-circle-links class="circles" [entryId]="e.id" />
           </section>
