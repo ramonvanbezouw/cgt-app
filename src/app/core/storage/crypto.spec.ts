@@ -1,11 +1,14 @@
 import {
   checkVerifier,
   deriveKey,
+  deriveKeyBits,
+  importKey,
   isSealed,
   makeVerifier,
   newKeyParams,
   open,
   seal,
+  xorBytes,
 } from './crypto';
 
 describe('crypto', () => {
@@ -35,5 +38,13 @@ describe('crypto', () => {
     const a = await seal(key, 'same');
     const b = await seal(key, 'same');
     expect(a).not.toEqual(b);
+  });
+
+  it('gives the same key from raw bits, also after splitting and joining them', async () => {
+    const sealed = await seal(await deriveKey('1234', params), 'gedachte');
+    const bits = await deriveKeyBits('1234', params);
+    const pad = crypto.getRandomValues(new Uint8Array(bits.length));
+    const joined = xorBytes(xorBytes(bits, pad), pad);
+    expect(await open(await importKey(joined), sealed)).toBe('gedachte');
   });
 });

@@ -186,6 +186,7 @@
     "autoLock": "Lock after",
     "autoLockNow": "Immediately",
     "autoLockMin": "{{n}} min",
+    "autoLockRefresh": "Refresh the page within this time and Cogito stays open.",
     "tags": "Situations",
     "tagsHint": "Labels for the situations in your records.",
     "renameTag": "Rename",

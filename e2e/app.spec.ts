@@ -102,6 +102,12 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
 
+  // A refresh within the auto-lock time stays unlocked.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+
+  // A new tab (no sessionStorage) starts locked.
+  await page.evaluate(() => sessionStorage.clear());
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
   await expectAccessible(page);
@@ -111,9 +117,14 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await page.getByLabel('Pincode or password').fill('2468');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
-  // After an update the lock screen says so, instead of looking like a random lock.
-  await page.evaluate(() => sessionStorage.setItem('cogito.updated', '1'));
+  // After an update that still locks (auto-lock time passed), the lock screen says so.
+  await page.evaluate(() => {
+    sessionStorage.removeItem('cogito.keptPad');
+    sessionStorage.setItem('cogito.updated', '1');
+  });
   await page.reload();
   await expect(page.getByText('Cogito has just been updated.', { exact: false })).toBeVisible();
   await expectAccessible(page);
@@ -172,7 +183,9 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Finish' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Challenge', exact: true, level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Challenge', exact: true, level: 1 }),
+  ).toBeVisible();
   await expect(page.getByText('I am prepared and can handle a mistake')).toBeVisible();
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Pin to overview' }).click();

@@ -186,6 +186,7 @@
     "autoLock": "Vergrendelen na",
     "autoLockNow": "Direct",
     "autoLockMin": "{{n}} min",
+    "autoLockRefresh": "Vernieuw je de pagina binnen deze tijd, dan blijft Cogito open.",
     "tags": "Situaties",
     "tagsHint": "Labels voor de situaties in je schema's.",
     "renameTag": "Naam wijzigen",

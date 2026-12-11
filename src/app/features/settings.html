@@ -149,6 +149,9 @@
             </button>
           }
         </div>
+        @if (settings.settings().autoLockMinutes > 0) {
+          <p class="small muted">{{ 'settings.autoLockRefresh' | transloco }}</p>
+        }
       </div>
     }
   </section>

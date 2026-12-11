@@ -37,16 +37,38 @@ export function newKeyParams(iterations = DEFAULT_ITERATIONS): KeyParams {
 }
 
 export async function deriveKey(secret: string, params: KeyParams): Promise<CryptoKey> {
+  return importKey(await deriveKeyBits(secret, params));
+}
+
+/**
+ * The raw 256 key bits behind `deriveKey` (PBKDF2 gives the same bits either way). Only used to
+ * keep a split copy of the key for a page refresh; see VaultService.
+ */
+export async function deriveKeyBits(
+  secret: string,
+  params: KeyParams,
+): Promise<Uint8Array<ArrayBuffer>> {
   const base = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, [
-    'deriveKey',
+    'deriveBits',
   ]);
-  return crypto.subtle.deriveKey(
+  const bits = await crypto.subtle.deriveBits(
     { name: 'PBKDF2', salt: fromB64(params.salt), iterations: params.iterations, hash: 'SHA-256' },
     base,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt'],
+    256,
   );
+  return new Uint8Array(bits);
+}
+
+/** Turns raw key bits into a non-extractable AES-GCM key. */
+export function importKey(bits: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
+  return crypto.subtle.importKey('raw', bits, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+
+/** XOR of two equally long byte arrays: splits a key into two halves that are useless alone. */
+export function xorBytes(a: Uint8Array, b: Uint8Array): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(a.length);
+  for (let i = 0; i < a.length; i++) out[i] = a[i] ^ b[i];
+  return out;
 }
 
 export async function seal(key: CryptoKey, value: unknown): Promise<Sealed> {
