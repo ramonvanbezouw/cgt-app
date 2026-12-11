@@ -424,3 +424,7 @@ input[type='range'] {
   min-width: 4.4rem;
   --icon-size: 20px;
 }
+.field > .field-hint {
+  display: block;
+  margin-top: 0.35rem;
+}
