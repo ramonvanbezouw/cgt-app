@@ -228,8 +228,9 @@
       "title": "Mijn stappen",
       "hint": "CGT gaat in stappen die op elkaar voortbouwen. Kies hoe ver je nu bent, bijvoorbeeld als je behandelaar een nieuwe stap introduceert. Wat je al hebt gemaakt, blijft altijd bewaard en zichtbaar.",
       "record": "Registreren",
-      "challenge": "+ Gedachten uitdagen",
-      "experiment": "+ Gedragsexperimenten"
+      "challenge": "+ Gedachten uitdagen",
+      "experiment": "+ Experimenten",
+      "core": "+ Kernovertuigingen"
     }
   },
   "update": {

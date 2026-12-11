@@ -228,8 +228,9 @@
       "title": "My steps",
       "hint": "CBT goes in steps that build on each other. Choose how far along you are, for example when your therapist introduces a new step. What you already made is always kept and stays visible.",
       "record": "Recording",
-      "challenge": "+ Challenging thoughts",
-      "experiment": "+ Behavioural experiments"
+      "challenge": "+ Challenging thoughts",
+      "experiment": "+ Experiments",
+      "core": "+ Core beliefs"
     }
   },
   "update": {

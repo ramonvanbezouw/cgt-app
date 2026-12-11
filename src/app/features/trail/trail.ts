@@ -207,9 +207,9 @@ export class TrailPage {
     return this.store.arrows().filter((a) => a.entryId === id && a.thoughtId === thoughtId);
   });
 
-  /** The downward arrow starts from a thought in a record, once challenging is switched on. */
+  /** The downward arrow starts from a thought in a record, when core beliefs are in My steps. */
   protected canArrow(t: Trail): boolean {
-    return !!t.entry && !!t.thought && this.settings.challengeOn();
+    return !!t.entry && !!t.thought && this.settings.coreOn();
   }
 
   /** Where "test this thought" starts: from the challenge when there is a finished one. */

@@ -136,7 +136,7 @@ export type Language = 'en' | 'nl';
 
 /** Non-sensitive preferences, stored unencrypted so they work before unlocking. */
 /** The CBT steps in order; each phase includes the ones before it. */
-export const PHASES = ['record', 'challenge', 'experiment'] as const;
+export const PHASES = ['record', 'challenge', 'experiment', 'core'] as const;
 export type Phase = (typeof PHASES)[number];
 
 export interface Settings {
@@ -151,7 +151,7 @@ export interface Settings {
   installHintDismissed?: boolean;
   /**
    * How far along the CBT steps the user works: only recording, plus challenging, plus
-   * experiments. Each builds on the one before; a therapist introduces them when the time is
+   * experiments, plus core beliefs (downward arrow). Each builds on the one before; a therapist introduces them when the time is
    * right. Missing means everything.
    */
   phase?: Phase;

@@ -719,4 +719,13 @@ test('goes down a thought layer by layer to what lies underneath', async ({ page
   await page.getByRole('link', { name: 'Back' }).click();
   await expect(page.getByRole('link', { name: 'Downward arrow' })).toBeVisible();
   await expect(page.getByText('I am not good enough')).toBeVisible();
+  // Core beliefs are the last of My steps: one step back hides the start, not what was made.
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: '+ Experiments' }).check();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'Trail: I will mess it up' }).click();
+  await expect(page.getByRole('link', { name: 'Downward arrow' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Look at what lies underneath' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Test this thought' })).toBeVisible();
 });

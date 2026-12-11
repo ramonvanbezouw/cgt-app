@@ -159,9 +159,11 @@
                   }
                 </p>
                 @if (a.incomplete) {
-                  <a class="btn next" [routerLink]="['/arrow', a.id, 'continue']">{{
-                    'arrow.continue' | transloco
-                  }}</a>
+                  @if (settings.coreOn()) {
+                    <a class="btn next" [routerLink]="['/arrow', a.id, 'continue']">{{
+                      'arrow.continue' | transloco
+                    }}</a>
+                  }
                 } @else {
                   <p class="detail">
                     <span class="detail-label">{{ 'arrow.underneath' | transloco }}</span>{{
