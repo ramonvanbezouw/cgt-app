@@ -2,12 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { idbClearAll, idbEntries, idbGet, idbPut } from './idb';
 import { isSealed } from './crypto';
 import { UPDATED_FLAG, VaultService } from './vault.service';
+import { SettingsService } from '../settings.service';
+
+/** A fresh VaultService, as after a page reload. */
+async function reload(): Promise<VaultService> {
+  const v = TestBed.runInInjectionContext(() => new VaultService());
+  await v.init();
+  return v;
+}
+
+const PAD = 'cogito.keptPad';
 
 describe('VaultService', () => {
   let vault: VaultService;
 
   beforeEach(async () => {
     await idbClearAll();
+    sessionStorage.clear();
+    await TestBed.inject(SettingsService).reset();
     vault = TestBed.inject(VaultService);
     await vault.init();
   });
@@ -35,6 +47,7 @@ describe('VaultService', () => {
 
   it('remembers why it locked: on start, after an update, or after time in the background', async () => {
     await vault.setPin('2468');
+    vault.lock();
     await vault.init();
     expect(vault.lockReason()).toBe('start');
 
@@ -123,5 +136,77 @@ describe('VaultService', () => {
     expect([...(await vault.readAll())]).toEqual([['old', 1]]);
     expect(vault.importUndoAt()).toBeNull();
     expect(await vault.undoImport()).toBe(false);
+  });
+
+  describe('after a page refresh', () => {
+    it('stays unlocked within the auto-lock time, in the same tab', async () => {
+      await vault.write('a', 'x');
+      await vault.setPin('2468');
+      vault.lock();
+      expect(await vault.unlock('2468')).toBe(true);
+
+      const next = await reload();
+      expect(next.state()).toBe('open');
+      expect(await next.read('a')).toBe('x');
+    }, 30_000);
+
+    it('never stores the key itself, only two halves that are useless alone', async () => {
+      await vault.setPin('2468');
+      const kept = await idbGet<{ masked: string }>('kv', 'keptKey');
+      const pad = JSON.parse(sessionStorage.getItem(PAD)!) as { pad: string };
+      expect(kept!.masked).not.toEqual(pad.pad);
+      expect(JSON.stringify(kept)).not.toContain(pad.pad);
+    }, 30_000);
+
+    it('locks once the auto-lock time has passed since the app was last seen', async () => {
+      await vault.setPin('2468');
+      const pad = JSON.parse(sessionStorage.getItem(PAD)!);
+      sessionStorage.setItem(PAD, JSON.stringify({ ...pad, seen: Date.now() - 61_000 }));
+
+      const next = await reload();
+      expect(next.state()).toBe('locked');
+      expect(next.lockReason()).toBe('start');
+      expect(sessionStorage.getItem(PAD)).toBeNull();
+      expect(await idbGet('kv', 'keptKey')).toBeUndefined();
+    }, 30_000);
+
+    it('locks in a new tab or after closing, and deletes the half left behind', async () => {
+      await vault.setPin('2468');
+      sessionStorage.clear();
+
+      const next = await reload();
+      expect(next.state()).toBe('locked');
+      await new Promise((r) => setTimeout(r, 20));
+      expect(await idbGet('kv', 'keptKey')).toBeUndefined();
+    }, 30_000);
+
+    it('keeps nothing when auto-lock is set to immediately', async () => {
+      await TestBed.inject(SettingsService).update({ autoLockMinutes: 0 });
+      await vault.setPin('2468');
+      expect(sessionStorage.getItem(PAD)).toBeNull();
+      expect(await idbGet('kv', 'keptKey')).toBeUndefined();
+      expect((await reload()).state()).toBe('locked');
+    }, 30_000);
+
+    it('forgets the kept key on lock and when the pincode is removed', async () => {
+      await vault.setPin('2468');
+      vault.lock();
+      await new Promise((r) => setTimeout(r, 20));
+      expect(sessionStorage.getItem(PAD)).toBeNull();
+      expect(await idbGet('kv', 'keptKey')).toBeUndefined();
+
+      await vault.unlock('2468');
+      await vault.removePin();
+      expect(sessionStorage.getItem(PAD)).toBeNull();
+      expect(await idbGet('kv', 'keptKey')).toBeUndefined();
+    }, 30_000);
+
+    it('still shows the update notice when an update reload happens after the time ran out', async () => {
+      await vault.setPin('2468');
+      sessionStorage.removeItem(PAD);
+      sessionStorage.setItem(UPDATED_FLAG, '1');
+      const next = await reload();
+      expect(next.lockReason()).toBe('update');
+    }, 30_000);
   });
 });

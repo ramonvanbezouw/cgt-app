@@ -1,15 +1,20 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { SettingsService } from '../settings.service';
 import { idbClearAll, idbCommit, idbDelete, idbEntries, idbGet, idbPut } from './idb';
 import {
   KeyParams,
   Sealed,
   checkVerifier,
-  deriveKey,
+  deriveKeyBits,
+  fromB64,
+  importKey,
   isSealed,
   makeVerifier,
   newKeyParams,
   open,
   seal,
+  toB64,
+  xorBytes,
 } from './crypto';
 
 interface LockMeta extends KeyParams {
@@ -22,8 +27,22 @@ interface ImportUndo {
   records: [string, unknown][];
 }
 
+/** One half of the key kept for a refresh: the key XOR a random pad. Useless without the pad. */
+interface KeptKey {
+  masked: string;
+}
+
+/** The other half, in this tab's sessionStorage, which the browser drops when the tab closes. */
+interface KeptPad {
+  pad: string;
+  /** When the app was last seen in the foreground (ms). */
+  seen: number;
+}
+
 const LOCK_KEY = 'lock';
 const UNDO_KEY = 'importUndo';
+const KEPT_KEY = 'keptKey';
+const KEPT_PAD = 'cogito.keptPad';
 
 export type VaultState = 'loading' | 'locked' | 'open';
 /** Why the app is locked, shown on the lock screen so a lock never looks random. */
@@ -33,10 +52,16 @@ export const UPDATED_FLAG = 'cogito.updated';
 
 /**
  * Owns all user data records and the optional pincode encryption. When a pincode is set,
- * every record is stored encrypted; the key only lives in memory while the app is unlocked.
+ * every record is stored encrypted; the key lives in memory while the app is unlocked.
+ *
+ * So that a page refresh (or an app update) doesn't lock, the key is also kept split in two
+ * while unlocked: a random pad in this tab's sessionStorage and the key XOR pad in IndexedDB.
+ * On start, the two are joined again only if the same tab was seen within the auto-lock time.
+ * Locking deletes both halves; closing the tab drops the pad, which makes the other half useless.
  */
 @Injectable({ providedIn: 'root' })
 export class VaultService {
+  private readonly settings = inject(SettingsService);
   private key: CryptoKey | null = null;
   private readonly _state = signal<VaultState>('loading');
   private readonly _hasPin = signal(false);
@@ -59,9 +84,12 @@ export class VaultService {
     const meta = await idbGet<LockMeta>('kv', LOCK_KEY);
     this._hasPin.set(!!meta);
     if (meta) {
-      this.lockReason.set(consumeUpdatedFlag() ? 'update' : 'start');
+      const updated = consumeUpdatedFlag();
+      if (await this.resumeKept(meta)) return;
+      this.lockReason.set(updated ? 'update' : 'start');
       this._state.set('locked');
     } else {
+      this.dropKept();
       this.openVault();
     }
   }
@@ -73,9 +101,11 @@ export class VaultService {
       this.openVault();
       return true;
     }
-    const key = await deriveKey(secret, meta);
+    const bits = await deriveKeyBits(secret, meta);
+    const key = await importKey(bits);
     if (!(await checkVerifier(key, meta.verifier))) return false;
     this.key = key;
+    await this.keep(bits);
     this.openVault();
     return true;
   }
@@ -101,7 +131,23 @@ export class VaultService {
     }
     this.lockReason.set(reason);
     this.key = null;
+    this.dropKept();
     this._state.set('locked');
+  }
+
+  /**
+   * Notes that the app is on screen right now, so a refresh within the auto-lock time from here
+   * stays unlocked. Called when the app goes to the background and when the page unloads.
+   */
+  markSeen(): void {
+    if (!this.key) return;
+    const kept = readPad();
+    if (!kept) return;
+    if (this.windowMs() <= 0) {
+      this.dropKept();
+      return;
+    }
+    writePad({ ...kept, seen: Date.now() });
   }
 
   /**
@@ -170,7 +216,8 @@ export class VaultService {
     this.assertOpen();
     const { readable, raw } = await this.readEverything();
     const params = newKeyParams();
-    const key = await deriveKey(secret, params);
+    const bits = await deriveKeyBits(secret, params);
+    const key = await importKey(bits);
     const encoded: [string, unknown][] = [];
     for (const [k, v] of readable) encoded.push([k, await seal(key, v)]);
     const meta: LockMeta = { ...params, verifier: await makeVerifier(key) };
@@ -182,13 +229,15 @@ export class VaultService {
     this.key = key;
     this._hasPin.set(true);
     this.importUndoAt.set(null);
+    await this.keep(bits);
   }
 
   /** Removes the pincode and stores all records unencrypted again, in one transaction. */
   async removePin(): Promise<void> {
     this.assertOpen();
     const { readable, raw } = await this.readEverything();
-    await idbCommit({ records: [...readable, ...raw], delete: [LOCK_KEY, UNDO_KEY] });
+    await idbCommit({ records: [...readable, ...raw], delete: [LOCK_KEY, UNDO_KEY, KEPT_KEY] });
+    clearPad();
     this.key = null;
     this._hasPin.set(false);
     this.importUndoAt.set(null);
@@ -197,6 +246,7 @@ export class VaultService {
   /** Deletes everything Cogito has stored on this device. */
   async wipe(): Promise<void> {
     await idbClearAll();
+    clearPad();
     this.key = null;
     this._hasPin.set(false);
     this.unreadable.set([]);
@@ -212,6 +262,51 @@ export class VaultService {
   async lockParams(): Promise<KeyParams | null> {
     const meta = await idbGet<LockMeta>('kv', LOCK_KEY);
     return meta ? { salt: meta.salt, iterations: meta.iterations } : null;
+  }
+
+  /** Auto-lock time in ms; 0 means lock immediately, so nothing is kept for a refresh. */
+  private windowMs(): number {
+    return this.settings.settings().autoLockMinutes * 60_000;
+  }
+
+  /** Keeps the key split in two for a refresh, if the auto-lock time allows any. */
+  private async keep(bits: Uint8Array<ArrayBuffer>): Promise<void> {
+    if (this.windowMs() <= 0) {
+      this.dropKept();
+      return;
+    }
+    const pad = crypto.getRandomValues(new Uint8Array(bits.length));
+    if (!writePad({ pad: toB64(pad), seen: Date.now() })) return;
+    const kept: KeptKey = { masked: toB64(xorBytes(bits, pad)) };
+    await idbPut('kv', KEPT_KEY, kept).catch(() => clearPad());
+  }
+
+  /** Opens with the kept key, when this tab was seen within the auto-lock time. */
+  private async resumeKept(meta: LockMeta): Promise<boolean> {
+    const pad = readPad();
+    const kept = await idbGet<KeptKey>('kv', KEPT_KEY).catch(() => undefined);
+    const age = pad ? Date.now() - pad.seen : Infinity;
+    if (!pad || !kept || age < 0 || age >= this.windowMs()) {
+      this.dropKept();
+      return false;
+    }
+    try {
+      const key = await importKey(xorBytes(fromB64(kept.masked), fromB64(pad.pad)));
+      if (!(await checkVerifier(key, meta.verifier))) throw new Error('stale');
+      this.key = key;
+    } catch {
+      this.dropKept();
+      return false;
+    }
+    writePad({ ...pad, seen: Date.now() });
+    this.openVault();
+    return true;
+  }
+
+  /** Deletes both halves of the kept key. */
+  private dropKept(): void {
+    clearPad();
+    void idbDelete('kv', KEPT_KEY).catch(() => undefined);
   }
 
   private openVault(): void {
@@ -248,6 +343,33 @@ export class VaultService {
 
   private assertOpen(): void {
     if (this._state() !== 'open') throw new Error('Vault is locked');
+  }
+}
+
+function readPad(): KeptPad | null {
+  try {
+    const raw = sessionStorage.getItem(KEPT_PAD);
+    const v = raw ? (JSON.parse(raw) as KeptPad) : null;
+    return v && typeof v.pad === 'string' && typeof v.seen === 'number' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePad(v: KeptPad): boolean {
+  try {
+    sessionStorage.setItem(KEPT_PAD, JSON.stringify(v));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearPad(): void {
+  try {
+    sessionStorage.removeItem(KEPT_PAD);
+  } catch {
+    // Without sessionStorage nothing was kept.
   }
 }
 
