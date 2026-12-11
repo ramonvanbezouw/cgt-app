@@ -316,6 +316,13 @@ input[type='range'] {
   background: var(--card);
   cursor: pointer;
 }
+/* The round ends eat into the outer padding; a little extra there looks even. */
+.segmented button:first-child {
+  padding-left: 1.3rem;
+}
+.segmented button:last-child {
+  padding-right: 1.3rem;
+}
 .segmented button[aria-pressed='true'] {
   background: var(--acc);
   color: var(--on-acc);

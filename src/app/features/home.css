@@ -4,13 +4,10 @@
 .between {
   justify-content: space-between;
 }
-.actions {
-  display: flex;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
-}
-.actions .big {
+/* The main action sits in the header, between the mark and settings. */
+.new-entry {
   flex: 1;
+  margin-inline: 0.25rem;
 }
 .week {
   display: grid;

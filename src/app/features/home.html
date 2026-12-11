@@ -2,7 +2,10 @@
   <div class="page-head">
     <h1 class="visually-hidden" tabindex="-1">{{ 'nav.home' | transloco }}</h1>
     <app-mark />
-    <span class="spacer"></span>
+    <a routerLink="/5g/new" class="btn primary new-entry">
+      <app-icon name="fiveG" />
+      {{ 'home.newEntry' | transloco }}
+    </a>
     <a routerLink="/settings" class="icon-btn" [attr.aria-label]="'nav.settings' | transloco">
       <app-icon name="cog" />
     </a>
@@ -12,13 +15,6 @@
     <p class="notice small warn" role="status">{{ 'data.unreadable' | transloco: { count: n } }}</p>
   }
   <app-install-hint />
-
-  <div class="actions">
-    <a routerLink="/5g/new" class="btn primary big">
-      <app-icon name="fiveG" />
-      {{ 'home.newEntry' | transloco }}
-    </a>
-  </div>
 
   <a routerLink="/mood" class="btn block mood-btn">
     <app-icon name="mood" />{{ 'home.moodToday' | transloco }}
