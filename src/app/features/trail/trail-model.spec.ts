@@ -1,5 +1,12 @@
 import { Challenge, Experiment, FiveGEntry } from '../../core/models';
-import { allTrails, buildTrail, nextStep, trailForThought, visibleSteps } from './trail-model';
+import {
+  allTrails,
+  beliefRatings,
+  buildTrail,
+  nextStep,
+  trailForThought,
+  visibleSteps,
+} from './trail-model';
 
 const scores = { ashamed: 0, afraid: 8, sad: 0, angry: 0, happy: 0 };
 const entry = {
@@ -136,5 +143,42 @@ describe('trails', () => {
     expect(visibleSteps(t, off)).toEqual(['fiveG', 'challenge']);
     const withDone = buildTrail({ entry, challenge, experiments: [exp('d', { stage: 'done' })] });
     expect(visibleSteps(withDone, off)).toEqual(['fiveG', 'challenge', 'experiment', 'outcome']);
+  });
+});
+
+describe('belief ratings', () => {
+  const thought = entry.thoughts[0];
+
+  it('a record alone gives its single rating', () => {
+    expect(beliefRatings(buildTrail({ entry, thought, experiments: [] }))).toEqual([85]);
+  });
+
+  it('a challenge that starts at the record value adds only its re-rating', () => {
+    expect(beliefRatings(buildTrail({ entry, thought, challenge, experiments: [] }))).toEqual([
+      85, 60,
+    ]);
+  });
+
+  it('keeps a bounce back between steps and skips drafts', () => {
+    const xs = [
+      exp('x1', { stage: 'done', beliefBefore: 70, beliefAfter: 40 }),
+      exp('x2', { stage: 'planned', beliefBefore: 40, createdAt: '2026-12-03T10:00:00Z' }),
+      exp('x3', { stage: 'draft', beliefBefore: 10, createdAt: '2026-12-04T10:00:00Z' }),
+    ];
+    expect(beliefRatings(buildTrail({ entry, thought, challenge, experiments: xs }))).toEqual([
+      85, 60, 70, 40,
+    ]);
+  });
+
+  it('never includes the helpful thought, and ignores an unfinished challenge', () => {
+    const open = { ...challenge, incomplete: true, helpfulBelief: 90 };
+    expect(beliefRatings(buildTrail({ entry, thought, challenge: open, experiments: [] }))).toEqual(
+      [85],
+    );
+  });
+
+  it('a standalone experiment starts from its own rating', () => {
+    const x = exp('s', { stage: 'done', beliefBefore: 50, beliefAfter: 20 });
+    expect(beliefRatings(buildTrail({ experiments: [x] }))).toEqual([50, 20]);
   });
 });

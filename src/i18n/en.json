@@ -633,6 +633,7 @@
     },
     "belief": "Belief {{value}}%",
     "beliefChange": "Belief {{before}}% → {{after}}%",
+    "beliefSteps": "Belief per step: {{values}}",
     "thought": "Thought",
     "distortions": "{{count}} thinking error(s)",
     "prediction": "Prediction: {{text}}",
