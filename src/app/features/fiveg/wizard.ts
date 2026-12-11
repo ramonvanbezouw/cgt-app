@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   effect,
   inject,
@@ -26,7 +25,7 @@ import {
   isComplete,
 } from './fields';
 import { ToolIntro } from '../../shared/tool-intro';
-import { flushBeforeLock } from '../../shared/flush-before-lock';
+import { autosave } from '../../shared/autosave';
 
 type Step = 'event' | 'thoughts' | 'feelings' | 'behaviour' | 'consequences';
 const FULL: Step[] = ['event', 'thoughts', 'feelings', 'behaviour', 'consequences'];
@@ -126,7 +125,11 @@ export class Wizard {
     return !!e && !this.isLast() && this.stepIndex() > 0 && !!e.event.trim();
   });
 
-  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly autosave = autosave(this.entry, {
+    save: (v) => this.store.save(v),
+    hasContent: hasContent,
+    isDraft: (e) => e.incomplete,
+  });
 
   constructor() {
     // Create or load the entry once the store is ready.
@@ -141,22 +144,6 @@ export class Wizard {
       this.entry.set(existing ? structuredClone(existing) : this.store.create());
       if (existing) this.stepIndex.set(firstOpenStep(existing));
     });
-
-    // Autosave drafts shortly after each change.
-    effect(() => {
-      const e = this.entry();
-      if (!e || !hasContent(e)) return;
-      clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(() => void this.persist(e), 400);
-    });
-
-    const flush = () => {
-      clearTimeout(this.saveTimer);
-      const e = this.entry();
-      if (e && hasContent(e) && e.incomplete) void this.persist(e);
-    };
-    inject(DestroyRef).onDestroy(flush);
-    flushBeforeLock(flush);
   }
 
   protected setEntry(e: FiveGEntry): void {
@@ -194,29 +181,19 @@ export class Wizard {
   protected async later(): Promise<void> {
     const e = this.entry();
     if (!e) return;
-    clearTimeout(this.saveTimer);
     const draft: FiveGEntry = { ...e, incomplete: true };
     this.entry.set(draft);
-    await this.persist(draft);
+    await this.autosave.saveNow(draft);
     await this.router.navigate(['/5g', draft.id], { replaceUrl: true });
   }
 
   private async finish(): Promise<void> {
     const e = this.entry();
     if (!e) return;
-    clearTimeout(this.saveTimer);
     const done: FiveGEntry = { ...e, incomplete: !isComplete(e) };
     this.entry.set(done);
-    await this.persist(done);
+    await this.autosave.saveNow(done);
     await this.router.navigate(['/5g', done.id], { replaceUrl: true });
-  }
-
-  private async persist(e: FiveGEntry): Promise<void> {
-    try {
-      await this.store.save(e);
-    } catch {
-      // The app locked in the meantime; the in-memory draft is kept and saved on the next change.
-    }
   }
 
   private focusHeading(): void {

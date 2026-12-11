@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   effect,
   inject,
@@ -17,6 +16,7 @@ import { SettingsService } from '../../core/settings.service';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
+import { autosave } from '../../shared/autosave';
 
 type Step = 'layer' | 'core';
 
@@ -45,7 +45,7 @@ export function splitAtCore(
 /**
  * Pijltjestechniek, one layer per screen. Every layer asks the same question about the answer
  * above it; the chain so far stays in view. The user alone decides when the core is reached:
- * the app gives only a quiet hint how that often feels. Drafts save automatically.
+ * the app gives only a quiet hint how that often feels. Drafts save automatically (see shared/autosave).
  */
 @Component({
   selector: 'app-arrow-wizard',
@@ -119,7 +119,17 @@ export class ArrowWizard {
   protected readonly current = computed(() => this.layers()[this.index()] ?? '');
   protected readonly canGoOn = computed(() => !!this.current().trim());
 
-  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The record as it would be stored now: answers without empty ones at the end. */
+  private readonly draft = computed(() => {
+    const a = this.arrow();
+    return a ? { ...a, layers: a.incomplete ? draftLayers(this.layers()) : a.layers } : null;
+  });
+
+  private readonly autosave = autosave(this.draft, {
+    save: (v) => this.store.saveArrow(v),
+    hasContent: (v) => v.incomplete && v.layers.length > 0,
+    isDraft: (v) => v.incomplete,
+  });
 
   constructor() {
     effect(() => {
@@ -148,22 +158,6 @@ export class ArrowWizard {
       }
       this.arrow.set(this.store.createArrow(entry, thought));
       this.showIntro.set(!this.settings.settings().seenIntro['arrow']);
-    });
-
-    effect(() => {
-      const a = this.arrow();
-      const layers = draftLayers(this.layers());
-      if (!a || !a.incomplete || !layers.length) return;
-      const draft = { ...a, layers };
-      clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(() => void this.persist(draft), 400);
-    });
-
-    inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.saveTimer);
-      const a = this.arrow();
-      const layers = draftLayers(this.layers());
-      if (a?.incomplete && layers.length) void this.persist({ ...a, layers });
     });
   }
 
@@ -216,7 +210,6 @@ export class ArrowWizard {
   protected async finish(): Promise<void> {
     const a = this.arrow();
     if (!a || !this.canGoOn()) return;
-    clearTimeout(this.saveTimer);
     const done: DownwardArrow = {
       ...a,
       ...splitAtCore(this.layers(), this.index()),
@@ -224,16 +217,8 @@ export class ArrowWizard {
       doneAt: new Date().toISOString(),
     };
     this.arrow.set(done);
-    await this.persist(done);
+    await this.autosave.saveNow(done);
     await this.router.navigate(['/arrow', done.id], { replaceUrl: true });
-  }
-
-  private async persist(a: DownwardArrow): Promise<void> {
-    try {
-      await this.store.saveArrow(a);
-    } catch {
-      // Locked in the meantime; the draft stays in memory and is saved on the next change.
-    }
   }
 
   private focus(selector: string): void {

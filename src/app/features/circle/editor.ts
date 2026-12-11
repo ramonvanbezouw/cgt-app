@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -21,7 +20,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { formatDateTime } from '../dates';
-import { flushBeforeLock } from '../../shared/flush-before-lock';
+import { autosave } from '../../shared/autosave';
 
 export function circleHasContent(c: Circle): boolean {
   return c.items.length > 0;
@@ -75,7 +74,10 @@ export class CircleEditor {
     (this.circle()?.items ?? []).filter((i) => i.ring !== 'none'),
   );
 
-  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly autosave = autosave(this.circle, {
+    save: (v) => this.store.saveCircle(v),
+    hasContent: circleHasContent,
+  });
 
   constructor() {
     effect(() => {
@@ -95,21 +97,6 @@ export class CircleEditor {
       }
       this.circle.set(this.store.createCircle(entry));
     });
-
-    effect(() => {
-      const c = this.circle();
-      if (!c || !circleHasContent(c)) return;
-      clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(() => void this.persist(c), 400);
-    });
-
-    const flush = () => {
-      clearTimeout(this.saveTimer);
-      const c = this.circle();
-      if (c && circleHasContent(c)) void this.persist(c);
-    };
-    inject(DestroyRef).onDestroy(flush);
-    flushBeforeLock(flush);
   }
 
   protected patch(p: Partial<Circle>): void {
@@ -201,20 +188,11 @@ export class CircleEditor {
   protected async finish(skipSteps: boolean): Promise<void> {
     const c = this.circle();
     if (!c) return;
-    clearTimeout(this.saveTimer);
     const steps = skipSteps ? [] : c.steps.filter((s) => s.text.trim());
     const done: Circle = { ...c, steps, incomplete: false };
     this.circle.set(done);
-    await this.persist(done);
+    await this.autosave.saveNow(done);
     await this.router.navigate(['/circle', done.id], { replaceUrl: true });
-  }
-
-  private async persist(c: Circle): Promise<void> {
-    try {
-      await this.store.saveCircle(c);
-    } catch {
-      // Locked in the meantime; kept in memory and saved on the next change.
-    }
   }
 
   private focusHeading(): void {

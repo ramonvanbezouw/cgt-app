@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   effect,
   inject,
@@ -25,7 +24,7 @@ import { EmotionSliders } from '../../shared/emotion-sliders';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
-import { flushBeforeLock } from '../../shared/flush-before-lock';
+import { autosave } from '../../shared/autosave';
 
 type Step = 'thought' | 'questions' | 'distortions' | 'helpful' | 'rerate';
 const STEPS: Step[] = ['thought', 'questions', 'distortions', 'helpful', 'rerate'];
@@ -82,7 +81,11 @@ export class ChallengeWizard {
     return true;
   });
 
-  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly autosave = autosave(this.challenge, {
+    save: (v) => this.store.saveChallenge(v),
+    hasContent: challengeHasContent,
+    isDraft: (c) => c.incomplete,
+  });
 
   constructor() {
     effect(() => {
@@ -99,21 +102,6 @@ export class ChallengeWizard {
       if (entry && thought) this.challenge.set(this.store.createChallenge(entry, thought));
       else void this.router.navigate(['/thoughts'], { replaceUrl: true });
     });
-
-    effect(() => {
-      const c = this.challenge();
-      if (!c || !challengeHasContent(c)) return;
-      clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(() => void this.persist(c), 400);
-    });
-
-    const flush = () => {
-      clearTimeout(this.saveTimer);
-      const c = this.challenge();
-      if (c && c.incomplete && challengeHasContent(c)) void this.persist(c);
-    };
-    inject(DestroyRef).onDestroy(flush);
-    flushBeforeLock(flush);
   }
 
   protected patch(p: Partial<Challenge>): void {
@@ -186,7 +174,6 @@ export class ChallengeWizard {
   private async finish(): Promise<void> {
     const c = this.challenge();
     if (!c) return;
-    clearTimeout(this.saveTimer);
     // Drop questions that were picked but left unanswered.
     const done: Challenge = {
       ...c,
@@ -194,16 +181,8 @@ export class ChallengeWizard {
       incomplete: false,
     };
     this.challenge.set(done);
-    await this.persist(done);
+    await this.autosave.saveNow(done);
     await this.router.navigate(['/challenge', done.id], { replaceUrl: true });
-  }
-
-  private async persist(c: Challenge): Promise<void> {
-    try {
-      await this.store.saveChallenge(c);
-    } catch {
-      // Locked in the meantime; the draft stays in memory and is saved on the next change.
-    }
   }
 
   private focusHeading(): void {

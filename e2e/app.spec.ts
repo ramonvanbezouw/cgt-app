@@ -534,6 +534,34 @@ test('locking right after typing keeps the last words of a draft', async ({ page
   await expect(page.getByText('Typed just before')).toBeVisible();
 });
 
+test('locking right after typing keeps the last words of an experiment draft', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Set pincode' }).click();
+  await page.getByLabel('New pincode or password').fill('2468');
+  await page.getByLabel('Repeat').fill('2468');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+  await page.getByRole('button', { name: 'Immediately' }).click();
+  await page.goto('./#/');
+
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'An experiment without a record' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Thought' }).fill('Typed just before locking');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
+
+  await page.reload();
+  await page.getByLabel('Pincode or password').fill('2468');
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await page.goto('./#/thoughts');
+  await expect(page.getByText('Typed just before locking')).toBeVisible();
+});
+
 test('lets go of the data, draft saved, when a newer version opens in another tab', async ({
   page,
   context,

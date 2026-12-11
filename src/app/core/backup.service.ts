@@ -1,48 +1,21 @@
 import { Injectable, inject } from '@angular/core';
-import {
-  ARROW_PREFIX,
-  CHALLENGE_PREFIX,
-  BEHAVIOURS_KEY,
-  CIRCLE_PREFIX,
-  EntriesStore,
-  MOOD_PREFIX,
-  ENTRY_PREFIX,
-  EXPERIMENT_PREFIX,
-  TAGS_KEY,
-} from './entries.store';
+import { EntriesStore } from './entries.store';
 import { localDayKey } from '../features/dates';
-import { Challenge, Circle, DownwardArrow, Experiment, FiveGEntry, MoodDay } from './models';
+import { RecordData, isValidRecordData, toRecords } from './record-types';
 import { SettingsService } from './settings.service';
 import { Sealed, deriveKey, open, seal } from './storage/crypto';
 import { VaultService } from './storage/vault.service';
-import {
-  isArrow,
-  isChallenge,
-  isCircle,
-  isEntry,
-  isExperiment,
-  isMood,
-  isStringList,
-} from './validate';
 
 /** The file name for a backup, with the date as it is where the user is (not UTC). */
 export function backupFileName(at: Date): string {
   return `cogito-backup-${localDayKey(at)}.json`;
 }
 
-export interface BackupData {
-  entries: FiveGEntry[];
-  /** Missing in backups made before challenging existed. */
-  challenges?: Challenge[];
-  circles?: Circle[];
-  moods?: MoodDay[];
-  experiments?: Experiment[];
-  /** Missing in backups made before the downward arrow existed. */
-  arrows?: DownwardArrow[];
-  tags: string[];
-  /** Missing in backups made before behaviour labels were editable. */
-  behaviourTags?: string[];
-}
+/**
+ * The data in a backup file: one field per record type (see RECORD_TYPES). Fields of types added
+ * later may be missing in older backups.
+ */
+export type BackupData = Pick<RecordData, 'entries' | 'tags'> & Partial<RecordData>;
 
 interface BackupFileBase {
   app: 'cogito';
@@ -129,33 +102,8 @@ export class BackupService {
    * as it was is kept, so the import can be undone once (see `VaultService.undoImport`).
    */
   async restore(data: BackupData): Promise<void> {
-    if (!isValidBackupData(data)) throw new BackupError('invalid');
-    const items = new Map<string, unknown>();
-    for (const e of data.entries) items.set(ENTRY_PREFIX + e.id, e);
-    for (const c of data.challenges ?? []) items.set(CHALLENGE_PREFIX + c.id, c);
-    for (const c of data.circles ?? []) items.set(CIRCLE_PREFIX + c.id, c);
-    for (const m of data.moods ?? []) items.set(MOOD_PREFIX + m.date, m);
-    for (const x of data.experiments ?? []) items.set(EXPERIMENT_PREFIX + x.id, x);
-    for (const a of data.arrows ?? []) items.set(ARROW_PREFIX + a.id, a);
-    items.set(TAGS_KEY, data.tags);
-    if (data.behaviourTags) items.set(BEHAVIOURS_KEY, data.behaviourTags);
+    if (!isValidRecordData(data)) throw new BackupError('invalid');
+    const items = toRecords(data);
     await this.vault.replaceAll(items);
   }
-}
-
-function isValidBackupData(d: unknown): d is BackupData {
-  if (typeof d !== 'object' || d === null) return false;
-  const data = d as Partial<Record<keyof BackupData, unknown>>;
-  const listOf = (v: unknown, ok: (x: unknown) => boolean, optional: boolean) =>
-    v === undefined ? optional : Array.isArray(v) && v.every(ok);
-  return (
-    listOf(data.entries, isEntry, false) &&
-    isStringList(data.tags) &&
-    listOf(data.challenges, isChallenge, true) &&
-    listOf(data.circles, isCircle, true) &&
-    listOf(data.moods, isMood, true) &&
-    listOf(data.experiments, isExperiment, true) &&
-    listOf(data.arrows, isArrow, true) &&
-    (data.behaviourTags === undefined || isStringList(data.behaviourTags))
-  );
 }
