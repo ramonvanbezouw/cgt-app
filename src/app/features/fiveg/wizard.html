@@ -59,11 +59,18 @@
       }
     }
 
+    <div class="foot-wrap">
+    @if (canLater()) {
+      <button type="button" class="later" (click)="later()">
+        {{ 'fiveG.later' | transloco }}
+      </button>
+    }
     <div class="foot">
       <button type="button" class="btn" (click)="back()">{{ 'common.back' | transloco }}</button>
       <button type="button" class="btn primary" [disabled]="!canNext()" (click)="next()">
         {{ (isLast() ? 'fiveG.finish' : 'common.next') | transloco }}
       </button>
+    </div>
     </div>
   }
 </div>

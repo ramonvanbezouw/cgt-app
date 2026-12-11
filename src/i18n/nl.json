@@ -69,6 +69,7 @@
     "noResults": "Geen schema's gevonden met deze filters.",
     "incomplete": "Nog afmaken",
     "stepOf": "Stap {{step}} van {{total}}",
+    "later": "Rest later afmaken",
     "finish": "Afronden",
     "summary": "Overzicht",
     "steps": {

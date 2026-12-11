@@ -70,15 +70,28 @@ const QUICK: Step[] = ['event', 'feelings'];
     .hint {
       color: var(--soft);
     }
-    .foot {
+    .foot-wrap {
       position: sticky;
       bottom: 0;
+      background: var(--bg);
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    .later {
+      background: none;
+      border: 0;
+      color: var(--acc);
+      font: inherit;
+      padding: 0.6rem 1rem 0;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .foot {
       display: flex;
       gap: 0.5rem;
       justify-content: space-between;
       background: var(--bg);
       padding: 0.75rem 0 max(0.75rem, env(safe-area-inset-bottom));
-      margin-top: 1.5rem;
     }
     .foot .btn.primary {
       flex: 1;
@@ -105,6 +118,12 @@ export class Wizard {
     if (this.step() === 'event') return !!e.event.trim();
     if (this.step() === 'consequences') return !!e.consequenceShort.trim();
     return true;
+  });
+
+  /** Stop after any step once the event is written down; the rest waits under "Nog afmaken". */
+  protected readonly canLater = computed(() => {
+    const e = this.entry();
+    return !!e && !this.isLast() && this.stepIndex() > 0 && !!e.event.trim();
   });
 
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -169,6 +188,16 @@ export class Wizard {
 
   protected async close(): Promise<void> {
     await this.router.navigate(['/']);
+  }
+
+  protected async later(): Promise<void> {
+    const e = this.entry();
+    if (!e) return;
+    clearTimeout(this.saveTimer);
+    const draft: FiveGEntry = { ...e, incomplete: true };
+    this.entry.set(draft);
+    await this.persist(draft);
+    await this.router.navigate(['/5g', draft.id], { replaceUrl: true });
   }
 
   private async finish(): Promise<void> {
