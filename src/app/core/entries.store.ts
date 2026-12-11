@@ -3,6 +3,7 @@ import {
   Challenge,
   Circle,
   DEFAULT_BEHAVIOURS,
+  DownwardArrow,
   Experiment,
   HelpfulCard,
   LEGACY_BEHAVIOUR_KEYS,
@@ -15,7 +16,15 @@ import {
 } from './models';
 import { VaultService } from './storage/vault.service';
 import { SettingsService } from './settings.service';
-import { isChallenge, isCircle, isEntry, isExperiment, isMood, isStringList } from './validate';
+import {
+  isArrow,
+  isChallenge,
+  isCircle,
+  isEntry,
+  isExperiment,
+  isMood,
+  isStringList,
+} from './validate';
 
 const ENTRY_PREFIX = 'entry:';
 const TAGS_KEY = 'tags';
@@ -24,6 +33,7 @@ const CHALLENGE_PREFIX = 'challenge:';
 const CIRCLE_PREFIX = 'circle:';
 const MOOD_PREFIX = 'mood:';
 const EXPERIMENT_PREFIX = 'experiment:';
+const ARROW_PREFIX = 'arrow:';
 
 const DEFAULT_TAGS = {
   nl: ['werk', 'thuis', 'relatie', 'familie', 'sociaal', 'gezondheid'],
@@ -41,6 +51,7 @@ export class EntriesStore {
   private readonly _circles = signal<Circle[]>([]);
   private readonly _moods = signal<MoodDay[]>([]);
   private readonly _experiments = signal<Experiment[]>([]);
+  private readonly _arrows = signal<DownwardArrow[]>([]);
   private readonly _tags = signal<string[]>([]);
   private readonly _behaviours = signal<string[]>([]);
   private readonly _loaded = signal(false);
@@ -72,6 +83,11 @@ export class EntriesStore {
   /** Newest first. */
   readonly experiments = computed(() =>
     [...this._experiments()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  );
+
+  /** Pijltjestechniek chains, oldest first. */
+  readonly arrows = computed(() =>
+    [...this._arrows()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   );
 
   /** Planned experiments still waiting for their outcome, oldest first. */
@@ -141,6 +157,7 @@ export class EntriesStore {
         this._circles.set([]);
         this._moods.set([]);
         this._experiments.set([]);
+        this._arrows.set([]);
         this._tags.set([]);
         this._behaviours.set([]);
         this._loaded.set(false);
@@ -193,7 +210,7 @@ export class EntriesStore {
   }
 
   /**
-   * Deletes the entry together with the challenges of its thoughts. Circles made from it are kept,
+   * Deletes the entry together with the challenges and downward arrows of its thoughts. Circles made from it are kept,
    * since they stand on their own; they just lose the link.
    */
   async delete(id: string): Promise<void> {
@@ -202,6 +219,8 @@ export class EntriesStore {
       await this.saveExperiment({ ...x, entryId: null, thoughtId: null, challengeId: null });
     for (const c of this.challengesFor(id)) await this.vault.remove(CHALLENGE_PREFIX + c.id);
     this._challenges.update((list) => list.filter((c) => c.entryId !== id));
+    for (const a of this.arrowsFor(id)) await this.vault.remove(ARROW_PREFIX + a.id);
+    this._arrows.update((list) => list.filter((a) => a.entryId !== id));
     await this.vault.remove(ENTRY_PREFIX + id);
     this._entries.update((list) => list.filter((e) => e.id !== id));
   }
@@ -386,6 +405,42 @@ export class EntriesStore {
       await this.saveExperiment({ ...x, pinnedAt: x.pinnedAt ? null : new Date().toISOString() });
   }
 
+  getArrow(id: string): DownwardArrow | undefined {
+    return this._arrows().find((a) => a.id === id);
+  }
+
+  arrowsFor(entryId: string): DownwardArrow[] {
+    return this.arrows().filter((a) => a.entryId === entryId);
+  }
+
+  createArrow(entry: FiveGEntry, thought: Thought): DownwardArrow {
+    const now = new Date().toISOString();
+    return {
+      id: newId(),
+      entryId: entry.id,
+      thoughtId: thought.id,
+      thought: thought.text,
+      layers: [],
+      core: '',
+      coreBelief: 50,
+      createdAt: now,
+      updatedAt: now,
+      doneAt: null,
+      incomplete: true,
+    };
+  }
+
+  async saveArrow(a: DownwardArrow): Promise<void> {
+    const next = { ...a, updatedAt: new Date().toISOString() };
+    await this.vault.write(ARROW_PREFIX + next.id, next);
+    this._arrows.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+  }
+
+  async deleteArrow(id: string): Promise<void> {
+    await this.vault.remove(ARROW_PREFIX + id);
+    this._arrows.update((list) => list.filter((x) => x.id !== id));
+  }
+
   getMood(date: string): MoodDay | undefined {
     return this._moods().find((m) => m.date === date);
   }
@@ -452,6 +507,7 @@ export class EntriesStore {
     circles: Circle[];
     moods: MoodDay[];
     experiments: Experiment[];
+    arrows: DownwardArrow[];
     tags: string[];
     behaviourTags: string[];
   } {
@@ -461,6 +517,7 @@ export class EntriesStore {
       circles: this._circles(),
       moods: this._moods(),
       experiments: this._experiments(),
+      arrows: this._arrows(),
       tags: this._tags(),
       behaviourTags: this._behaviours(),
     };
@@ -473,6 +530,7 @@ export class EntriesStore {
     const circles: Circle[] = [];
     const moods: MoodDay[] = [];
     const experiments: Experiment[] = [];
+    const arrows: DownwardArrow[] = [];
     const invalid: string[] = [];
     const take = <T>(list: T[], k: string, v: unknown, ok: (v: unknown) => v is T) =>
       ok(v) ? list.push(v) : invalid.push(k);
@@ -482,6 +540,7 @@ export class EntriesStore {
       else if (k.startsWith(CIRCLE_PREFIX)) take(circles, k, v, isCircle);
       else if (k.startsWith(MOOD_PREFIX)) take(moods, k, v, isMood);
       else if (k.startsWith(EXPERIMENT_PREFIX)) take(experiments, k, v, isExperiment);
+      else if (k.startsWith(ARROW_PREFIX)) take(arrows, k, v, isArrow);
     }
     for (const k of [TAGS_KEY, BEHAVIOURS_KEY]) {
       if (all.has(k) && !isStringList(all.get(k))) {
@@ -499,6 +558,7 @@ export class EntriesStore {
     this._circles.set(circles);
     this._moods.set(moods);
     this._experiments.set(experiments);
+    this._arrows.set(arrows);
     const tags = all.get(TAGS_KEY) as string[] | undefined;
     if (tags) {
       this._tags.set(tags);
@@ -534,6 +594,7 @@ export class EntriesStore {
 export type LabelKind = 'situation' | 'behaviour';
 
 export {
+  ARROW_PREFIX,
   BEHAVIOURS_KEY,
   CHALLENGE_PREFIX,
   CIRCLE_PREFIX,

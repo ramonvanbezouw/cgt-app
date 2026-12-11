@@ -37,7 +37,7 @@ export class App {
       path: '/thoughts',
       label: 'nav.thoughts',
       icon: 'fiveG',
-      match: ['/thoughts', '/5g', '/challenge'],
+      match: ['/thoughts', '/5g', '/challenge', '/arrow'],
     },
     { path: '/circle', label: 'nav.circle', icon: 'circle', match: ['/circle'] },
     { path: '/mood', label: 'nav.diary', icon: 'mood', match: ['/mood'] },

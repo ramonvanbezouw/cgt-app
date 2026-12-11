@@ -119,7 +119,8 @@
       "helpLine": "Strong feelings? Talk to someone you trust.",
       "helpLink": "Need help?",
       "challenge": "Challenge",
-      "confirmDeleteWithChallenges": "Delete this record and its {{count}} challenged thought(s)? This cannot be undone."
+      "confirmDeleteWithChallenges": "Delete this record and its {{count}} challenged thought(s)? This cannot be undone.",
+      "confirmDeleteWithWork": "Delete this record, along with what you did with its thoughts (challenges, downward arrow)? This can't be undone."
     },
     "intro": {
       "title": "The thought record",
@@ -645,7 +646,8 @@
       "fiveG": "Thought record",
       "challenge": "Challenge",
       "experiment": "Experiment",
-      "outcome": "Outcome"
+      "outcome": "Outcome",
+      "arrow": "Downward arrow"
     },
     "belief": "Belief {{value}}%",
     "beliefChange": "Belief {{before}}% → {{after}}%",
@@ -661,7 +663,10 @@
     "stepOpen": "not yet",
     "challengeHint": "Not challenged yet",
     "challengeIt": "Challenge this thought",
-    "missing": "This trail no longer exists."
+    "missing": "This trail no longer exists.",
+    "arrowStart": "Look at what lies underneath",
+    "layers": "{{count}} layers",
+    "layersOne": "1 layer"
   },
   "thoughts": {
     "title": "Thoughts",
@@ -675,5 +680,40 @@
     "challenge": "This challenge isn’t finished yet.",
     "experiment": "This experiment isn’t finished yet.",
     "circle": "This circle isn’t finished yet."
+  },
+  "arrow": {
+    "title": "Downward arrow",
+    "intro": {
+      "title": "The downward arrow",
+      "p1": "Underneath a thought there is sometimes something deeper: a belief about yourself, about others or about the world. A belief like that often colours many other thoughts.",
+      "p2": "You take one thought and ask again and again: suppose that's true, what would it mean? Layer by layer you go down, until you feel you've reached the core.",
+      "p3": "This can come close. Take your time, and stop whenever you like: what you wrote is kept. A thought is not a fact, even when it runs deep."
+    },
+    "helpLine": "Is something weighing on you?",
+    "layer": "Layer {{n}}",
+    "question": "Suppose that's true, what would it mean?",
+    "hint": "What does it say about you, about others or about the world?",
+    "help": "You can also ask it differently: What's so bad about that? What does that say about me? What would others think of me then? What does it mean for later? You're often at the core when the answer gets short and general, like 'I am…', 'Others are…' or 'The world is…'. You decide when you're there.",
+    "yourThought": "Your thought",
+    "answerLabel": "Your answer, layer {{n}}",
+    "placeholder": "If that's true, then…",
+    "tip": "Do you keep ending up at the same answer, or does it feel short and heavy? Then you may be at the core.",
+    "deeper": "Another layer",
+    "isCore": "This is the core",
+    "underneath": "What lies underneath",
+    "core": {
+      "step": "The core",
+      "hint": "This is what you wrote last. You can still put it in your own words.",
+      "help": "A deep belief like this is often old. It usually feels very true, even when there's a lot to say against it. How strongly you believe it can change slowly. That doesn't have to happen now.",
+      "belief": "How much do you believe this now?",
+      "note": "Beliefs like this are often old and can feel heavy. You don't have to do anything with it now. It may help to talk about it with your therapist."
+    },
+    "thought": "Thought",
+    "asked": "At every layer you asked: “{{question}}”",
+    "inProgress": "not finished",
+    "continue": "Continue",
+    "draftBanner": "You haven't reached the core yet.",
+    "confirmDelete": "Delete this downward arrow? This can't be undone.",
+    "missing": "This downward arrow no longer exists."
   }
 }

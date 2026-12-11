@@ -10,6 +10,20 @@ export const routes: Routes = [
     path: 'thoughts/:entryId/:thoughtId',
     loadComponent: () => import('./features/trail/trail').then((m) => m.TrailPage),
   },
+  {
+    path: 'thoughts/:entryId/:thoughtId/arrow',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/arrow/wizard').then((m) => m.ArrowWizard),
+  },
+  {
+    path: 'arrow/:id/continue',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/arrow/wizard').then((m) => m.ArrowWizard),
+  },
+  {
+    path: 'arrow/:id',
+    loadComponent: () => import('./features/arrow/detail').then((m) => m.ArrowDetail),
+  },
   // Records and challenges now live together under Gedachten.
   { path: '5g', pathMatch: 'full', redirectTo: 'thoughts' },
   { path: 'challenge', pathMatch: 'full', redirectTo: 'thoughts' },

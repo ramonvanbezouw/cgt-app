@@ -631,4 +631,64 @@ test('my steps: recording only offers no challenge or experiment', async ({ page
   await page.getByRole('link', { name: 'Trail: They find me boring' }).click();
   await expect(page.getByRole('link', { name: 'Challenge this thought' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Test this thought' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Look at what lies underneath' })).toHaveCount(0);
+});
+
+test('goes down a thought layer by layer to what lies underneath', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Add thought' }).click();
+  await page.getByRole('textbox', { name: 'Thoughts 1' }).fill('I will mess it up');
+  await page.getByRole('button', { name: 'Finish later' }).click();
+
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'Trail: I will mess it up' }).click();
+  await page.getByRole('link', { name: 'Look at what lies underneath' }).click();
+
+  await expect(page.getByRole('heading', { name: 'The downward arrow' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Need help?' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await expect(page.getByText('Layer 1', { exact: true })).toBeVisible();
+  const another = page.getByRole('button', { name: 'Another layer' });
+  const core = page.getByRole('button', { name: 'This is the core' });
+  await expect(another).toBeDisabled();
+  await expect(core).toBeDisabled();
+  await page
+    .getByRole('textbox', { name: 'Your answer, layer 1' })
+    .fill('They think I can’t do my job');
+  await expectAccessible(page);
+  await another.click();
+  await page.getByRole('textbox', { name: 'Your answer, layer 2' }).fill('I am not good enough');
+  // Stepping back keeps what was written below.
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('textbox', { name: 'Your answer, layer 1' })).toHaveValue(
+    'They think I can’t do my job',
+  );
+  await another.click();
+  await expect(page.getByRole('textbox', { name: 'Your answer, layer 2' })).toHaveValue(
+    'I am not good enough',
+  );
+  await core.click();
+
+  await expect(page.getByRole('heading', { name: 'What lies underneath' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'What lies underneath' })).toHaveValue(
+    'I am not good enough',
+  );
+  await page.getByRole('slider', { name: /How much do you believe this now/ }).fill('85');
+  await expect(page.getByRole('link', { name: 'Need help?' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Downward arrow' })).toBeVisible();
+  await expect(page.getByText('Belief 85%')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page.getByRole('link', { name: 'Downward arrow' })).toBeVisible();
+  await expect(page.getByText('I am not good enough')).toBeVisible();
 });

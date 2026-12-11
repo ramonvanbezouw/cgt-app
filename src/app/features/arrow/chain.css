@@ -1,0 +1,38 @@
+/* A downward arrow: one quiet card per layer, small chevrons between, as on the Spoor. */
+.chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chain .card {
+  margin: 0;
+  padding: 0.7rem 1rem;
+}
+.chain p {
+  margin: 0;
+}
+.chain .label {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin-bottom: 0.1rem;
+}
+.chain .arrow {
+  display: flex;
+  justify-content: center;
+  color: var(--soft);
+  padding: 0.2rem 0;
+  --icon-size: 20px;
+}
+.chain .core {
+  border-width: 2px;
+  padding: 1rem 1.1rem;
+}
+.chain .core-text {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.chain .belief {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}

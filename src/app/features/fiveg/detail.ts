@@ -109,9 +109,11 @@ export class Detail {
   protected async remove(): Promise<void> {
     const t = (k: string) => this.i18n.translate(k);
     const count = this.store.challengesFor(this.id()).length;
-    const message = count
-      ? this.i18n.translate('fiveG.detail.confirmDeleteWithChallenges', { count })
-      : t('fiveG.detail.confirmDelete');
+    const message = this.store.arrowsFor(this.id()).length
+      ? t('fiveG.detail.confirmDeleteWithWork')
+      : count
+        ? this.i18n.translate('fiveG.detail.confirmDeleteWithChallenges', { count })
+        : t('fiveG.detail.confirmDelete');
     if (!(await this.confirm().ask(message, t('common.delete'), true))) return;
     await this.store.delete(this.id());
     await this.router.navigate(['/thoughts'], { replaceUrl: true });

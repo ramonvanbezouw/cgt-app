@@ -1,0 +1,139 @@
+<div class="page">
+  @if (showIntro()) {
+    <app-tool-intro ns="arrow.intro" (done)="closeIntro()" />
+    <p class="notice small intro-help">
+      {{ 'arrow.helpLine' | transloco }}
+      <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+    </p>
+  } @else if (arrow(); as a) {
+    <div class="page-head">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="close()"
+      >
+        <app-icon name="close" />
+      </button>
+      <span class="muted small">{{
+        step() === 'core'
+          ? ('arrow.core.step' | transloco)
+          : ('arrow.layer' | transloco: { n: index() + 1 })
+      }}</span>
+    </div>
+
+    @if (step() === 'layer') {
+      <div class="row head">
+        <h1 tabindex="-1" class="grow">{{ 'arrow.question' | transloco }}</h1>
+        <app-help-toggle [text]="'arrow.help' | transloco" />
+      </div>
+      <p class="hint">{{ 'arrow.hint' | transloco }}</p>
+
+      <ol class="chain">
+        <li>
+          <div class="card">
+            <p class="label">{{ 'arrow.yourThought' | transloco }}</p>
+            <p>{{ a.thought }}</p>
+          </div>
+        </li>
+        @for (l of above(); track $index) {
+          <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+          <li>
+            <div class="card">
+              <p>{{ l }}</p>
+            </div>
+          </li>
+        }
+        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        <li>
+          <label class="field">
+            <span class="visually-hidden">{{
+              'arrow.answerLabel' | transloco: { n: index() + 1 }
+            }}</span>
+            <textarea
+              class="input write"
+              rows="3"
+              [value]="current()"
+              [placeholder]="'arrow.placeholder' | transloco"
+              (input)="setCurrent($any($event.target).value)"
+            ></textarea>
+          </label>
+        </li>
+      </ol>
+      @if (index() > 0) {
+        <p class="tip">{{ 'arrow.tip' | transloco }}</p>
+      }
+
+      <div class="foot">
+        <button
+          type="button"
+          class="btn icon-only"
+          [attr.aria-label]="'common.back' | transloco"
+          (click)="back()"
+        >
+          <app-icon name="back" />
+        </button>
+        <button type="button" class="btn" [disabled]="!canGoOn()" (click)="toCore()">
+          {{ 'arrow.isCore' | transloco }}
+        </button>
+        <button type="button" class="btn primary" [disabled]="!canGoOn()" (click)="deeper()">
+          {{ 'arrow.deeper' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <div class="row head">
+        <h1 tabindex="-1" class="grow">{{ 'arrow.underneath' | transloco }}</h1>
+        <app-help-toggle [text]="'arrow.core.help' | transloco" />
+      </div>
+      <p class="hint">{{ 'arrow.core.hint' | transloco }}</p>
+
+      <label class="field">
+        <span class="visually-hidden">{{ 'arrow.underneath' | transloco }}</span>
+        <textarea
+          class="input core-text"
+          rows="2"
+          [value]="current()"
+          (input)="setCurrent($any($event.target).value)"
+        ></textarea>
+      </label>
+
+      <label class="field sub">
+        <span class="label"
+          >{{ 'arrow.core.belief' | transloco }}
+          <span class="val" aria-hidden="true">{{ a.coreBelief }}%</span></span
+        >
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          [value]="a.coreBelief"
+          [attr.aria-valuetext]="a.coreBelief + '%'"
+          (input)="setBelief(+$any($event.target).value)"
+        />
+      </label>
+
+      <div class="notice">
+        {{ 'arrow.core.note' | transloco }}
+        <br />
+        <a routerLink="/help" class="help-link"
+          ><app-icon name="helpNeeded" />{{ 'fiveG.detail.helpLink' | transloco }}</a
+        >
+      </div>
+
+      <div class="foot">
+        <button
+          type="button"
+          class="btn icon-only"
+          [attr.aria-label]="'common.back' | transloco"
+          (click)="back()"
+        >
+          <app-icon name="back" />
+        </button>
+        <button type="button" class="btn primary" [disabled]="!canGoOn()" (click)="finish()">
+          {{ 'common.save' | transloco }}
+        </button>
+      </div>
+    }
+  }
+</div>

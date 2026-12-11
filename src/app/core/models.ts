@@ -264,3 +264,28 @@ export interface HelpfulCard {
   pinnedAt: string | null;
   createdAt: string;
 }
+
+/**
+ * Pijltjestechniek (downward arrow): from one thought, ask again and again "suppose that's true,
+ * what would it mean?" until the user feels they reached what lies underneath (a core belief).
+ * The user decides when that is; the app never does.
+ */
+export interface DownwardArrow {
+  id: string;
+  /** The 5G entry and thought it started from. */
+  entryId: string;
+  thoughtId: string;
+  /** Copy of the thought as it was when started. */
+  thought: string;
+  /** The answers between the thought and the core, top to bottom. */
+  layers: string[];
+  /** What the user marked as lying underneath; empty while unfinished. */
+  core: string;
+  /** Belief in the core, 0-100. */
+  coreBelief: number;
+  createdAt: string;
+  updatedAt: string;
+  /** When the core was saved; null while unfinished. */
+  doneAt: string | null;
+  incomplete: boolean;
+}

@@ -156,6 +156,14 @@ import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model
     .actions {
       margin-top: 1.25rem;
     }
+    .actions .btn + .btn {
+      margin-top: 0.6rem;
+    }
+    .detail-label {
+      display: block;
+      color: var(--soft);
+      font-size: 0.85rem;
+    }
   `,
 })
 export class TrailPage {
@@ -189,6 +197,20 @@ export class TrailPage {
       buildTrail({ challenge: c, experiments: this.store.experimentsForChallenge(c.id) })
     );
   });
+
+  /** Downward arrows on this thought, oldest first. */
+  protected readonly arrows = computed(() => {
+    const t = this.trail();
+    if (!t?.entry || !t.thought) return [];
+    const { id } = t.entry;
+    const thoughtId = t.thought.id;
+    return this.store.arrows().filter((a) => a.entryId === id && a.thoughtId === thoughtId);
+  });
+
+  /** The downward arrow starts from a thought in a record, once challenging is switched on. */
+  protected canArrow(t: Trail): boolean {
+    return !!t.entry && !!t.thought && this.settings.challengeOn();
+  }
 
   /** Where "test this thought" starts: from the challenge when there is a finished one. */
   protected testLink(t: Trail): string[] {

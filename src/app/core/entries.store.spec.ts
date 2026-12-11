@@ -254,6 +254,20 @@ describe('EntriesStore challenges', () => {
     expect(store.getExperiment(x.id)?.thoughtId).toBeNull();
   });
 
+  it('keeps downward arrows per thought, oldest first, and deletes them with their entry', async () => {
+    const e = await entryWithThought();
+    const first = store.createArrow(e, e.thoughts[0]);
+    expect(first).toEqual(
+      expect.objectContaining({ thought: 'Ik kan dit niet', layers: [], incomplete: true }),
+    );
+    await store.saveArrow({ ...first, createdAt: '2026-01-01T00:00:00.000Z' });
+    const second = store.createArrow(e, e.thoughts[0]);
+    await store.saveArrow(second);
+    expect(store.arrowsFor(e.id).map((a) => a.id)).toEqual([first.id, second.id]);
+    await store.delete(e.id);
+    expect(store.arrows()).toEqual([]);
+  });
+
   it('deletes the challenges together with their entry', async () => {
     const e = await entryWithThought();
     await store.saveChallenge(store.createChallenge(e, e.thoughts[0]));

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import {
+  ARROW_PREFIX,
   CHALLENGE_PREFIX,
   BEHAVIOURS_KEY,
   CIRCLE_PREFIX,
@@ -10,11 +11,19 @@ import {
   TAGS_KEY,
 } from './entries.store';
 import { localDayKey } from '../features/dates';
-import { Challenge, Circle, Experiment, FiveGEntry, MoodDay } from './models';
+import { Challenge, Circle, DownwardArrow, Experiment, FiveGEntry, MoodDay } from './models';
 import { SettingsService } from './settings.service';
 import { Sealed, deriveKey, open, seal } from './storage/crypto';
 import { VaultService } from './storage/vault.service';
-import { isChallenge, isCircle, isEntry, isExperiment, isMood, isStringList } from './validate';
+import {
+  isArrow,
+  isChallenge,
+  isCircle,
+  isEntry,
+  isExperiment,
+  isMood,
+  isStringList,
+} from './validate';
 
 /** The file name for a backup, with the date as it is where the user is (not UTC). */
 export function backupFileName(at: Date): string {
@@ -28,6 +37,8 @@ export interface BackupData {
   circles?: Circle[];
   moods?: MoodDay[];
   experiments?: Experiment[];
+  /** Missing in backups made before the downward arrow existed. */
+  arrows?: DownwardArrow[];
   tags: string[];
   /** Missing in backups made before behaviour labels were editable. */
   behaviourTags?: string[];
@@ -125,6 +136,7 @@ export class BackupService {
     for (const c of data.circles ?? []) items.set(CIRCLE_PREFIX + c.id, c);
     for (const m of data.moods ?? []) items.set(MOOD_PREFIX + m.date, m);
     for (const x of data.experiments ?? []) items.set(EXPERIMENT_PREFIX + x.id, x);
+    for (const a of data.arrows ?? []) items.set(ARROW_PREFIX + a.id, a);
     items.set(TAGS_KEY, data.tags);
     if (data.behaviourTags) items.set(BEHAVIOURS_KEY, data.behaviourTags);
     await this.vault.replaceAll(items);
@@ -143,6 +155,7 @@ function isValidBackupData(d: unknown): d is BackupData {
     listOf(data.circles, isCircle, true) &&
     listOf(data.moods, isMood, true) &&
     listOf(data.experiments, isExperiment, true) &&
+    listOf(data.arrows, isArrow, true) &&
     (data.behaviourTags === undefined || isStringList(data.behaviourTags))
   );
 }
