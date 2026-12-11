@@ -17,11 +17,11 @@
     }
 
     <section class="card" aria-labelledby="helpful-title">
-      <h2 id="helpful-title" class="muted small">
+      <h2 id="helpful-title" class="field-label">
         {{ 'challenge.summary.helpfulThought' | transloco }}
       </h2>
       <p class="helpful">{{ c.helpfulThought }}</p>
-      <h2 class="muted small">{{ 'challenge.summary.oldThought' | transloco }}</h2>
+      <h2 class="field-label">{{ 'challenge.summary.oldThought' | transloco }}</h2>
       <p class="old">{{ c.thoughtText }}</p>
       @if (!c.incomplete) {
         <div class="row">

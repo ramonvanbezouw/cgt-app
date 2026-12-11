@@ -17,7 +17,7 @@
     }
 
     <section class="card" aria-labelledby="thought-title">
-      <h2 id="thought-title" class="muted small">{{ 'experiment.fields.thought' | transloco }}</h2>
+      <h2 id="thought-title" class="field-label">{{ 'experiment.fields.thought' | transloco }}</h2>
       <p class="thought">{{ x.thought }}</p>
       @if (x.stage === 'done') {
         <app-belief-bars
@@ -47,7 +47,7 @@
             </dd>
           }
         </dl>
-        <h2 class="muted small">{{ 'experiment.fields.lesson' | transloco }}</h2>
+        <h2 class="field-label">{{ 'experiment.fields.lesson' | transloco }}</h2>
         <p class="lesson">{{ x.lesson }}</p>
         @if (x.savedAsHelpful) {
           <button

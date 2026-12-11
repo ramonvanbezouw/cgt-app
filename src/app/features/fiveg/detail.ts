@@ -27,13 +27,6 @@ import { formatDateTime } from '../dates';
     dl {
       margin: 0;
     }
-    dt {
-      font-weight: 700;
-      margin-top: 0.75rem;
-    }
-    dt:first-child {
-      margin-top: 0;
-    }
     dd {
       margin: 0;
     }

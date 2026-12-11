@@ -153,8 +153,8 @@
   }
 
   @if (settings.experimentOn()) {
-    <a routerLink="/challenge/experiment/new" class="loose small">{{
-      'thoughts.looseExperiment' | transloco
-    }}</a>
+    <a routerLink="/challenge/experiment/new" class="btn loose"
+      ><app-icon name="experiment" />{{ 'thoughts.looseExperiment' | transloco }}</a
+    >
   }
 </div>

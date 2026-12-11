@@ -27,11 +27,8 @@
     @if (entry(); as e) {
       <a class="card from-record" [routerLink]="recordLink()">
         <app-icon name="fiveG" />
-        <span class="text">
-          <span class="label">{{ 'circle.fromRecordCard' | transloco: { date: fromDay() } }}</span>
-          <span class="event">{{ e.event || '…' }}</span>
-        </span>
-        <app-mini-petal [scores]="e.emotions" [size]="40" />
+        <span class="text">{{ 'circle.fromRecordCard' | transloco: { date: fromDay() } }}</span>
+        <app-mini-petal [scores]="e.emotions" [size]="28" />
         <app-icon name="next" class="chev" />
       </a>
     }

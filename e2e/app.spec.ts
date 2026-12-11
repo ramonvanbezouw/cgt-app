@@ -172,7 +172,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Finish' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Before and after' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Challenge', exact: true, level: 1 })).toBeVisible();
   await expect(page.getByText('I am prepared and can handle a mistake')).toBeVisible();
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Pin to overview' }).click();

@@ -11,9 +11,15 @@
       >
         <app-icon name="close" />
       </button>
-      @if (stage() === 'steps') {
-        <span class="muted small">{{ 'circle.steps.optional' | transloco }}</span>
-      }
+      <span class="muted small"
+        >{{ 'fiveG.stepOf' | transloco: { step: stage() === 'place' ? 1 : 2, total: 2 } }}
+        @if (stage() === 'steps') {
+          · {{ 'common.optional' | transloco }}
+        }
+      </span>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <span [style.width.%]="stage() === 'place' ? 50 : 100"></span>
     </div>
 
     @if (stage() === 'place') {

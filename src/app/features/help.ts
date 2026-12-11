@@ -52,6 +52,9 @@ import { Icon } from '../shared/icon';
     li + li {
       margin-top: 0.6rem;
     }
+    li a {
+      text-decoration: underline;
+    }
   `,
 })
 export class HelpPage {
