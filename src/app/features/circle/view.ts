@@ -118,7 +118,7 @@ import { formatDateTime, formatDay } from '../dates';
       display: flex;
       gap: 0.75rem;
       align-items: center;
-      padding: 0.7rem 0.9rem;
+      padding: 0.55rem 0.9rem;
       margin: 0.5rem 0 0.75rem;
       color: var(--ink);
       text-decoration: none;
@@ -129,15 +129,6 @@ import { formatDateTime, formatDay } from '../dates';
     .from-record .text {
       flex: 1;
       min-width: 0;
-    }
-    .from-record .label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--soft);
-    }
-    .from-record .event {
-      display: block;
-      font-weight: 600;
     }
     .from-record .chev {
       color: var(--soft);

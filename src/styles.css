@@ -91,8 +91,10 @@ p {
   margin: 0 0 0.75rem;
 }
 
+/* Links are plain teal; colour alone marks them. Running text (notices, help) keeps underlines. */
 a {
   color: var(--acc);
+  text-decoration: none;
 }
 
 :focus-visible {
@@ -142,6 +144,22 @@ a {
 }
 .small {
   font-size: 0.9rem;
+}
+
+/* Field labels on detail pages: small and quiet, so the user's own words carry the card. */
+dl dt,
+h2.field-label {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--soft);
+  margin: 0.75rem 0 0.1rem;
+}
+dl dt:first-child,
+h2.field-label:first-child {
+  margin-top: 0;
+}
+dl dd {
+  margin: 0;
 }
 
 .stack > * + * {
@@ -334,6 +352,7 @@ input[type='range'] {
 .notice a:not(.btn) {
   color: var(--ink);
   font-weight: 600;
+  text-decoration: underline;
 }
 
 /* Circle of influence rings: inner to outer, distinguishable by lightness. */

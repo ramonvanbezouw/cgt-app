@@ -40,6 +40,7 @@ legend {
 }
 .links a {
   color: var(--ink);
+  text-decoration: underline;
   text-decoration-color: var(--line);
 }
 .cards {
@@ -123,7 +124,6 @@ a.stretch:focus-visible::after {
   margin: 0;
 }
 .loose {
-  color: var(--ink);
   display: block;
   margin: 1rem 0;
   text-align: center;

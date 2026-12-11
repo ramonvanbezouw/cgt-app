@@ -33,11 +33,6 @@ import { formatDateTime } from '../dates';
       color: var(--soft);
       text-decoration: none;
     }
-    dt {
-      font-weight: 600;
-      margin-top: 0.6rem;
-      font-size: 0.95rem;
-    }
     dd {
       margin: 0;
       white-space: pre-wrap;
