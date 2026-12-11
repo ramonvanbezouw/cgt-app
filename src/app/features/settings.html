@@ -89,8 +89,9 @@
             autocomplete="new-password"
             [value]="pin1()"
             (input)="pin1.set($any($event.target).value)"
-            aria-describedby="pin-error"
+            aria-describedby="pin-hint pin-error"
           />
+          <span id="pin-hint" class="small muted field-hint">{{ 'settings.pinStrength' | transloco }}</span>
         </label>
         <label class="field">
           <span class="label">{{ 'settings.repeatPin' | transloco }}</span>
