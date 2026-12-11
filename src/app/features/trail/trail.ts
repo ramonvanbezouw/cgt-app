@@ -144,8 +144,9 @@ import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model
       border-top: 1px solid var(--line);
     }
     .open-record {
-      display: inline-block;
-      margin-top: 0.75rem;
+      display: block;
+      width: fit-content;
+      margin: 0.75rem 0 0 auto;
     }
     .next {
       position: relative;
