@@ -123,10 +123,11 @@ a.stretch:focus-visible::after {
   color: var(--soft);
   margin: 0;
 }
+/* Teal text on the page background is below 4.5:1, so this sits as a quiet button. */
 .loose {
-  display: block;
-  margin: 1rem 0;
-  text-align: center;
+  display: flex;
+  width: fit-content;
+  margin: 1rem auto;
 }
 /* A circle of influence was made from this record: a quiet mark, not a button of its own. */
 .circle-mark {
