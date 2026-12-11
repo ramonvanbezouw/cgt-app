@@ -5,11 +5,12 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { EMOTIONS, EmotionScores } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
+import { BeliefLine } from '../../shared/belief-line';
 import { CircleLinks } from '../../shared/circle-links';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
-import { buildTrail, Trail, trailForThought } from './trail-model';
+import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model';
 
 /**
  * The trail (spoor) of one thought, top to bottom: the 5G record it came from, the challenge,
@@ -18,7 +19,7 @@ import { buildTrail, Trail, trailForThought } from './trail-model';
  */
 @Component({
   selector: 'app-trail',
-  imports: [RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, CircleLinks],
+  imports: [RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, CircleLinks, BeliefLine],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trail.html',
   styles: `
@@ -31,6 +32,9 @@ import { buildTrail, Trail, trailForThought } from './trail-model';
     h1 {
       font-size: 1.35rem;
       margin: 0;
+    }
+    app-belief-line {
+      margin-top: 0.35rem;
     }
     .steps {
       list-style: none;
@@ -163,6 +167,11 @@ export class TrailPage {
   readonly entryId = input<string>();
   readonly thoughtId = input<string>();
   protected readonly open = signal(false);
+
+  protected readonly ratings = computed(() => {
+    const t = this.trail();
+    return t ? beliefRatings(t) : [];
+  });
 
   protected readonly trail = computed(() => {
     const data = {

@@ -633,6 +633,7 @@
     },
     "belief": "Geloof {{value}}%",
     "beliefChange": "Geloof {{before}}% → {{after}}%",
+    "beliefSteps": "Geloof per stap: {{values}}",
     "thought": "Gedachte",
     "distortions": "{{count}} denkfout(en)",
     "prediction": "Voorspelling: {{text}}",

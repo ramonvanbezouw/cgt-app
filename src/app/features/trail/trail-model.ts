@@ -176,3 +176,28 @@ export function visibleSteps(t: Trail, tools: Tools): TrailStep[] {
     (s) => t.done[s] || s === 'fiveG' || (s === 'challenge' ? tools.challenge : tools.experiment),
   );
 }
+
+/**
+ * Every belief rating of the old thought along the trail, in the order the steps were taken:
+ * the 5G rating, then the challenge and each experiment (before and after). A step that starts
+ * at the same value the previous one ended adds no new point. The helpful thought is a different
+ * thought, so its belief is never part of this line.
+ */
+export function beliefRatings(t: Trail): number[] {
+  const out: number[] = [];
+  const start = (v: number) => {
+    if (out.at(-1) !== v) out.push(v);
+  };
+  if (t.thought) out.push(t.thought.belief);
+  const c = t.challenge;
+  if (c && !c.incomplete) {
+    start(c.beliefBefore);
+    out.push(c.beliefAfter);
+  }
+  for (const x of t.experiments) {
+    if (x.stage === 'draft') continue;
+    start(x.beliefBefore);
+    if (x.stage === 'done') out.push(x.beliefAfter);
+  }
+  return out.length ? out : [t.beliefStart];
+}
