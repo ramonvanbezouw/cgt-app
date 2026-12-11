@@ -15,19 +15,16 @@ export const routes: Routes = [
   { path: 'challenge', pathMatch: 'full', redirectTo: 'thoughts' },
   {
     path: '5g/new',
-    data: { mode: 'full', fullscreen: true },
+    data: { fullscreen: true },
     loadComponent: () => import('./features/fiveg/wizard').then((m) => m.Wizard),
   },
-  {
-    path: '5g/quick',
-    data: { mode: 'quick', fullscreen: true },
-    loadComponent: () => import('./features/fiveg/wizard').then((m) => m.Wizard),
-  },
+  // The quick note became part of the 5G wizard ("Rest later afmaken"); keep old links working.
+  { path: '5g/quick', redirectTo: '5g/new' },
   { path: '5g/:id', loadComponent: () => import('./features/fiveg/detail').then((m) => m.Detail) },
   { path: '5g/:id/edit', loadComponent: () => import('./features/fiveg/edit').then((m) => m.Edit) },
   {
     path: '5g/:id/complete',
-    data: { mode: 'full', fullscreen: true },
+    data: { fullscreen: true },
     loadComponent: () => import('./features/fiveg/wizard').then((m) => m.Wizard),
   },
   {

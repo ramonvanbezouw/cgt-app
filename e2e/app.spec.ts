@@ -23,7 +23,7 @@ test('writes a thought record step by step', async ({ page }) => {
   await startApp(page);
   await expectAccessible(page);
 
-  await page.getByRole('link', { name: 'New record', exact: true }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
 
   await expect(page.getByRole('heading', { name: 'Situation' })).toBeVisible();
@@ -67,14 +67,15 @@ test('writes a thought record step by step', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('quick note ends up under "To finish" and survives a reload', async ({ page }) => {
+test('finishing later ends up under "To finish" and survives a reload', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Argument at dinner');
   await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('slider', { name: /Angry/ }).fill('6');
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish later' }).click();
   await expect(page.getByText(/This record isn.t finished yet/)).toBeVisible();
 
   await page.reload();
@@ -132,7 +133,7 @@ test('settings, help page and pincode lock', async ({ page }) => {
 
 test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'New record', exact: true }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation at work');
   await page.getByRole('button', { name: 'Next' }).click();
@@ -246,11 +247,11 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
 
 test('makes a circle of influence from a record, with a step to tick off', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation at work');
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish later' }).click();
 
   await page.getByRole('link', { name: 'Make a circle' }).click();
   await expect(page.getByRole('heading', { name: 'The circle of influence' })).toBeVisible();
@@ -310,12 +311,12 @@ test('makes a circle of influence from a record, with a step to tick off', async
 
 test('record filters only offer labels that are in use', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Call with my sister');
   await page.getByRole('button', { name: 'family', exact: true }).click();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish later' }).click();
 
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('button', { name: 'family', exact: true })).toBeVisible();
@@ -350,7 +351,7 @@ test('behaviour labels can be renamed and added', async ({ page }) => {
   await expectAccessible(page);
 
   await page.getByRole('link', { name: 'Overview' }).click();
-  await page.getByRole('link', { name: 'New record', exact: true }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Evening at home');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
@@ -367,11 +368,11 @@ test('behaviour labels can be renamed and added', async ({ page }) => {
 
 test('session overview shows the period one item per screen', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Meeting ran late');
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish later' }).click();
 
   await page.getByRole('link', { name: 'Overview' }).click();
   await page.getByRole('link', { name: 'Session overview' }).click();
@@ -419,13 +420,13 @@ test('scores the mood of today, with an area and a note', async ({ page }) => {
 
 test('a day in the week strip opens that day', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'Quick note' }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page
     .getByRole('textbox', { name: 'Situation', exact: true })
     .fill('Lunch with a colleague');
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish later' }).click();
   await page.getByRole('link', { name: 'Overview' }).click();
 
   await page.locator('.week li.today a').click();
@@ -516,7 +517,7 @@ test('locking right after typing keeps the last words of a draft', async ({ page
   await page.getByRole('button', { name: 'Immediately' }).click();
   await page.goto('./#/');
 
-  await page.getByRole('link', { name: 'New record', exact: true }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Typed just before');
   // Switch away at once, before the autosave delay has passed.
@@ -551,7 +552,7 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
   await hint.getByRole('button', { name: "Don't show again" }).click();
   await expect(hint).toBeHidden();
   await page.reload();
-  await expect(page.getByRole('link', { name: 'New record', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'New thought record', exact: true })).toBeVisible();
   await expect(hint).toBeHidden();
 
   // Settings keeps the steps for as long as the app runs in a browser tab.
@@ -564,7 +565,7 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
 
 test('my steps: recording only offers no challenge or experiment', async ({ page }) => {
   await startApp(page);
-  await page.getByRole('link', { name: 'New record', exact: true }).click();
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Meeting');
   await page.getByRole('button', { name: 'Next' }).click();
