@@ -11,14 +11,6 @@
 }
 .actions .big {
   flex: 1;
-  min-height: 64px;
-  font-size: 1.1rem;
-  border-radius: 1rem;
-}
-.actions .quick {
-  border-radius: 1rem;
-  min-height: 64px;
-  font-size: 0.95rem;
 }
 .week {
   display: grid;
@@ -141,7 +133,6 @@ h3 + .links,
 
 .mood-btn {
   margin-bottom: 1rem;
-  border-radius: 1rem;
 }
 .next-card {
   position: relative;
