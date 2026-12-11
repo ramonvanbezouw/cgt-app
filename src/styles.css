@@ -250,6 +250,11 @@ select {
   width: 24px;
   height: 24px;
 }
+/* Lucide draws inside a margin; at 32px it looks as big as the 28px mark beside it. */
+.icon-btn.large svg {
+  width: 32px;
+  height: 32px;
+}
 
 label.field,
 .field {
