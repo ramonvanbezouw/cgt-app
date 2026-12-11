@@ -1,5 +1,13 @@
-import { Challenge, Circle, Experiment, FiveGEntry, MoodDay } from './models';
-import { isChallenge, isCircle, isEntry, isExperiment, isMood, isStringList } from './validate';
+import { Challenge, Circle, DownwardArrow, Experiment, FiveGEntry, MoodDay } from './models';
+import {
+  isArrow,
+  isChallenge,
+  isCircle,
+  isEntry,
+  isExperiment,
+  isMood,
+  isStringList,
+} from './validate';
 
 /**
  * Every kind of record Cogito stores, in one place: how its storage key is made, how it is
@@ -52,6 +60,8 @@ export const RECORD_TYPES = {
   /** One per day, keyed by its date. */
   moods: list<MoodDay>('mood:', (m) => m.date, isMood, true),
   experiments: list<Experiment>('experiment:', byId, isExperiment, true),
+  /** Missing in backups made before the downward arrow existed. */
+  arrows: list<DownwardArrow>('arrow:', byId, isArrow, true),
   tags: single<string[]>('tags', isStringList, false),
   /** Missing in backups made before behaviour labels were editable. */
   behaviourTags: single<string[]>('behaviourTags', isStringList, true),
@@ -96,6 +106,7 @@ export function emptyRecordData(): RecordData {
     circles: [],
     moods: [],
     experiments: [],
+    arrows: [],
     tags: [],
     behaviourTags: [],
   };

@@ -123,6 +123,26 @@ describe('BackupService', () => {
     expect(store.getExperiment(x.id)?.thought).toBe('Ze vinden me dom');
   });
 
+  it('includes downward arrows', async () => {
+    const e = store.create({ thoughts: [{ id: 't1', text: 'Ik faal', belief: 70 }] });
+    await store.save(e);
+    const a = {
+      ...store.createArrow(e, e.thoughts[0]),
+      layers: ['Dan'],
+      core: 'Ik ben niet goed genoeg',
+    };
+    await store.saveArrow(a);
+    const data = await backup.decrypt(await backup.buildFile());
+    expect(data.arrows?.[0]).toEqual(expect.objectContaining({ id: a.id }));
+    await store.deleteArrow(a.id);
+    await backup.restore(data);
+    for (let i = 0; i < 20 && !store.getArrow(a.id); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.getArrow(a.id)?.core).toBe('Ik ben niet goed genoeg');
+  });
+
   it('refuses a backup with a broken item before touching current data', async () => {
     await store.save(store.create({ event: 'Blijft', incomplete: false }));
     const data = await backup.decrypt(await backup.buildFile());

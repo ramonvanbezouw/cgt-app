@@ -16,7 +16,16 @@ describe('record types', () => {
         const t = RECORD_TYPES[f];
         return t.kind === 'list' ? t.prefix : t.key;
       }),
-    ).toEqual(['entry:', 'challenge:', 'circle:', 'mood:', 'experiment:', 'tags', 'behaviourTags']);
+    ).toEqual([
+      'entry:',
+      'challenge:',
+      'circle:',
+      'mood:',
+      'experiment:',
+      'arrow:',
+      'tags',
+      'behaviourTags',
+    ]);
     expect(
       recordKey('moods', { date: '2026-12-11', score: 6, areas: {}, note: '', updatedAt: '' }),
     ).toBe('mood:2026-12-11');

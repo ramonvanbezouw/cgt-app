@@ -136,7 +136,7 @@ export type Language = 'en' | 'nl';
 
 /** Non-sensitive preferences, stored unencrypted so they work before unlocking. */
 /** The CBT steps in order; each phase includes the ones before it. */
-export const PHASES = ['record', 'challenge', 'experiment'] as const;
+export const PHASES = ['record', 'challenge', 'experiment', 'core'] as const;
 export type Phase = (typeof PHASES)[number];
 
 export interface Settings {
@@ -151,7 +151,7 @@ export interface Settings {
   installHintDismissed?: boolean;
   /**
    * How far along the CBT steps the user works: only recording, plus challenging, plus
-   * experiments. Each builds on the one before; a therapist introduces them when the time is
+   * experiments, plus core beliefs (downward arrow). Each builds on the one before; a therapist introduces them when the time is
    * right. Missing means everything.
    */
   phase?: Phase;
@@ -263,4 +263,29 @@ export interface HelpfulCard {
   after: number;
   pinnedAt: string | null;
   createdAt: string;
+}
+
+/**
+ * Pijltjestechniek (downward arrow): from one thought, ask again and again "suppose that's true,
+ * what would it mean?" until the user feels they reached what lies underneath (a core belief).
+ * The user decides when that is; the app never does.
+ */
+export interface DownwardArrow {
+  id: string;
+  /** The 5G entry and thought it started from. */
+  entryId: string;
+  thoughtId: string;
+  /** Copy of the thought as it was when started. */
+  thought: string;
+  /** The answers between the thought and the core, top to bottom. */
+  layers: string[];
+  /** What the user marked as lying underneath; empty while unfinished. */
+  core: string;
+  /** Belief in the core, 0-100. */
+  coreBelief: number;
+  createdAt: string;
+  updatedAt: string;
+  /** When the core was saved; null while unfinished. */
+  doneAt: string | null;
+  incomplete: boolean;
 }

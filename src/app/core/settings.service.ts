@@ -16,11 +16,13 @@ export class SettingsService {
     return t === 'auto' ? (this.systemDark() ? 'dark' : 'light') : t;
   });
 
-  readonly phase = computed<Phase>(() => this._settings().phase ?? 'experiment');
+  readonly phase = computed<Phase>(() => this._settings().phase ?? 'core');
   /** Challenging thoughts is part of the user's steps (default). */
   readonly challengeOn = computed(() => this.phase() !== 'record');
   /** Experiments too; they build on challenging. */
-  readonly experimentOn = computed(() => this.phase() === 'experiment');
+  readonly experimentOn = computed(() => this.phase() === 'experiment' || this.phase() === 'core');
+  /** Core beliefs too (downward arrow): deeper work that usually comes last in CBT. */
+  readonly coreOn = computed(() => this.phase() === 'core');
 
   constructor() {
     const mq = this.doc.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');

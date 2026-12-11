@@ -3,6 +3,7 @@ import {
   Challenge,
   Circle,
   DEFAULT_BEHAVIOURS,
+  DownwardArrow,
   Experiment,
   HelpfulCard,
   LEGACY_BEHAVIOUR_KEYS,
@@ -48,6 +49,7 @@ export class EntriesStore {
       circles: signal(empty.circles),
       moods: signal(empty.moods),
       experiments: signal(empty.experiments),
+      arrows: signal(empty.arrows),
       tags: signal(empty.tags),
       behaviourTags: signal(empty.behaviourTags),
     };
@@ -57,6 +59,7 @@ export class EntriesStore {
   private readonly _circles = this.data.circles;
   private readonly _moods = this.data.moods;
   private readonly _experiments = this.data.experiments;
+  private readonly _arrows = this.data.arrows;
   private readonly _tags = this.data.tags;
   private readonly _behaviours = this.data.behaviourTags;
   private readonly _loaded = signal(false);
@@ -88,6 +91,11 @@ export class EntriesStore {
   /** Newest first. */
   readonly experiments = computed(() =>
     [...this._experiments()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  );
+
+  /** Pijltjestechniek chains, oldest first. */
+  readonly arrows = computed(() =>
+    [...this._arrows()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   );
 
   /** Planned experiments still waiting for their outcome, oldest first. */
@@ -203,7 +211,7 @@ export class EntriesStore {
   }
 
   /**
-   * Deletes the entry together with the challenges of its thoughts. Circles made from it are kept,
+   * Deletes the entry together with the challenges and downward arrows of its thoughts. Circles made from it are kept,
    * since they stand on their own; they just lose the link.
    */
   async delete(id: string): Promise<void> {
@@ -213,6 +221,8 @@ export class EntriesStore {
     for (const c of this.challengesFor(id))
       await this.vault.remove(recordKeyOf('challenges', c.id));
     this._challenges.update((list) => list.filter((c) => c.entryId !== id));
+    for (const a of this.arrowsFor(id)) await this.vault.remove(recordKeyOf('arrows', a.id));
+    this._arrows.update((list) => list.filter((a) => a.entryId !== id));
     await this.vault.remove(recordKeyOf('entries', id));
     this._entries.update((list) => list.filter((e) => e.id !== id));
   }
@@ -397,6 +407,42 @@ export class EntriesStore {
       await this.saveExperiment({ ...x, pinnedAt: x.pinnedAt ? null : new Date().toISOString() });
   }
 
+  getArrow(id: string): DownwardArrow | undefined {
+    return this._arrows().find((a) => a.id === id);
+  }
+
+  arrowsFor(entryId: string): DownwardArrow[] {
+    return this.arrows().filter((a) => a.entryId === entryId);
+  }
+
+  createArrow(entry: FiveGEntry, thought: Thought): DownwardArrow {
+    const now = new Date().toISOString();
+    return {
+      id: newId(),
+      entryId: entry.id,
+      thoughtId: thought.id,
+      thought: thought.text,
+      layers: [],
+      core: '',
+      coreBelief: 50,
+      createdAt: now,
+      updatedAt: now,
+      doneAt: null,
+      incomplete: true,
+    };
+  }
+
+  async saveArrow(a: DownwardArrow): Promise<void> {
+    const next = { ...a, updatedAt: new Date().toISOString() };
+    await this.vault.write(recordKey('arrows', next), next);
+    this._arrows.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+  }
+
+  async deleteArrow(id: string): Promise<void> {
+    await this.vault.remove(recordKeyOf('arrows', id));
+    this._arrows.update((list) => list.filter((x) => x.id !== id));
+  }
+
   getMood(date: string): MoodDay | undefined {
     return this._moods().find((m) => m.date === date);
   }
@@ -480,6 +526,7 @@ export class EntriesStore {
     this._circles.set(data.circles ?? []);
     this._moods.set(data.moods ?? []);
     this._experiments.set(data.experiments ?? []);
+    this._arrows.set(data.arrows ?? []);
     if (tags) {
       this._tags.set(tags);
     } else if (this.unreadable().includes(TAGS_KEY)) {

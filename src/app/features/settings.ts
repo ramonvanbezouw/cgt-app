@@ -64,6 +64,7 @@ export class SettingsPage {
     { v: 'record', icons: ['fiveG'] },
     { v: 'challenge', icons: ['fiveG', 'challenge'] },
     { v: 'experiment', icons: ['fiveG', 'challenge', 'experiment'] },
+    { v: 'core', icons: ['fiveG', 'challenge', 'experiment', 'arrow'] },
   ];
   protected readonly vault = inject(VaultService);
   protected readonly store = inject(EntriesStore);

@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  ArrowDownToDot,
   CalendarHeart,
   Pin,
   ChevronDown,
@@ -53,6 +54,7 @@ const ICONS: Record<string, IconNode> = {
   challenge: Scale,
   experiment: FlaskConical,
   outcome: Eye,
+  arrow: ArrowDownToDot,
   circle: Target,
   mood: CalendarHeart,
   trail: Route,

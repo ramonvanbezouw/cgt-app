@@ -128,6 +128,56 @@
         </li>
       }
 
+      @for (a of arrows(); track a.id) {
+        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        <li>
+          <section
+            class="card step"
+            [class.faded]="a.incomplete"
+            [attr.aria-labelledby]="'t-a-' + a.id"
+          >
+            <div class="head">
+              <app-icon name="arrow" />
+              <div class="titles">
+                <h2 [id]="'t-a-' + a.id">
+                  @if (a.incomplete) {
+                    {{ 'trail.steps.arrow' | transloco }}
+                  } @else {
+                    <a class="stretch" [routerLink]="['/arrow', a.id]">{{
+                      'trail.steps.arrow' | transloco
+                    }}</a>
+                  }
+                </h2>
+                <p class="meta">
+                  {{ day(a.doneAt ?? a.createdAt) }} ·
+                  @if (a.incomplete) {
+                    {{ 'arrow.inProgress' | transloco }}
+                  } @else if (a.layers.length) {
+                    {{ 'trail.layers' | transloco: { count: a.layers.length + 1 } }}
+                  } @else {
+                    {{ 'trail.layersOne' | transloco }}
+                  }
+                </p>
+                @if (a.incomplete) {
+                  @if (settings.coreOn()) {
+                    <a class="btn next" [routerLink]="['/arrow', a.id, 'continue']">{{
+                      'arrow.continue' | transloco
+                    }}</a>
+                  }
+                } @else {
+                  <p class="detail">
+                    <span class="detail-label">{{ 'arrow.underneath' | transloco }}</span>{{
+                      a.core
+                    }}
+                  </p>
+                  <p class="belief">{{ 'trail.belief' | transloco: { value: a.coreBelief } }}</p>
+                }
+              </div>
+            </div>
+          </section>
+        </li>
+      }
+
       @for (x of t.experiments; track x.id; let first = $first) {
         @if (!first || t.entry || t.challenge) {
           <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
@@ -217,11 +267,18 @@
       }
     </ol>
 
-    @if ((t.entry || t.challenge) && settings.experimentOn()) {
+    @if (((t.entry || t.challenge) && settings.experimentOn()) || canArrow(t)) {
       <div class="actions">
-        <a class="btn block" [routerLink]="testLink(t)"
-          ><app-icon name="experiment" />{{ 'experiment.testIt' | transloco }}</a
-        >
+        @if ((t.entry || t.challenge) && settings.experimentOn()) {
+          <a class="btn block" [routerLink]="testLink(t)"
+            ><app-icon name="experiment" />{{ 'experiment.testIt' | transloco }}</a
+          >
+        }
+        @if (canArrow(t)) {
+          <a class="btn block" [routerLink]="['/thoughts', t.entry!.id, t.thought!.id, 'arrow']"
+            ><app-icon name="arrow" />{{ 'trail.arrowStart' | transloco }}</a
+          >
+        }
       </div>
     }
   } @else {

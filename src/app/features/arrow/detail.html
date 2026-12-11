@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="page-head">
+    <a [routerLink]="backLink()" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    <div>
+      @if (a()) {
+        <p class="eyebrow">{{ day() }}</p>
+      }
+      <h1 tabindex="-1">{{ 'arrow.title' | transloco }}</h1>
+    </div>
+  </div>
+
+  @if (a(); as a) {
+    @if (a.incomplete) {
+      <div class="notice draft-banner">
+        <span>{{ 'arrow.draftBanner' | transloco }}</span>
+        <a [routerLink]="['/arrow', a.id, 'continue']" class="btn primary">{{
+          'arrow.continue' | transloco
+        }}</a>
+      </div>
+    }
+    <ol class="chain">
+      <li>
+        <div class="card">
+          <p class="label">{{ 'arrow.thought' | transloco }}</p>
+          <p>{{ a.thought }}</p>
+        </div>
+      </li>
+      @for (l of a.layers; track $index) {
+        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        <li>
+          <div class="card">
+            <p>{{ l }}</p>
+          </div>
+        </li>
+      }
+      @if (!a.incomplete) {
+        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        <li>
+          <div class="card core">
+            <p class="label">{{ 'arrow.underneath' | transloco }}</p>
+            <p class="core-text">{{ a.core }}</p>
+            <p class="belief">{{ 'trail.belief' | transloco: { value: a.coreBelief } }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+    <p class="small muted asked">
+      {{ 'arrow.asked' | transloco: { question: ('arrow.question' | transloco) } }}
+    </p>
+
+    <div class="row actions">
+      <button type="button" class="btn ghost danger" (click)="remove()">
+        <app-icon name="trash" />{{ 'common.delete' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <p class="muted">{{ 'arrow.missing' | transloco }}</p>
+  }
+  <app-confirm-dialog />
+</div>
