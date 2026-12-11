@@ -293,8 +293,7 @@ const spoorLog = page(`<div class="page">${spoorHead}
     ${arrow}
     <li><section class="card step"><div class="head">${I.log}<div class="titles"><h2>Logboek</h2>
       <p class="meta">Sinds 12 nov · loopt</p>
-      <p class="detail"><span class="detail-label">Nieuwe overtuiging</span>${NEW}</p>
-      <p class="belief">Oud 85% → 60%<br>Nieuw 20% → 55%</p></div><span class="chev">${I.next}</span></div></section></li>
+      <p class="detail"><span class="detail-label">Nieuwe overtuiging</span>${NEW}</p></div><span class="chev">${I.next}</span></div></section></li>
   </ol>
   <div class="actions"><a class="btn block">${I.experiment}Test deze gedachte</a>
   <a class="btn block">${I.arrowSm}Kijk wat eronder zit</a></div>
