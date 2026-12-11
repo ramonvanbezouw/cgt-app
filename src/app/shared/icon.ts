@@ -20,7 +20,6 @@ import {
   HardDriveDownload,
   HardDriveUpload,
   HeartHandshake,
-  House,
   IconNode,
   Languages,
   Layers,
@@ -47,8 +46,17 @@ import {
  * the same icon everywhere it shows: tabs, cards, lists and settings. Feelings have no icon; they
  * carry their own shape.
  */
+/** The five petals of the app icon as an outline, for the Overzicht tab. */
+const MARK: IconNode = [
+  ['path', { d: 'M12.00 11.16 L8.56 5.65 Q7.22 3.51 12.00 2.14 Q16.78 3.51 15.44 5.65Z' }],
+  ['path', { d: 'M13.22 12.05 L17.40 7.07 Q19.02 5.13 21.80 9.26 Q21.97 14.23 19.52 13.62Z' }],
+  ['path', { d: 'M12.75 13.48 L18.78 15.92 Q21.12 16.86 18.06 20.78 Q13.38 22.48 13.21 19.96Z' }],
+  ['path', { d: 'M11.25 13.48 L10.79 19.96 Q10.62 22.48 5.94 20.78 Q2.88 16.86 5.22 15.92Z' }],
+  ['path', { d: 'M10.78 12.05 L4.48 13.62 Q2.03 14.23 2.20 9.26 Q4.98 5.13 6.60 7.07Z' }],
+];
+
 const ICONS: Record<string, IconNode> = {
-  home: House,
+  home: MARK,
   fiveG: Layers,
   challenge: Scale,
   experiment: FlaskConical,
