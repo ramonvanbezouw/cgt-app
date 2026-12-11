@@ -4,13 +4,17 @@
 .between {
   justify-content: space-between;
 }
-.actions {
-  display: flex;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
-}
-.actions .big {
+/*
+ * The main action sits in the header, between the mark and settings. Margins are set from a
+ * measured render so the drawn shapes (not their boxes) line up: the cog's ink is as far from
+ * the screen edge as the mark's (~17px), and both are ~13px from the button.
+ */
+.new-entry {
   flex: 1;
+  margin: 0 -0.3rem 0 0.25rem;
+}
+.settings {
+  margin-right: -0.58rem;
 }
 .week {
   display: grid;

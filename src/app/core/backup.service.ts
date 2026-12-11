@@ -9,11 +9,17 @@ import {
   EXPERIMENT_PREFIX,
   TAGS_KEY,
 } from './entries.store';
+import { localDayKey } from '../features/dates';
 import { Challenge, Circle, Experiment, FiveGEntry, MoodDay } from './models';
 import { SettingsService } from './settings.service';
 import { Sealed, deriveKey, open, seal } from './storage/crypto';
 import { VaultService } from './storage/vault.service';
 import { isChallenge, isCircle, isEntry, isExperiment, isMood, isStringList } from './validate';
+
+/** The file name for a backup, with the date as it is where the user is (not UTC). */
+export function backupFileName(at: Date): string {
+  return `cogito-backup-${localDayKey(at)}.json`;
+}
 
 export interface BackupData {
   entries: FiveGEntry[];
@@ -77,7 +83,7 @@ export class BackupService {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cogito-backup-${file.exportedAt.slice(0, 10)}.json`;
+    a.download = backupFileName(new Date(file.exportedAt));
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     await this.settings.update({ lastBackupAt: file.exportedAt });

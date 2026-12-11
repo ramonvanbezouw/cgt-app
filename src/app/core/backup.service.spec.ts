@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BackupError, BackupService } from './backup.service';
+import { BackupError, BackupService, backupFileName } from './backup.service';
 import { EntriesStore } from './entries.store';
 import { idbClearAll } from './storage/idb';
 import { VaultService } from './storage/vault.service';
@@ -146,5 +146,12 @@ describe('BackupService', () => {
       await new Promise((r) => setTimeout(r, 10));
     }
     expect(store.entries().map((e) => e.event)).toEqual(['Van voor']);
+  });
+});
+
+describe('backupFileName', () => {
+  it('uses the local date, also late in the evening', () => {
+    expect(backupFileName(new Date(2026, 11, 11, 23, 30))).toBe('cogito-backup-2026-12-11.json');
+    expect(backupFileName(new Date(2026, 0, 1, 0, 15))).toBe('cogito-backup-2026-01-01.json');
   });
 });

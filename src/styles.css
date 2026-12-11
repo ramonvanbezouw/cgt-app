@@ -69,6 +69,23 @@ body {
   font-size: 1.0625rem;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
+  /* No lone last words on a line; long Dutch compounds may break instead of overflowing. */
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* Short text blocks get evenly long lines. */
+h1,
+h2,
+h3,
+h4,
+legend,
+label,
+button,
+.btn,
+th,
+figcaption {
+  text-wrap: balance;
 }
 
 h1,
@@ -233,6 +250,14 @@ select {
   width: 24px;
   height: 24px;
 }
+/*
+ * Sized to the 28px mark by measuring both in a render: at 30px the cog's outline covers about
+ * the same convex area as the filled mark (convex hull 507 vs 516 px²), so they read as equal.
+ */
+.icon-btn.large svg {
+  width: 30px;
+  height: 30px;
+}
 
 label.field,
 .field {
@@ -298,6 +323,13 @@ input[type='range'] {
   border: none;
   background: var(--card);
   cursor: pointer;
+}
+/* The round ends eat into the outer padding; a little extra there looks even. */
+.segmented button:first-child {
+  padding-left: 1.3rem;
+}
+.segmented button:last-child {
+  padding-right: 1.3rem;
 }
 .segmented button[aria-pressed='true'] {
   background: var(--acc);
