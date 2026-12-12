@@ -319,24 +319,37 @@ input[type='range'] {
 
 .segmented {
   display: inline-flex;
-  flex-wrap: wrap;
+  max-width: 100%;
   border: 1px solid var(--line);
   border-radius: 999px;
   overflow: hidden;
 }
 .segmented button {
   min-height: 44px;
-  padding: 0.4rem 1rem;
+  padding: 0.4rem 0.7rem;
+  white-space: nowrap;
   border: none;
   background: var(--card);
   cursor: pointer;
 }
 /* The round ends eat into the outer padding; a little extra there looks even. */
 .segmented button:first-child {
-  padding-left: 1.3rem;
+  padding-left: 1rem;
 }
 .segmented button:last-child {
-  padding-right: 1.3rem;
+  padding-right: 1rem;
+}
+/* Very narrow phones: keep all options on one line. */
+@media (max-width: 350px) {
+  .segmented button {
+    padding-inline: 0.4rem;
+  }
+  .segmented button:first-child {
+    padding-left: 0.7rem;
+  }
+  .segmented button:last-child {
+    padding-right: 0.7rem;
+  }
 }
 .segmented button[aria-pressed='true'] {
   background: var(--acc);
