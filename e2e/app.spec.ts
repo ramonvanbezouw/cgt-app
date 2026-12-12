@@ -328,7 +328,7 @@ test('record filters only offer labels that are in use', async ({ page }) => {
 test('settings shows the version and can check for updates', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'Settings' }).click();
-  await expect(page.getByText(/^Version /)).toBeVisible();
+  await expect(page.getByText(/^Version \d+\.\d+\.\d+ \(.+\)$/)).toBeVisible();
   await page.getByRole('button', { name: 'Check for updates' }).click();
   // Served locally there is never a newer version; the result depends on the worker state.
   await expect(

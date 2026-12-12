@@ -40,3 +40,10 @@ Translations live in `src/i18n/en.json` and `src/i18n/nl.json`. English is the d
 GitHub Actions runs unit tests, the build and the e2e/accessibility tests on every push and pull request. Pushes to `main` deploy to GitHub Pages under `/cgt-app/`. Pages must be set to **Source: GitHub Actions** in the repository settings.
 
 Hash routing (`/#/5g`) keeps deep links working on Pages. Browser data is tied to the site's address, so moving to another host later means restoring from a backup file.
+
+## Versioning
+
+The app follows [Semantic Versioning](https://semver.org/), staying in 0.x for now. `package.json` holds the version, and Instellingen shows it next to the build date and commit.
+
+- Every pull request that changes the app (`src/`, `public/`, build config or dependencies) raises the version: minor for a new feature or tool, patch for a fix (`npm version minor --no-git-tag-version`). It also adds a `## [x.y.z] - date` section to `CHANGELOG.md`. CI fails the pull request when either is missing (`npm run version:check`).
+- After a merge to `main` deploys, CI tags the commit `vX.Y.Z` and publishes a GitHub release with the changelog notes.
