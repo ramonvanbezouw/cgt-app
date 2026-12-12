@@ -29,6 +29,12 @@ import {
   Layers,
   List,
   LockKeyhole,
+  MapPin,
+  Milestone,
+  Palette,
+  BellRing,
+  Footprints,
+  ShieldCheck,
   Pencil,
   Plus,
   RotateCcw,
@@ -84,6 +90,12 @@ const ICONS: Record<string, IconNode> = {
   info: Info,
   search: Search,
   list: List,
+  appearance: Palette,
+  steps: Milestone,
+  situation: MapPin,
+  behaviour: Footprints,
+  reminder: BellRing,
+  privacy: ShieldCheck,
 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

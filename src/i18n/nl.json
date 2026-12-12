@@ -490,6 +490,8 @@
     "intro": "Alles wat je in een periode deed, één onderdeel per scherm in grote letters, om samen met je behandelaar te bekijken. Er gaat niets de app uit.",
     "period": "Periode",
     "days": "Afgelopen {{count}} dagen",
+    "daysShort": "{{count}} dagen",
+    "last": "Afgelopen",
     "from": "Of vanaf datum",
     "found": "{{count}} onderdelen in deze periode",
     "foundOne": "1 onderdeel in deze periode",

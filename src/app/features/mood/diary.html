@@ -35,17 +35,15 @@
 
   <section class="card stack" aria-labelledby="chart-title">
     <h2 id="chart-title" style="margin: 0">{{ 'mood.history' | transloco }}</h2>
-    <div class="chips" role="group" aria-labelledby="chart-title">
-      @for (r of ranges; track r) {
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="range() === r"
-          (click)="range.set(r)"
-        >
-          {{ 'session.days' | transloco: { count: r } }}
-        </button>
-      }
+    <div>
+      <p class="small muted" id="chart-range">{{ 'session.last' | transloco }}</p>
+      <div class="segmented" role="group" aria-labelledby="chart-title chart-range">
+        @for (r of ranges; track r) {
+          <button type="button" [attr.aria-pressed]="range() === r" (click)="range.set(r)">
+            {{ 'session.daysShort' | transloco: { count: r } }}
+          </button>
+        }
+      </div>
     </div>
     <app-mood-chart [moods]="store.moods()" [from]="from()" [areas]="lines()" />
     @if (usedAreas().length) {

@@ -32,17 +32,15 @@
     <p class="muted">{{ 'session.intro' | transloco }}</p>
     <section class="card stack" aria-labelledby="period-title">
       <h2 id="period-title">{{ 'session.period' | transloco }}</h2>
-      <div class="chips" role="group" aria-labelledby="period-title">
-        @for (p of presets; track p) {
-          <button
-            type="button"
-            class="chip"
-            [attr.aria-pressed]="preset() === p"
-            (click)="pickPreset(p)"
-          >
-            {{ 'session.days' | transloco: { count: p } }}
-          </button>
-        }
+      <div>
+        <p class="small muted" id="period-range">{{ 'session.last' | transloco }}</p>
+        <div class="segmented" role="group" aria-labelledby="period-title period-range">
+          @for (p of presets; track p) {
+            <button type="button" [attr.aria-pressed]="preset() === p" (click)="pickPreset(p)">
+              {{ 'session.daysShort' | transloco: { count: p } }}
+            </button>
+          }
+        </div>
       </div>
       <label class="field">
         <span class="label">{{ 'session.from' | transloco }}</span>

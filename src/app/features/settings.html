@@ -13,7 +13,9 @@
   <app-install-hint [inSettings]="true" />
 
   <section class="card stack" aria-labelledby="s-appearance">
-    <h2 id="s-appearance">{{ 'settings.appearance' | transloco }}</h2>
+    <h2 id="s-appearance" class="with-icon">
+      <app-icon name="appearance" />{{ 'settings.appearance' | transloco }}
+    </h2>
     <div>
       <p class="small muted with-icon" id="l-theme">
         <app-icon name="theme" />{{ 'settings.theme' | transloco }}
@@ -50,7 +52,9 @@
   </section>
 
   <section class="card stack" aria-labelledby="s-tools">
-    <h2 id="s-tools">{{ 'settings.phase.title' | transloco }}</h2>
+    <h2 id="s-tools" class="with-icon">
+      <app-icon name="steps" />{{ 'settings.phase.title' | transloco }}
+    </h2>
     <p class="small muted" id="s-tools-hint">{{ 'settings.phase.hint' | transloco }}</p>
     <div class="phases" role="radiogroup" aria-labelledby="s-tools" aria-describedby="s-tools-hint">
       @for (p of phases; track p.v) {
@@ -166,7 +170,9 @@
 
   @for (k of labelKinds; track k.kind) {
     <section class="card" [attr.aria-labelledby]="'s-' + k.kind">
-      <h2 [id]="'s-' + k.kind">{{ k.title | transloco }}</h2>
+      <h2 [id]="'s-' + k.kind" class="with-icon">
+        <app-icon [name]="k.kind" />{{ k.title | transloco }}
+      </h2>
       <p class="small muted">{{ k.hint | transloco }}</p>
       <ul class="tags">
         @for (t of store.labels(k.kind); track t) {
@@ -276,7 +282,9 @@
   </section>
 
   <section class="card stack" aria-labelledby="s-reminder">
-    <h2 id="s-reminder">{{ 'settings.reminder' | transloco }}</h2>
+    <h2 id="s-reminder" class="with-icon">
+      <app-icon name="reminder" />{{ 'settings.reminder' | transloco }}
+    </h2>
     <p class="small muted">{{ 'settings.reminderHint' | transloco }}</p>
     <div class="row">
       <label class="field">
@@ -295,7 +303,9 @@
   </section>
 
   <section class="card stack" aria-labelledby="s-privacy">
-    <h2 id="s-privacy">{{ 'settings.privacy' | transloco }}</h2>
+    <h2 id="s-privacy" class="with-icon">
+      <app-icon name="privacy" />{{ 'settings.privacy' | transloco }}
+    </h2>
     <p class="small">{{ 'settings.privacyText' | transloco }}</p>
     <button type="button" class="btn danger" (click)="wipe()">
       <app-icon name="reset" />{{ 'settings.wipe' | transloco }}
@@ -303,7 +313,9 @@
   </section>
 
   <section class="card stack" aria-labelledby="s-about">
-    <h2 id="s-about">{{ 'settings.about' | transloco }}</h2>
+    <h2 id="s-about" class="with-icon">
+      <app-icon name="info" />{{ 'settings.about' | transloco }}
+    </h2>
     <p class="small muted">{{ 'settings.disclaimer' | transloco }}</p>
     <p class="small muted">{{ 'settings.version' | transloco: { version: update.version } }}</p>
     <div class="row" style="flex-wrap: wrap">

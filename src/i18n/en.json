@@ -490,6 +490,8 @@
     "intro": "Everything you did in a period, one item per screen in large text, to look at together with your therapist. Nothing leaves the app.",
     "period": "Period",
     "days": "Last {{count}} days",
+    "daysShort": "{{count}} days",
+    "last": "Last",
     "from": "Or from date",
     "found": "{{count}} items in this period",
     "foundOne": "1 item in this period",
