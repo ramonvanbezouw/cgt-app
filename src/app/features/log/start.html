@@ -10,11 +10,11 @@
         <app-icon name="close" />
       </button>
       <span class="muted small">{{
-        'log.stepOf' | transloco: { step: stepIndex() + 1, total: steps().length }
+        'log.stepOf' | transloco: { step: nav.index() + 1, total: nav.total() }
       }}</span>
     </div>
     <div class="progress" aria-hidden="true">
-      <span [style.width.%]="((stepIndex() + 1) / steps().length) * 100"></span>
+      <span [style.width.%]="((nav.index() + 1) / nav.total()) * 100"></span>
     </div>
 
     <div class="row head">

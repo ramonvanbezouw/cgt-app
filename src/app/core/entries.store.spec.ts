@@ -393,6 +393,98 @@ describe('EntriesStore challenges', () => {
     expect(store.getLog(l.id)?.arrowIds).toEqual([]);
     expect(store.getLog(l.id)?.newBelief).toBe('Soms lukt het');
   });
+
+  it('finds a thought of a record, or nothing when either is gone', async () => {
+    const e = await entryWithThought();
+    expect(store.thoughtOf(e.id, 't1')?.thought.text).toBe('Ik kan dit niet');
+    expect(store.thoughtOf(e.id, 'nope')).toBeNull();
+    expect(store.thoughtOf('nope', 't1')).toBeNull();
+    expect(store.thoughtOf(undefined, undefined)).toBeNull();
+  });
+
+  it('lists the work on one thought only, and its one downward arrow', async () => {
+    const e = await entryWithThought();
+    const other = { ...e, thoughts: [...e.thoughts, { id: 't2', text: 'Anders', belief: 40 }] };
+    await store.save(other);
+    await store.saveChallenge(store.createChallenge(other, other.thoughts[0]));
+    await store.saveExperiment(
+      store.createExperiment({ entry: other, thought: other.thoughts[1] }),
+    );
+    const a = store.createArrow(other, other.thoughts[0]);
+    await store.saveArrow(a);
+    const t1 = store.workOn(e.id, 't1');
+    expect([t1.challenges.length, t1.experiments.length, t1.arrows.length]).toEqual([1, 0, 1]);
+    const t2 = store.workOn(e.id, 't2');
+    expect([t2.challenges.length, t2.experiments.length, t2.arrows.length]).toEqual([0, 1, 0]);
+    expect(store.arrowOn(e.id, 't1')?.id).toBe(a.id);
+    expect(store.arrowOn(e.id, 't2')).toBeUndefined();
+  });
+
+  it('names what hangs off a record: each log once, even when two arrows share it', async () => {
+    const e = await entryWithThought();
+    await store.saveChallenge(store.createChallenge(e, e.thoughts[0]));
+    await store.saveExperiment(store.createExperiment({ entry: e, thought: e.thoughts[0] }));
+    await store.saveCircle({ ...store.createCircle(e), incomplete: false });
+    const a = { ...store.createArrow(e, e.thoughts[0]), core: 'Ik faal', incomplete: false };
+    const b = { ...store.createArrow(e, e.thoughts[0]), core: 'Ik faal', incomplete: false };
+    await store.saveArrow(a);
+    await store.saveArrow(b);
+    await store.startLog({
+      oldBelief: 'Ik faal',
+      newBelief: 'Soms',
+      arrowIds: [a.id, b.id],
+      old: 80,
+      new: 20,
+    });
+    const r = store.relatedTo(e.id);
+    expect(r.challenges.length).toBe(1);
+    expect(r.arrows.length).toBe(2);
+    expect(r.experiments.length).toBe(1);
+    expect(r.circles.length).toBe(1);
+    expect(r.logs.length).toBe(1);
+    expect(store.relatedTo('nope')).toEqual({
+      challenges: [],
+      arrows: [],
+      experiments: [],
+      circles: [],
+      logs: [],
+    });
+  });
+
+  it('pins and unpins helpful thoughts from a challenge and from an experiment', async () => {
+    const e = await entryWithThought();
+    const c = {
+      ...store.createChallenge(e, e.thoughts[0]),
+      helpfulThought: 'Soms',
+      incomplete: false,
+    };
+    await store.saveChallenge(c);
+    await store.togglePinCard({ kind: 'challenge', id: c.id });
+    expect(store.getChallenge(c.id)?.pinnedAt).toBeTruthy();
+    await store.togglePinCard({ kind: 'challenge', id: c.id });
+    expect(store.getChallenge(c.id)?.pinnedAt).toBeNull();
+    const x = store.createExperiment({ challenge: c });
+    await store.saveExperiment(x);
+    await store.togglePinCard({ kind: 'experiment', id: x.id });
+    expect(store.getExperiment(x.id)?.pinnedAt).toBeTruthy();
+    await store.togglePinCard({ kind: 'experiment', id: x.id });
+    expect(store.getExperiment(x.id)?.pinnedAt).toBeNull();
+  });
+
+  it('gives every new record its own id and the same created and updated time', () => {
+    const e = store.create();
+    const thought = { id: 't', text: 'x', belief: 50 };
+    const made = [
+      e,
+      store.createChallenge(e, thought),
+      store.createExperiment(),
+      store.createArrow(e, thought),
+      store.createCircle(e),
+    ];
+    expect(new Set(made.map((m) => m.id)).size).toBe(made.length);
+    for (const m of made) expect(m.updatedAt).toBe(m.createdAt);
+    expect(e.occurredAt).toBe(e.createdAt);
+  });
 });
 
 describe('EntriesStore circles', () => {
@@ -444,5 +536,31 @@ describe('EntriesStore circles', () => {
     await store.delete(e.id);
     expect(store.getCircle(c.id)?.entryId).toBeNull();
     expect(store.getCircle(c.id)?.topic).toBe('x');
+  });
+});
+
+describe('EntriesStore labels', () => {
+  let store: EntriesStore;
+
+  beforeEach(async () => {
+    await idbClearAll();
+    const vault = TestBed.inject(VaultService);
+    store = TestBed.inject(EntriesStore);
+    await vault.init();
+    for (let i = 0; i < 50 && !store.loaded(); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+  });
+
+  it('knows whether a label is in use, by records or by mood areas', async () => {
+    await store.save(store.create({ situationTags: ['werk'], behaviourTags: ['vermijden'] }));
+    await store.saveMood({ date: '2026-12-01', score: 5, areas: { thuis: 6 }, note: '' });
+    expect(store.labelInUse('werk', 'situation')).toBe(true);
+    expect(store.labelInUse('thuis', 'situation')).toBe(true);
+    expect(store.labelInUse('sociaal', 'situation')).toBe(false);
+    expect(store.labelInUse('vermijden', 'behaviour')).toBe(true);
+    // Mood areas are situations only.
+    expect(store.labelInUse('thuis', 'behaviour')).toBe(false);
   });
 });

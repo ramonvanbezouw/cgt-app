@@ -12,13 +12,13 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { DownwardArrow } from '../../core/models';
-import { SettingsService } from '../../core/settings.service';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
 import { ToolInfo } from '../../shared/tool-info';
 import { focusInMain } from '../../shared/dom';
+import { firstUseIntro } from '../../shared/first-use-intro';
 
 type Step = 'layer' | 'core';
 
@@ -101,7 +101,6 @@ export function splitAtCore(
 export class ArrowWizard {
   private readonly store = inject(EntriesStore);
   private readonly router = inject(Router);
-  private readonly settings = inject(SettingsService);
 
   /** New, from a thought in a 5G entry. */
   readonly entryId = input<string>();
@@ -115,7 +114,8 @@ export class ArrowWizard {
   /** The answer being written. */
   protected readonly index = signal(0);
   protected readonly step = signal<Step>('layer');
-  protected readonly showIntro = signal(false);
+  /** Only for a new chain, not when coming back to one. */
+  protected readonly intro = firstUseIntro('arrow', { atStart: false });
 
   protected readonly above = computed(() => this.layers().slice(0, this.index()));
   protected readonly current = computed(() => this.layers()[this.index()] ?? '');
@@ -152,23 +152,21 @@ export class ArrowWizard {
         }
         return;
       }
-      const entry = this.entryId() ? this.store.get(this.entryId()!) : undefined;
-      const thought = entry?.thoughts.find((t) => t.id === this.thoughtId());
-      if (!entry || !thought) {
+      const from = this.store.thoughtOf(this.entryId(), this.thoughtId());
+      if (!from) {
         void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
+      const { entry, thought } = from;
       // One arrow per thought: an old link to start a new one opens the one already there.
-      const mine = this.store
-        .arrows()
-        .find((a) => a.entryId === entry.id && a.thoughtId === thought.id);
+      const mine = this.store.arrowOn(entry.id, thought.id);
       if (mine) {
         const to = mine.incomplete ? ['/arrow', mine.id, 'continue'] : ['/arrow', mine.id];
         void this.router.navigate(to, { replaceUrl: true });
         return;
       }
       this.arrow.set(this.store.createArrow(entry, thought));
-      this.showIntro.set(!this.settings.settings().seenIntro['arrow']);
+      this.intro.offer();
     });
   }
 
@@ -179,11 +177,6 @@ export class ArrowWizard {
 
   protected setBelief(value: number): void {
     this.arrow.update((a) => (a ? { ...a, coreBelief: value } : a));
-  }
-
-  protected async closeIntro(): Promise<void> {
-    this.showIntro.set(false);
-    await this.settings.markIntroSeen('arrow');
   }
 
   /** "Nog een laag": the answer becomes a layer, and the same question is asked about it. */

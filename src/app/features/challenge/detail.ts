@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { EMOTIONS, HIGH_INTENSITY } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
@@ -50,7 +50,6 @@ export class ChallengeDetail {
   protected readonly loaded = this.store.loaded;
   protected readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
-  private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);
 
   readonly id = input.required<string>();
@@ -74,8 +73,7 @@ export class ChallengeDetail {
   }
 
   protected async remove(): Promise<void> {
-    const t = (k: string) => this.i18n.translate(k);
-    if (!(await this.confirm().ask(t('challenge.confirmDelete'), t('common.delete'), true))) return;
+    if (!(await this.confirm().askDelete(['challenge.confirmDelete']))) return;
     await this.store.deleteChallenge(this.id());
     await this.router.navigate(['/thoughts'], { replaceUrl: true });
   }

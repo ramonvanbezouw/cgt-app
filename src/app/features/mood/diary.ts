@@ -8,11 +8,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { SettingsService } from '../../core/settings.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
+import { toggled } from '../../shared/lists';
 import { MoodChart } from '../../shared/mood-chart';
 import { MoodEditor } from '../../shared/mood-editor';
 import { localDayKey } from '../dates';
@@ -66,7 +67,6 @@ export class MoodDiary {
   protected readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
-  private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);
 
   /** Route param: the day being scored; today when absent. */
@@ -106,7 +106,7 @@ export class MoodDiary {
   }
 
   protected toggleArea(a: string): void {
-    this.shownAreas.update((l) => (l.includes(a) ? l.filter((x) => x !== a) : [...l, a]));
+    this.shownAreas.update((l) => toggled(l, a));
   }
 
   protected pickDay(value: string): void {
@@ -120,12 +120,7 @@ export class MoodDiary {
   }
 
   protected async remove(): Promise<void> {
-    const ok = await this.confirm().ask(
-      this.i18n.translate('mood.confirmDelete'),
-      this.i18n.translate('common.delete'),
-      true,
-    );
-    if (!ok) return;
+    if (!(await this.confirm().askDelete(['mood.confirmDelete']))) return;
     await this.store.deleteMood(this.day());
     void this.router.navigate(['/mood']);
   }

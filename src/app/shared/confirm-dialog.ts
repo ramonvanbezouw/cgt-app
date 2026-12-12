@@ -1,5 +1,15 @@
-import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
+/** A translation key, or a key with its parameters. */
+export type ConfirmLine = string | [key: string, params: Record<string, unknown>];
 
 /** A small modal confirmation using the native <dialog> element (focus trap and Esc for free). */
 @Component({
@@ -52,6 +62,7 @@ export class ConfirmDialog {
   protected readonly message = signal('');
   protected readonly confirmLabel = signal('');
   protected readonly danger = signal(false);
+  private readonly i18n = inject(TranslocoService);
   private resolver: ((v: boolean) => void) | null = null;
 
   ask(message: string, confirmLabel: string, danger = false): Promise<boolean> {
@@ -60,6 +71,22 @@ export class ConfirmDialog {
     this.danger.set(danger);
     this.dlg().nativeElement.showModal();
     return new Promise((resolve) => (this.resolver = resolve));
+  }
+
+  /**
+   * Asks before deleting or removing something, with the button in the danger colour. `lines`
+   * are translation keys, joined into one message; a falsy line is left out, so a line about
+   * related items only shows when there are any (`hasLog && 'log.arrowKept'`).
+   */
+  askDelete(
+    lines: readonly (ConfirmLine | false | null | undefined)[],
+    labelKey: 'common.delete' | 'common.remove' = 'common.delete',
+  ): Promise<boolean> {
+    const message = lines
+      .filter((l): l is ConfirmLine => !!l)
+      .map((l) => (typeof l === 'string' ? this.i18n.translate(l) : this.i18n.translate(...l)))
+      .join(' ');
+    return this.ask(message, this.i18n.translate(labelKey), true);
   }
 
   protected answer(v: boolean): void {

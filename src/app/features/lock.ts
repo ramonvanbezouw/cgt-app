@@ -6,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { SettingsService } from '../core/settings.service';
 import { VaultService } from '../core/storage/vault.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
@@ -113,7 +113,6 @@ export class LockScreen {
   protected readonly vault = inject(VaultService);
   private readonly settings = inject(SettingsService);
   protected readonly minutes = computed(() => this.settings.settings().autoLockMinutes);
-  private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);
   protected readonly wrong = signal(false);
   protected readonly busy = signal(false);
@@ -127,8 +126,7 @@ export class LockScreen {
   }
 
   protected async reset(): Promise<void> {
-    const t = (k: string) => this.i18n.translate(k);
-    if (!(await this.confirm().ask(t('lock.confirmReset'), t('common.delete'), true))) return;
+    if (!(await this.confirm().askDelete(['lock.confirmReset']))) return;
     await this.vault.wipe();
     await this.settings.reset();
   }

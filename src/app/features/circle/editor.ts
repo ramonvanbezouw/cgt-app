@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { Circle, CircleItem, RINGS, Ring, newId } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
@@ -23,6 +23,7 @@ import { ToolIntro } from '../../shared/tool-intro';
 import { formatDateTime } from '../dates';
 import { autosave } from '../../shared/autosave';
 import { focusInMain } from '../../shared/dom';
+import { firstUseIntro } from '../../shared/first-use-intro';
 
 export function circleHasContent(c: Circle): boolean {
   return c.items.length > 0;
@@ -46,7 +47,6 @@ export class CircleEditor {
   private readonly moveDialog = viewChild<ElementRef<HTMLDialogElement>>('moveDialog');
   private readonly itemInput = viewChild<ElementRef<HTMLInputElement>>('itemInput');
   private readonly confirm = viewChild.required(ConfirmDialog);
-  private readonly i18n = inject(TranslocoService);
 
   /** Starting from a 5G entry. */
   readonly entryId = input<string>();
@@ -58,7 +58,7 @@ export class CircleEditor {
   protected readonly stage = signal<'place' | 'steps'>('place');
   protected readonly draft = signal('');
   protected readonly moving = signal<CircleItem | null>(null);
-  protected readonly showIntro = signal(!this.settings.settings().seenIntro['circle']);
+  protected readonly intro = firstUseIntro('circle');
 
   protected readonly entry = computed(() => {
     const c = this.circle();
@@ -134,10 +134,9 @@ export class CircleEditor {
     const item = this.moving();
     const c = this.circle();
     if (!item || !c) return;
-    const t = (k: string) => this.i18n.translate(k);
     const hasStep = c.steps.some((s) => s.itemId === item.id && s.text.trim());
-    const message = t('circle.confirmRemoveItem') + (hasStep ? ' ' + t('circle.stepGoesToo') : '');
-    if (!(await this.confirm().ask(message, t('common.delete'), true))) return;
+    const lines = ['circle.confirmRemoveItem', hasStep && 'circle.stepGoesToo'];
+    if (!(await this.confirm().askDelete(lines))) return;
     this.patch({
       items: c.items.filter((i) => i.id !== item.id),
       steps: c.steps.filter((s) => s.itemId !== item.id),
@@ -168,11 +167,6 @@ export class CircleEditor {
   protected setStepText(itemId: string, text: string): void {
     const c = this.circle();
     if (c) this.patch({ steps: c.steps.map((s) => (s.itemId === itemId ? { ...s, text } : s)) });
-  }
-
-  protected async closeIntro(): Promise<void> {
-    this.showIntro.set(false);
-    await this.settings.markIntroSeen('circle');
   }
 
   protected toSteps(): void {

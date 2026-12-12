@@ -17,7 +17,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { autosave } from '../../shared/autosave';
 import { formatDay } from '../dates';
-import { focusInMain } from '../../shared/dom';
+import { stepper } from '../../shared/stepper';
 
 type Step = 'link' | 'belief' | 'rate';
 
@@ -72,13 +72,14 @@ export class LogStart {
   protected readonly newBelief = signal('');
   protected readonly oldRating = signal(50);
   protected readonly newRating = signal(20);
-  protected readonly stepIndex = signal(0);
   protected readonly examples = ['ex1', 'ex2', 'ex3'];
 
-  protected readonly steps = computed<Step[]>(() =>
-    this.options().length ? ['link', 'belief', 'rate'] : ['belief', 'rate'],
+  protected readonly nav = stepper(
+    computed<Step[]>(() =>
+      this.options().length ? ['link', 'belief', 'rate'] : ['belief', 'rate'],
+    ),
   );
-  protected readonly step = computed(() => this.steps()[this.stepIndex()]);
+  protected readonly step = this.nav.step;
   protected readonly running = computed(() => this.store.openLog());
   protected readonly canNext = computed(() =>
     this.step() === 'belief' ? !!this.newBelief().trim() : true,
@@ -98,7 +99,7 @@ export class LogStart {
       newBelief: this.newBelief(),
       old: this.oldRating(),
       new: this.newRating(),
-      step: this.stepIndex(),
+      step: this.nav.index(),
     };
   });
   private readonly autosave = autosave(this.draft, {
@@ -137,7 +138,7 @@ export class LogStart {
         this.newBelief.set(d.newBelief);
         this.oldRating.set(d.old);
         this.newRating.set(d.new);
-        this.stepIndex.set(Math.min(d.step, this.steps().length - 1));
+        this.nav.index.set(Math.min(d.step, this.nav.total() - 1));
       }
     });
   }
@@ -161,13 +162,11 @@ export class LogStart {
       return;
     }
     if (this.step() === 'rate') return this.begin();
-    this.stepIndex.update((i) => i + 1);
-    focusInMain();
+    this.nav.forward();
   }
 
   protected back(): void {
-    if (this.stepIndex() === 0) void this.close();
-    else this.stepIndex.update((i) => i - 1);
+    if (!this.nav.backward()) void this.close();
   }
 
   protected async close(): Promise<void> {

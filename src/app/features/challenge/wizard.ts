@@ -19,14 +19,15 @@ import {
   Distortion,
   EmotionScores,
 } from '../../core/models';
-import { SettingsService } from '../../core/settings.service';
 import { EmotionSliders } from '../../shared/emotion-sliders';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
 import { ToolInfo } from '../../shared/tool-info';
-import { focusInMain } from '../../shared/dom';
+import { firstUseIntro } from '../../shared/first-use-intro';
+import { stepper } from '../../shared/stepper';
+import { toggled } from '../../shared/lists';
 
 type Step = 'thought' | 'questions' | 'distortions' | 'helpful' | 'rerate';
 const STEPS: Step[] = ['thought', 'questions', 'distortions', 'helpful', 'rerate'];
@@ -52,7 +53,6 @@ export function challengeHasContent(c: Challenge): boolean {
 export class ChallengeWizard {
   private readonly store = inject(EntriesStore);
   private readonly router = inject(Router);
-  private readonly settings = inject(SettingsService);
 
   /** New challenge: the entry and thought to start from. */
   readonly entryId = input<string>();
@@ -60,14 +60,12 @@ export class ChallengeWizard {
   /** Continuing a draft. */
   readonly id = input<string>();
 
-  protected readonly steps = STEPS;
   protected readonly questions = CHALLENGE_QUESTIONS;
   protected readonly distortions = DISTORTIONS;
   protected readonly challenge = signal<Challenge | null>(null);
-  protected readonly stepIndex = signal(0);
-  protected readonly showIntro = signal(!this.settings.settings().seenIntro['challenge']);
-  protected readonly step = computed(() => STEPS[this.stepIndex()]);
-  protected readonly isLast = computed(() => this.stepIndex() === STEPS.length - 1);
+  protected readonly nav = stepper(STEPS);
+  protected readonly step = this.nav.step;
+  protected readonly intro = firstUseIntro('challenge');
   protected readonly entry = computed(() => {
     const c = this.challenge();
     return c ? this.store.get(c.entryId) : undefined;
@@ -99,9 +97,8 @@ export class ChallengeWizard {
         else void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
-      const entry = this.store.get(this.entryId() ?? '');
-      const thought = entry?.thoughts.find((t) => t.id === this.thoughtId());
-      if (entry && thought) this.challenge.set(this.store.createChallenge(entry, thought));
+      const from = this.store.thoughtOf(this.entryId(), this.thoughtId());
+      if (from) this.challenge.set(this.store.createChallenge(from.entry, from.thought));
       else void this.router.navigate(['/thoughts'], { replaceUrl: true });
     });
   }
@@ -135,38 +132,21 @@ export class ChallengeWizard {
   protected toggleDistortion(d: Distortion): void {
     const c = this.challenge();
     if (!c) return;
-    const list = c.distortions.includes(d)
-      ? c.distortions.filter((x) => x !== d)
-      : [...c.distortions, d];
-    this.patch({ distortions: list });
+    this.patch({ distortions: toggled(c.distortions, d) });
   }
 
   protected setEmotionsAfter(emotionsAfter: EmotionScores): void {
     this.patch({ emotionsAfter });
   }
 
-  protected async closeIntro(): Promise<void> {
-    this.showIntro.set(false);
-    await this.settings.markIntroSeen('challenge');
-  }
-
   protected next(): void {
     if (!this.canNext()) return;
-    if (this.isLast()) {
-      void this.finish();
-    } else {
-      this.stepIndex.update((i) => i + 1);
-      focusInMain();
-    }
+    if (this.nav.isLast()) void this.finish();
+    else this.nav.forward();
   }
 
   protected back(): void {
-    if (this.stepIndex() === 0) {
-      void this.close();
-    } else {
-      this.stepIndex.update((i) => i - 1);
-      focusInMain();
-    }
+    if (!this.nav.backward()) void this.close();
   }
 
   protected async close(): Promise<void> {

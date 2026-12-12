@@ -5,6 +5,7 @@ import { EntriesStore } from '../../core/entries.store';
 import { FiveGEntry } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { Icon } from '../../shared/icon';
+import { toggled } from '../../shared/lists';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay, formatDaySpan } from '../dates';
 import { Trail, trailLink, visibleSteps } from '../trail/trail-model';
@@ -167,10 +168,6 @@ export class ThoughtsPage {
   protected toggleBehaviour(t: string): void {
     this.behaviours.update((l) => toggled(l, t));
   }
-}
-
-function toggled(list: string[], item: string): string[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
 function searchText(c: Card): string {

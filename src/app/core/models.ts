@@ -174,6 +174,22 @@ export function newId(): string {
   return crypto.randomUUID();
 }
 
+/** Work that hangs off one thought in a 5G record: a challenge, experiment or downward arrow. */
+export interface OnThought {
+  entryId: string | null;
+  thoughtId: string | null;
+}
+
+/** Whether `x` was made from thought `thoughtId` of record `entryId`. */
+export function isOnThought(x: OnThought, entryId: string, thoughtId: string): boolean {
+  return x.entryId === entryId && x.thoughtId === thoughtId;
+}
+
+/** A pin or similar mark switched: set to now when off, back to null when on. */
+export function toggledStamp(at: string | null): string | null {
+  return at ? null : new Date().toISOString();
+}
+
 /** The emotion with the highest intensity, or null if none was felt. */
 export function strongestEmotion(scores: EmotionScores): Emotion | null {
   let best: Emotion | null = null;

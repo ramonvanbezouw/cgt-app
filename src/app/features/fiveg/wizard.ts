@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { FiveGEntry } from '../../core/models';
-import { SettingsService } from '../../core/settings.service';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import {
@@ -27,7 +26,8 @@ import {
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
 import { ToolInfo } from '../../shared/tool-info';
-import { focusInMain } from '../../shared/dom';
+import { firstUseIntro } from '../../shared/first-use-intro';
+import { stepper } from '../../shared/stepper';
 
 type Step = 'event' | 'thoughts' | 'feelings' | 'behaviour' | 'consequences';
 const STEPS: Step[] = ['event', 'thoughts', 'feelings', 'behaviour', 'consequences'];
@@ -104,16 +104,13 @@ function firstOpenStep(e: FiveGEntry): number {
 export class Wizard {
   private readonly store = inject(EntriesStore);
   private readonly router = inject(Router);
-  private readonly settings = inject(SettingsService);
 
   readonly id = input<string>();
 
   protected readonly entry = signal<FiveGEntry | null>(null);
-  protected readonly stepIndex = signal(0);
-  protected readonly showIntro = signal(!this.settings.settings().seenIntro['fiveG']);
-  protected readonly steps = STEPS;
-  protected readonly step = computed(() => STEPS[this.stepIndex()]);
-  protected readonly isLast = computed(() => this.stepIndex() === STEPS.length - 1);
+  protected readonly nav = stepper(STEPS);
+  protected readonly step = this.nav.step;
+  protected readonly intro = firstUseIntro('fiveG');
   protected readonly canNext = computed(() => {
     const e = this.entry();
     if (!e) return false;
@@ -125,7 +122,7 @@ export class Wizard {
   /** Stop after any step once the event is written down; the rest waits under "Nog afmaken". */
   protected readonly canLater = computed(() => {
     const e = this.entry();
-    return !!e && !this.isLast() && this.stepIndex() > 0 && !!e.event.trim();
+    return !!e && !this.nav.isLast() && this.nav.index() > 0 && !!e.event.trim();
   });
 
   private readonly autosave = autosave(this.entry, {
@@ -145,7 +142,7 @@ export class Wizard {
         return;
       }
       this.entry.set(existing ? structuredClone(existing) : this.store.create());
-      if (existing) this.stepIndex.set(firstOpenStep(existing));
+      if (existing) this.nav.index.set(firstOpenStep(existing));
     });
   }
 
@@ -153,28 +150,14 @@ export class Wizard {
     this.entry.set(e);
   }
 
-  protected async closeIntro(): Promise<void> {
-    this.showIntro.set(false);
-    await this.settings.markIntroSeen('fiveG');
-  }
-
   protected next(): void {
     if (!this.canNext()) return;
-    if (this.isLast()) {
-      void this.finish();
-    } else {
-      this.stepIndex.update((i) => i + 1);
-      focusInMain();
-    }
+    if (this.nav.isLast()) void this.finish();
+    else this.nav.forward();
   }
 
   protected back(): void {
-    if (this.stepIndex() === 0) {
-      void this.close();
-    } else {
-      this.stepIndex.update((i) => i - 1);
-      focusInMain();
-    }
+    if (!this.nav.backward()) void this.close();
   }
 
   protected async close(): Promise<void> {

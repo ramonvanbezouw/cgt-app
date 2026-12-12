@@ -12,13 +12,13 @@ import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { Experiment, PREDICTION_RESULTS } from '../../core/models';
-import { SettingsService } from '../../core/settings.service';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { autosave } from '../../shared/autosave';
 import { ToolIntro } from '../../shared/tool-intro';
 import { ToolInfo } from '../../shared/tool-info';
-import { focusInMain } from '../../shared/dom';
+import { firstUseIntro } from '../../shared/first-use-intro';
+import { stepper } from '../../shared/stepper';
 
 type Phase = 'plan' | 'outcome';
 type Step = 'thought' | 'prediction' | 'plan' | 'outcome' | 'compare' | 'rerate';
@@ -83,7 +83,6 @@ export function experimentHasContent(x: Experiment): boolean {
 export class ExperimentWizard {
   private readonly store = inject(EntriesStore);
   private readonly router = inject(Router);
-  private readonly settings = inject(SettingsService);
 
   /** From route data: which half of the experiment is filled in. */
   readonly phase = input<Phase>('plan');
@@ -97,11 +96,10 @@ export class ExperimentWizard {
 
   protected readonly results = PREDICTION_RESULTS;
   protected readonly experiment = signal<Experiment | null>(null);
-  protected readonly stepIndex = signal(0);
-  protected readonly showIntro = signal(false);
-  protected readonly steps = computed(() => STEPS[this.phase()]);
-  protected readonly step = computed(() => this.steps()[this.stepIndex()]);
-  protected readonly isLast = computed(() => this.stepIndex() === this.steps().length - 1);
+  protected readonly nav = stepper(computed(() => STEPS[this.phase()]));
+  protected readonly step = this.nav.step;
+  /** Only for a new experiment, not when coming back to one. */
+  protected readonly intro = firstUseIntro('experiment', { atStart: false });
   protected readonly challenge = computed(() => {
     const x = this.experiment();
     return x?.challengeId ? this.store.getChallenge(x.challengeId) : undefined;
@@ -154,14 +152,13 @@ export class ExperimentWizard {
       const challenge = this.challengeId()
         ? this.store.getChallenge(this.challengeId()!)
         : undefined;
-      const entry = this.entryId() ? this.store.get(this.entryId()!) : undefined;
-      const thought = entry?.thoughts.find((t) => t.id === this.thoughtId());
-      if ((this.challengeId() && !challenge) || (this.entryId() && !thought)) {
+      const from = this.store.thoughtOf(this.entryId(), this.thoughtId());
+      if ((this.challengeId() && !challenge) || (this.entryId() && !from)) {
         void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
-      this.experiment.set(this.store.createExperiment({ entry, thought, challenge }));
-      this.showIntro.set(!this.settings.settings().seenIntro['experiment']);
+      this.experiment.set(this.store.createExperiment({ ...from, challenge }));
+      this.intro.offer();
     });
   }
 
@@ -175,28 +172,14 @@ export class ExperimentWizard {
     });
   }
 
-  protected async closeIntro(): Promise<void> {
-    this.showIntro.set(false);
-    await this.settings.markIntroSeen('experiment');
-  }
-
   protected next(): void {
     if (!this.canNext()) return;
-    if (this.isLast()) {
-      void this.finish();
-    } else {
-      this.stepIndex.update((i) => i + 1);
-      focusInMain();
-    }
+    if (this.nav.isLast()) void this.finish();
+    else this.nav.forward();
   }
 
   protected back(): void {
-    if (this.stepIndex() === 0) {
-      void this.close();
-    } else {
-      this.stepIndex.update((i) => i - 1);
-      focusInMain();
-    }
+    if (!this.nav.backward()) void this.close();
   }
 
   protected async close(): Promise<void> {
