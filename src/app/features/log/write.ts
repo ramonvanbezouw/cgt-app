@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { PositiveLog } from '../../core/models';
@@ -22,7 +22,7 @@ export const PER_DAY = 3;
 /** "Wat zag je vandaag dat hierbij past?": one to three small things for today. */
 @Component({
   selector: 'app-log-write',
-  imports: [TranslocoPipe, Icon],
+  imports: [RouterLink, TranslocoPipe, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../challenge/wizard.css', './log.css'],
   template: `
@@ -61,6 +61,10 @@ export const PER_DAY = 3;
           </button>
         }
         <p class="small muted">{{ 'log.write.enough' | transloco }}</p>
+        <p class="small muted help-line">
+          {{ 'log.helpLine' | transloco }}
+          <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+        </p>
         <div class="foot">
           <button
             type="button"

@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { PositiveLog } from '../../core/models';
@@ -17,7 +17,7 @@ import { Icon } from '../../shared/icon';
 /** "Opnieuw inschatten": both beliefs again, sliders starting where they were last time. */
 @Component({
   selector: 'app-log-rate',
-  imports: [TranslocoPipe, Icon, HelpToggle],
+  imports: [RouterLink, TranslocoPipe, Icon, HelpToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../challenge/wizard.css', './log.css'],
   template: `
@@ -77,6 +77,10 @@ import { Icon } from '../../shared/icon';
             (input)="now.set(+$any($event.target).value)"
           />
         </label>
+        <p class="small muted help-line">
+          {{ 'log.helpLine' | transloco }}
+          <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+        </p>
         <div class="foot">
           <button
             type="button"

@@ -4,6 +4,7 @@ import {
   DownwardArrow,
   Experiment,
   FiveGEntry,
+  LogDraft,
   MoodDay,
   PositiveLog,
 } from './models';
@@ -110,5 +111,21 @@ export function isLog(v: unknown): v is PositiveLog {
     v['ratings'].every((r) => isObj(r) && isStr(r['at']) && isNum(r['old']) && isNum(r['new'])) &&
     isArr(v['entries']) &&
     v['entries'].every((e) => isObj(e) && isStr(e['id']) && isStr(e['date']) && isStr(e['text']))
+  );
+}
+
+/** The log being started; null when there is none. */
+export function isLogDraft(v: unknown): v is LogDraft | null {
+  const isNum = (x: unknown) => typeof x === 'number';
+  return (
+    v === null ||
+    (isObj(v) &&
+      isStr(v['arrowId']) &&
+      isLink(v['joinLogId']) &&
+      isLink(v['joinArrowId']) &&
+      isStr(v['newBelief']) &&
+      isNum(v['old']) &&
+      isNum(v['new']) &&
+      isNum(v['step']))
   );
 }

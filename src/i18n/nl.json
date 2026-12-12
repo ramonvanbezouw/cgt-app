@@ -510,7 +510,10 @@
     "countExperiments": "experimenten",
     "countExperimentsOne": "experiment",
     "kindExperiment": "Gedragsexperiment",
-    "predictionSure": "{{value}}% zeker"
+    "predictionSure": "{{value}}% zeker",
+    "kindLog": "Positief logboek",
+    "countLogs": "logboeken bijgehouden",
+    "countLogsOne": "logboek bijgehouden"
   },
   "mood": {
     "title": "Stemmingsdagboek",
@@ -797,7 +800,7 @@
     "written": "Wat je opschreef",
     "nothingYet": "Nog niets opgeschreven.",
     "rerated": "Opnieuw ingeschat: oud {{old}}%, nieuw {{new}}%",
-    "older": "Ouder tonen",
+    "older": "Eerdere dagen tonen",
     "cameUp": "Kwam naar boven bij",
     "earlierLogs": "Eerdere logboeken",
     "earlierLine": "{{from}} – {{to}} · oud {{oldFirst}}% → {{oldLast}}%, nieuw {{newFirst}}% → {{newLast}}%",
@@ -809,6 +812,7 @@
     "closedShort": "afgesloten",
     "stepMeta": "Sinds {{date}} · {{state}}",
     "newBelief": "Nieuwe overtuiging",
-    "arrowKept": "Het logboek dat je ermee begon blijft bewaard."
+    "arrowKept": "Het logboek dat je ermee begon blijft bewaard.",
+    "helpLine": "Raakt dit je? Je hoeft het niet alleen te doen."
   }
 }

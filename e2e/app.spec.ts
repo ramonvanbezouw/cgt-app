@@ -822,7 +822,7 @@ test('work on a removed thought or a deleted record stays findable after a resto
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await page.getByRole('button', { name: 'Restore backup' }).last().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore backup' }).click();
   await expect(page.getByText('Backup restored.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
@@ -914,7 +914,7 @@ test('starts a positive data log from a core belief, writes in it and closes it'
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await page.getByRole('button', { name: 'Restore backup' }).last().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore backup' }).click();
   await expect(page.getByText('Backup restored.')).toBeVisible();
 
   await page.goto('./#/thoughts/e1/t1');
@@ -929,6 +929,15 @@ test('starts a positive data log from a core belief, writes in it and closes it'
   await expect(next).toBeDisabled();
   await page.getByRole('textbox', { name: 'New belief' }).fill('I am okay in many ways');
   await expectAccessible(page);
+
+  // Closing halfway keeps what was typed; starting again picks it up.
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('link', { name: 'Start a log' }).click();
+  await expect(page.getByRole('textbox', { name: 'New belief' })).toHaveValue(
+    'I am okay in many ways',
+  );
+  await expect(page.getByRole('link', { name: 'Need help?' })).toBeVisible();
   await next.click();
 
   // The old belief starts at the score from the downward arrow.

@@ -61,7 +61,7 @@
           }
         </ul>
         @if (!showAll() && days().length > shownDays().length) {
-          <button type="button" class="btn ghost" (click)="showAll.set(true)">
+          <button type="button" class="btn block older" (click)="showAll.set(true)">
             {{ 'log.older' | transloco }}
           </button>
         }
@@ -118,6 +118,10 @@
         </button>
       }
     </div>
+    <p class="small muted help-line">
+      {{ 'log.helpLine' | transloco }}
+      <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+    </p>
   } @else if (loaded()) {
     <p class="muted">{{ 'common.missing' | transloco }}</p>
   }

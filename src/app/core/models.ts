@@ -324,3 +324,15 @@ export interface PositiveLog {
   /** Set when the user closes it. */
   closedAt: string | null;
 }
+
+/** A positive data log being started but not begun yet: kept so nothing typed is lost. */
+export interface LogDraft {
+  arrowId: string;
+  /** What it joins: a running log, another arrow, or nothing (a new belief). */
+  joinLogId: string | null;
+  joinArrowId: string | null;
+  newBelief: string;
+  old: number;
+  new: number;
+  step: number;
+}

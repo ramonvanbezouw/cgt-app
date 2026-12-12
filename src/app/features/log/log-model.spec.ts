@@ -1,5 +1,5 @@
 import { DownwardArrow, PositiveLog } from '../../core/models';
-import { isLog } from '../../core/validate';
+import { isLog, isLogDraft } from '../../core/validate';
 import { linkOptions } from './start';
 import { logDays } from './log-model';
 
@@ -90,5 +90,20 @@ describe('log check', () => {
     expect(isLog(log('l1', { ratings: [] }))).toBe(false);
     expect(isLog({ ...log('l1'), entries: [{ id: 'x' }] })).toBe(false);
     expect(isLog({ ...log('l1'), arrowIds: [3] })).toBe(false);
+  });
+
+  it('accepts no draft, or a draft with what was typed', () => {
+    expect(isLogDraft(null)).toBe(true);
+    const d = {
+      arrowId: 'a1',
+      joinLogId: null,
+      joinArrowId: 'a2',
+      newBelief: 'x',
+      old: 80,
+      new: 20,
+      step: 1,
+    };
+    expect(isLogDraft(d)).toBe(true);
+    expect(isLogDraft({ ...d, step: '1' })).toBe(false);
   });
 });

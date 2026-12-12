@@ -8,13 +8,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { DownwardArrow, PositiveLog } from '../../core/models';
+import { DownwardArrow, LogDraft, PositiveLog } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
+import { autosave } from '../../shared/autosave';
 import { formatDay } from '../dates';
 
 type Step = 'link' | 'belief' | 'rate';
@@ -52,7 +53,7 @@ export function linkOptions(
  */
 @Component({
   selector: 'app-log-start',
-  imports: [TranslocoPipe, Icon, HelpToggle],
+  imports: [RouterLink, TranslocoPipe, Icon, HelpToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './start.html',
   styleUrls: ['../challenge/wizard.css', './log.css'],
@@ -82,6 +83,29 @@ export class LogStart {
     this.step() === 'belief' ? !!this.newBelief().trim() : true,
   );
 
+  /** Set once the log began or joined another; the draft is then cleared, not saved again. */
+  private readonly done = signal(false);
+  /** What was chosen and typed so far, kept like the other wizards keep their drafts. */
+  private readonly draft = computed<LogDraft | null>(() => {
+    const a = this.arrow();
+    if (!a || this.done()) return null;
+    const o = this.options()[this.choice()];
+    return {
+      arrowId: a.id,
+      joinLogId: o?.kind === 'log' ? o.log.id : null,
+      joinArrowId: o?.kind === 'arrow' ? o.arrow.id : null,
+      newBelief: this.newBelief(),
+      old: this.oldRating(),
+      new: this.newRating(),
+      step: this.stepIndex(),
+    };
+  });
+  private readonly autosave = autosave(this.draft, {
+    // A save still waiting when the log begins must not bring the draft back.
+    save: (d) => (this.done() ? Promise.resolve() : this.store.saveLogDraft(d)),
+    hasContent: (d) => !!d.newBelief.trim() || d.step > 0,
+  });
+
   constructor() {
     effect(() => {
       if (!this.store.loaded() || untracked(this.arrow)) return;
@@ -97,7 +121,23 @@ export class LogStart {
       }
       this.arrow.set(a);
       this.oldRating.set(a.coreBelief);
-      this.options.set(linkOptions(a, this.store.arrows(), this.store.logs()));
+      const options = linkOptions(a, this.store.arrows(), this.store.logs());
+      this.options.set(options);
+      // Pick up where the user left off with this arrow.
+      const d = this.store.logDraft();
+      if (d?.arrowId === a.id) {
+        this.choice.set(
+          options.findIndex(
+            (o) =>
+              (o.kind === 'log' && o.log.id === d.joinLogId) ||
+              (o.kind === 'arrow' && o.arrow.id === d.joinArrowId),
+          ),
+        );
+        this.newBelief.set(d.newBelief);
+        this.oldRating.set(d.old);
+        this.newRating.set(d.new);
+        this.stepIndex.set(Math.min(d.step, this.steps().length - 1));
+      }
     });
   }
 
@@ -113,6 +153,8 @@ export class LogStart {
     if (!this.canNext()) return;
     const o = this.options()[this.choice()];
     if (this.step() === 'link' && o?.kind === 'log') {
+      this.done.set(true);
+      await this.store.saveLogDraft(null);
       await this.store.linkArrow(o.log.id, this.arrow()!.id);
       await this.router.navigate(['/log', o.log.id], { replaceUrl: true });
       return;
@@ -136,6 +178,8 @@ export class LogStart {
     const a = this.arrow();
     if (!a) return;
     const o = this.options()[this.choice()];
+    this.done.set(true);
+    await this.store.saveLogDraft(null);
     const log = await this.store.startLog({
       oldBelief: a.core,
       newBelief: this.newBelief(),

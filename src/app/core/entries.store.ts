@@ -9,6 +9,7 @@ import {
   LEGACY_BEHAVIOUR_KEYS,
   MoodDay,
   FiveGEntry,
+  LogDraft,
   LogEntry,
   PositiveLog,
   HIGH_BELIEF,
@@ -55,6 +56,7 @@ export class EntriesStore {
       logs: signal(empty.logs),
       tags: signal(empty.tags),
       behaviourTags: signal(empty.behaviourTags),
+      logDraft: signal(empty.logDraft),
     };
   })();
   private readonly _entries = this.data.entries;
@@ -460,8 +462,17 @@ export class EntriesStore {
   }
 
   private async unlinkArrows(ids: string[]): Promise<void> {
+    if (ids.includes(this.logDraft()?.arrowId ?? '')) await this.saveLogDraft(null);
     for (const l of this._logs().filter((x) => x.arrowIds.some((a) => ids.includes(a))))
       await this.saveLog({ ...l, arrowIds: l.arrowIds.filter((a) => !ids.includes(a)) });
+  }
+
+  /** The log being started, if any. */
+  readonly logDraft = this.data.logDraft.asReadonly();
+
+  async saveLogDraft(d: LogDraft | null): Promise<void> {
+    await this.vault.write(singleKey('logDraft'), d);
+    this.data.logDraft.set(d);
   }
 
   getLog(id: string): PositiveLog | undefined {
@@ -629,6 +640,7 @@ export class EntriesStore {
     this._experiments.set(data.experiments ?? []);
     this._arrows.set(data.arrows ?? []);
     this._logs.set(data.logs ?? []);
+    this.data.logDraft.set(data.logDraft ?? null);
     if (tags) {
       this._tags.set(tags);
     } else if (this.unreadable().includes(TAGS_KEY)) {

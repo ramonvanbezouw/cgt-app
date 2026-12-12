@@ -26,6 +26,7 @@ describe('record types', () => {
       'log:',
       'tags',
       'behaviourTags',
+      'logDraft',
     ]);
     expect(
       recordKey('moods', { date: '2026-12-11', score: 6, areas: {}, note: '', updatedAt: '' }),

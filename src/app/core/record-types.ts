@@ -4,6 +4,7 @@ import {
   DownwardArrow,
   Experiment,
   FiveGEntry,
+  LogDraft,
   MoodDay,
   PositiveLog,
 } from './models';
@@ -14,6 +15,7 @@ import {
   isEntry,
   isExperiment,
   isLog,
+  isLogDraft,
   isMood,
   isStringList,
 } from './validate';
@@ -76,6 +78,8 @@ export const RECORD_TYPES = {
   tags: single<string[]>('tags', isStringList, false),
   /** Missing in backups made before behaviour labels were editable. */
   behaviourTags: single<string[]>('behaviourTags', isStringList, true),
+  /** A positive data log being started; missing in older backups. */
+  logDraft: single<LogDraft | null>('logDraft', isLogDraft, true),
 } as const;
 
 type Types = typeof RECORD_TYPES;
@@ -121,6 +125,7 @@ export function emptyRecordData(): RecordData {
     logs: [],
     tags: [],
     behaviourTags: [],
+    logDraft: null,
   };
 }
 

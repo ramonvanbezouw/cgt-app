@@ -510,7 +510,10 @@
     "countExperiments": "experiments",
     "countExperimentsOne": "experiment",
     "kindExperiment": "Behavioural experiment",
-    "predictionSure": "{{value}}% sure"
+    "predictionSure": "{{value}}% sure",
+    "kindLog": "Positive data log",
+    "countLogs": "logs kept",
+    "countLogsOne": "log kept"
   },
   "mood": {
     "title": "Mood diary",
@@ -797,7 +800,7 @@
     "written": "What you wrote down",
     "nothingYet": "Nothing written down yet.",
     "rerated": "Rated again: old {{old}}%, new {{new}}%",
-    "older": "Show older",
+    "older": "Show earlier days",
     "cameUp": "Came up with",
     "earlierLogs": "Earlier logs",
     "earlierLine": "{{from}} – {{to}} · old {{oldFirst}}% → {{oldLast}}%, new {{newFirst}}% → {{newLast}}%",
@@ -809,6 +812,7 @@
     "closedShort": "closed",
     "stepMeta": "Since {{date}} · {{state}}",
     "newBelief": "New belief",
-    "arrowKept": "The log you started from it is kept."
+    "arrowKept": "The log you started from it is kept.",
+    "helpLine": "Is this touching something? You don't have to do it alone."
   }
 }

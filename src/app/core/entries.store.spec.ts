@@ -379,8 +379,18 @@ describe('EntriesStore challenges', () => {
       new: 20,
     });
     expect(store.logOfArrow(a.id)?.id).toBe(l.id);
+    await store.saveLogDraft({
+      arrowId: a.id,
+      joinLogId: null,
+      joinArrowId: null,
+      newBelief: 'half',
+      old: 80,
+      new: 20,
+      step: 0,
+    });
     await store.deleteArrow(a.id);
     expect(store.getLog(l.id)?.arrowIds).toEqual([b.id]);
+    expect(store.logDraft()).toBeNull();
     await store.delete(e.id);
     expect(store.getLog(l.id)?.arrowIds).toEqual([]);
     expect(store.getLog(l.id)?.newBelief).toBe('Soms lukt het');
