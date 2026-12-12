@@ -21,7 +21,16 @@ import { TrailsService } from './trails.service';
  */
 @Component({
   selector: 'app-trail',
-  imports: [ToolInfo, RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, CircleLinks, BeliefLine],
+  imports: [
+    ToolInfo,
+    RouterLink,
+    TranslocoPipe,
+    LowerCasePipe,
+    Icon,
+    MiniPetal,
+    CircleLinks,
+    BeliefLine,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trail.html',
   styles: `

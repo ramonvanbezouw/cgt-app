@@ -1035,3 +1035,19 @@ test('says so when setting a pincode fails, and nothing changes', async ({ page 
   await expect(page.getByText('Cogito is protected with a pincode.')).toHaveCount(0);
   await expectAccessible(page);
 });
+
+test('the info button explains a tool and closes again', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await page.getByRole('button', { name: 'About The thought record' }).click();
+  const sheet = page.getByRole('dialog', { name: 'The thought record' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: 'Why does it help?' })).toBeVisible();
+  await expectAccessible(page);
+
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Situation' })).toBeVisible();
+});

@@ -22,7 +22,16 @@ import { ToolInfo } from '../../shared/tool-info';
 
 @Component({
   selector: 'app-detail',
-  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, PetalChart, EmotionShape, ConfirmDialog, CircleLinks],
+  imports: [
+    ToolInfo,
+    RouterLink,
+    TranslocoPipe,
+    Icon,
+    PetalChart,
+    EmotionShape,
+    ConfirmDialog,
+    CircleLinks,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `

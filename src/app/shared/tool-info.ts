@@ -15,7 +15,9 @@ import { Icon } from './icon';
     <button
       type="button"
       class="icon-btn"
-      [attr.aria-label]="'info.open' | transloco: { tool: ('info.' + tool() + '.title' | transloco) }"
+      [attr.aria-label]="
+        'info.open' | transloco: { tool: ('info.' + tool() + '.title' | transloco) }
+      "
       (click)="sheet.showModal()"
     >
       <app-icon name="info" />
@@ -23,22 +25,22 @@ import { Icon } from './icon';
     <dialog #sheet [attr.aria-labelledby]="id" (click)="backdrop($event, sheet)">
       <div class="sheet">
         <div class="head">
-        <div class="top">
-          <span class="grip" aria-hidden="true"></span>
-        </div>
-        <div class="title-row">
-          <h2 [id]="id" class="with-icon">
-            <app-icon [name]="icon()" />{{ 'info.' + tool() + '.title' | transloco }}
-          </h2>
-          <button
-            type="button"
-            class="icon-btn"
-            [attr.aria-label]="'common.close' | transloco"
-            (click)="sheet.close()"
-          >
-            <app-icon name="close" />
-          </button>
-        </div>
+          <div class="top">
+            <span class="grip" aria-hidden="true"></span>
+          </div>
+          <div class="title-row">
+            <h2 [id]="id" class="with-icon">
+              <app-icon [name]="icon()" />{{ 'info.' + tool() + '.title' | transloco }}
+            </h2>
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'common.close' | transloco"
+              (click)="sheet.close()"
+            >
+              <app-icon name="close" />
+            </button>
+          </div>
         </div>
         @for (part of parts; track part) {
           <section>

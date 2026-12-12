@@ -47,7 +47,8 @@ function firstOpenStep(e: FiveGEntry): number {
  */
 @Component({
   selector: 'app-wizard',
-  imports: [ToolInfo, 
+  imports: [
+    ToolInfo,
     TranslocoPipe,
     Icon,
     HelpToggle,
