@@ -77,13 +77,9 @@
               <app-icon name="challenge" />
               <div class="titles">
                 <h2 id="t-challenge">
-                  <a
-                    class="stretch"
-                    [routerLink]="
-                      c.incomplete ? ['/challenge', c.id, 'continue'] : ['/challenge', c.id]
-                    "
-                    >{{ 'trail.steps.challenge' | transloco }}</a
-                  >
+                  <a class="stretch" [routerLink]="['/challenge', c.id]">{{
+                    'trail.steps.challenge' | transloco
+                  }}</a>
                 </h2>
                 <p class="meta">
                   {{ day(c.createdAt) }}
@@ -128,8 +124,10 @@
         </li>
       }
 
-      @for (a of arrows(); track a.id) {
-        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+      @for (a of t.arrows; track a.id; let first = $first) {
+        @if (!first || t.entry || t.challenge || (t.thought && settings.challengeOn())) {
+          <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        }
         <li>
           <section
             class="card step"
@@ -140,13 +138,9 @@
               <app-icon name="arrow" />
               <div class="titles">
                 <h2 [id]="'t-a-' + a.id">
-                  @if (a.incomplete) {
-                    {{ 'trail.steps.arrow' | transloco }}
-                  } @else {
-                    <a class="stretch" [routerLink]="['/arrow', a.id]">{{
-                      'trail.steps.arrow' | transloco
-                    }}</a>
-                  }
+                  <a class="stretch" [routerLink]="['/arrow', a.id]">{{
+                    'trail.steps.arrow' | transloco
+                  }}</a>
                 </h2>
                 <p class="meta">
                   {{ day(a.doneAt ?? a.createdAt) }} ·
@@ -171,6 +165,11 @@
                     }}
                   </p>
                   <p class="belief">{{ 'trail.belief' | transloco: { value: a.coreBelief } }}</p>
+                  @if (settings.coreOn() && !logOf(a.id)) {
+                    <a class="open-record small next" [routerLink]="['/log/new', a.id]">{{
+                      'log.start' | transloco
+                    }}</a>
+                  }
                 }
               </div>
             </div>
@@ -178,8 +177,40 @@
         </li>
       }
 
+      @for (l of logs(); track l.id) {
+        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        <li>
+          <section class="card step" [attr.aria-labelledby]="'t-l-' + l.id">
+            <div class="head">
+              <app-icon name="log" />
+              <div class="titles">
+                <h2 [id]="'t-l-' + l.id">
+                  <a class="stretch" [routerLink]="['/log', l.id]">{{ 'log.title' | transloco }}</a>
+                </h2>
+                <p class="meta">
+                  {{
+                    'log.stepMeta'
+                      | transloco
+                        : {
+                            date: day(l.createdAt),
+                            state: (l.closedAt ? 'log.closedShort' : 'log.running') | transloco,
+                          }
+                  }}
+                </p>
+                <p class="detail">
+                  <span class="detail-label">{{ 'log.newBelief' | transloco }}</span>{{
+                    l.newBelief
+                  }}
+                </p>
+              </div>
+              <app-icon name="next" class="chev" />
+            </div>
+          </section>
+        </li>
+      }
+
       @for (x of t.experiments; track x.id; let first = $first) {
-        @if (!first || t.entry || t.challenge) {
+        @if (!first || t.entry || t.challenge || t.arrows.length) {
           <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
         }
         <li>
@@ -192,15 +223,9 @@
               <app-icon name="experiment" />
               <div class="titles">
                 <h2 [id]="'t-x-' + x.id">
-                  <a
-                    class="stretch"
-                    [routerLink]="
-                      x.stage === 'draft'
-                        ? ['/challenge/experiment', x.id, 'plan']
-                        : ['/challenge/experiment', x.id]
-                    "
-                    >{{ 'trail.steps.experiment' | transloco }}</a
-                  >
+                  <a class="stretch" [routerLink]="['/challenge/experiment', x.id]">{{
+                    'trail.steps.experiment' | transloco
+                  }}</a>
                 </h2>
                 <p class="meta">
                   {{ day(x.createdAt) }}
@@ -281,7 +306,7 @@
         }
       </div>
     }
-  } @else {
+  } @else if (loaded()) {
     <div class="page-head">
       <a routerLink="/thoughts" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
         ><app-icon name="back"

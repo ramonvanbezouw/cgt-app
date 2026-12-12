@@ -6,11 +6,13 @@ import {
   input,
   model,
   signal,
+  viewChild,
 } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { EmotionScores, FiveGEntry, newId } from '../../core/models';
 import { EmotionSliders } from '../../shared/emotion-sliders';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { fromLocalInput, toLocalInput } from '../dates';
 
@@ -125,7 +127,7 @@ export class EventFields {
 /** Gedachten: separate thoughts, each with how strongly it is believed (0-100%). */
 @Component({
   selector: 'app-thoughts-fields',
-  imports: [TranslocoPipe, Icon],
+  imports: [TranslocoPipe, Icon, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ol class="thoughts">
@@ -178,6 +180,7 @@ export class EventFields {
     <button type="button" class="btn" (click)="add()">
       <app-icon name="plus" />{{ 'fiveG.steps.thoughts.add' | transloco }}
     </button>
+    <app-confirm-dialog />
   `,
   styles: `
     .thoughts {
@@ -202,6 +205,9 @@ export class EventFields {
   `,
 })
 export class ThoughtsFields {
+  private readonly store = inject(EntriesStore);
+  private readonly i18n = inject(TranslocoService);
+  private readonly confirm = viewChild.required(ConfirmDialog);
   readonly entry = model.required<FiveGEntry>();
   /** Thought ids whose original belief is locked (after challenging). */
   readonly lockedIds = input<string[]>([]);
@@ -224,8 +230,27 @@ export class ThoughtsFields {
     }));
   }
 
-  protected remove(id: string): void {
-    this.entry.update((e) => ({ ...e, thoughts: e.thoughts.filter((t) => t.id !== id) }));
+  /**
+   * Removing a written thought is confirmed. When work hangs off it, the user hears that the
+   * work stays (on the thought's Spoor); an empty, just-added thought goes without asking.
+   */
+  protected async remove(id: string): Promise<void> {
+    const e = this.entry();
+    const thought = e.thoughts.find((t) => t.id === id);
+    if (thought?.text.trim()) {
+      const on = (x: { entryId: string | null; thoughtId: string | null }) =>
+        x.entryId === e.id && x.thoughtId === id;
+      const hasWork =
+        this.store.challenges().some(on) ||
+        this.store.experiments().some(on) ||
+        this.store.arrows().some(on);
+      const t = (k: string) => this.i18n.translate(k);
+      const message =
+        t('fiveG.steps.thoughts.confirmRemove') +
+        (hasWork ? ' ' + t('fiveG.steps.thoughts.workKept') : '');
+      if (!(await this.confirm().ask(message, t('common.remove'), true))) return;
+    }
+    this.entry.update((x) => ({ ...x, thoughts: x.thoughts.filter((t) => t.id !== id) }));
   }
 }
 

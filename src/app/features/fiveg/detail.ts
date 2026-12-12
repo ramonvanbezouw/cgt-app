@@ -17,6 +17,7 @@ import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
 import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime } from '../dates';
+import { deleteMessage } from './delete-message';
 
 @Component({
   selector: 'app-detail',
@@ -84,6 +85,8 @@ import { formatDateTime } from '../dates';
 })
 export class Detail {
   protected readonly store = inject(EntriesStore);
+  /** False until the data is read, so "missing" doesn't flash while loading. */
+  protected readonly loaded = this.store.loaded;
   protected readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslocoService);
@@ -107,13 +110,23 @@ export class Detail {
   }
 
   protected async remove(): Promise<void> {
+    const id = this.id();
+    const message = deleteMessage(
+      {
+        challenges: this.store.challengesFor(id).length,
+        arrows: this.store.arrowsFor(id).length,
+        experiments: this.store.experimentsFor(id).length,
+        circles: this.store.circlesFor(id).length,
+        logs: new Set(
+          this.store
+            .arrowsFor(id)
+            .map((a) => this.store.logOfArrow(a.id)?.id)
+            .filter(Boolean),
+        ).size,
+      },
+      (k, p) => this.i18n.translate(k, p),
+    );
     const t = (k: string) => this.i18n.translate(k);
-    const count = this.store.challengesFor(this.id()).length;
-    const message = this.store.arrowsFor(this.id()).length
-      ? t('fiveG.detail.confirmDeleteWithWork')
-      : count
-        ? this.i18n.translate('fiveG.detail.confirmDeleteWithChallenges', { count })
-        : t('fiveG.detail.confirmDelete');
     if (!(await this.confirm().ask(message, t('common.delete'), true))) return;
     await this.store.delete(this.id());
     await this.router.navigate(['/thoughts'], { replaceUrl: true });

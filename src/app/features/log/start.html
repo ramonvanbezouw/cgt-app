@@ -1,0 +1,153 @@
+<div class="page">
+  @if (arrow(); as a) {
+    <div class="page-head">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="close()"
+      >
+        <app-icon name="close" />
+      </button>
+      <span class="muted small">{{
+        'log.stepOf' | transloco: { step: stepIndex() + 1, total: steps().length }
+      }}</span>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <span [style.width.%]="((stepIndex() + 1) / steps().length) * 100"></span>
+    </div>
+
+    <div class="row head">
+      <h1 tabindex="-1" class="grow">{{ 'log.' + step() + '.title' | transloco }}</h1>
+      <app-help-toggle [text]="'log.' + step() + '.help' | transloco" />
+    </div>
+    <p class="hint">{{ 'log.' + step() + '.hint' | transloco }}</p>
+
+    @switch (step()) {
+      @case ('link') {
+        <p class="thought small">{{ a.core }}</p>
+        <div class="choices" role="radiogroup" [attr.aria-label]="'log.link.title' | transloco">
+          @for (o of options(); track $index; let i = $index) {
+            <button
+              type="button"
+              role="radio"
+              class="card choice"
+              [class.on]="choice() === i"
+              [attr.aria-checked]="choice() === i"
+              (click)="choice.set(i)"
+            >
+              <span class="dot" aria-hidden="true"></span>
+              <span>
+                <span class="choice-title">{{ optionTitle(o) }}</span>
+                @if (o.kind === 'log') {
+                  <span class="choice-meta">{{
+                    'log.link.running' | transloco: { belief: o.log.newBelief }
+                  }}</span>
+                } @else if (o.kind === 'arrow') {
+                  <span class="choice-meta">{{
+                    'log.link.foundUnder'
+                      | transloco: { thought: o.arrow.thought, date: day(o.arrow.createdAt) }
+                  }}</span>
+                }
+              </span>
+            </button>
+          }
+          <button
+            type="button"
+            role="radio"
+            class="card choice"
+            [class.on]="choice() === -1"
+            [attr.aria-checked]="choice() === -1"
+            (click)="choice.set(-1)"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span class="choice-title">{{ 'log.link.new' | transloco }}</span>
+          </button>
+        </div>
+        <p class="small muted">{{ 'log.link.note' | transloco }}</p>
+      }
+      @case ('belief') {
+        <p class="thought small">{{ a.core }}</p>
+        <label class="field">
+          <span class="visually-hidden">{{ 'log.belief.label' | transloco }}</span>
+          <textarea
+            class="input write"
+            rows="2"
+            [value]="newBelief()"
+            (input)="newBelief.set($any($event.target).value)"
+          ></textarea>
+        </label>
+        <p class="small muted examples-title">{{ 'log.belief.examples' | transloco }}</p>
+        <ul class="examples">
+          @for (e of examples; track e) {
+            <li>“{{ 'log.belief.' + e | transloco }}”</li>
+          }
+        </ul>
+      }
+      @case ('rate') {
+        <p class="thought small">{{ a.core }}</p>
+        <label class="field">
+          <span class="label"
+            >{{ 'log.rate.old' | transloco }}
+            <span class="muted small note"
+              >({{ 'log.rate.earlier' | transloco: { value: a.coreBelief } }})</span
+            >
+            <span class="val" aria-hidden="true">{{ oldRating() }}%</span></span
+          >
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            [value]="oldRating()"
+            [attr.aria-valuetext]="oldRating() + '%'"
+            (input)="oldRating.set(+$any($event.target).value)"
+          />
+        </label>
+        <p class="thought small helpful sub">{{ newBelief() }}</p>
+        <label class="field">
+          <span class="label"
+            >{{ 'log.rate.new' | transloco }}
+            <span class="val" aria-hidden="true">{{ newRating() }}%</span></span
+          >
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            [value]="newRating()"
+            [attr.aria-valuetext]="newRating() + '%'"
+            (input)="newRating.set(+$any($event.target).value)"
+          />
+        </label>
+        <div class="notice sub">
+          {{ 'log.rate.after' | transloco }}
+          @if (running(); as r) {
+            <p class="closes">
+              {{ 'log.rate.closesRunning' | transloco: { belief: r.newBelief } }}
+            </p>
+          }
+        </div>
+      }
+    }
+
+    <p class="small muted help-line">
+      {{ 'log.helpLine' | transloco }}
+      <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+    </p>
+
+    <div class="foot">
+      <button
+        type="button"
+        class="btn icon-only"
+        [attr.aria-label]="'common.back' | transloco"
+        (click)="back()"
+      >
+        <app-icon name="back" />
+      </button>
+      <button type="button" class="btn primary" [disabled]="!canNext()" (click)="next()">
+        {{ (step() === 'rate' ? 'log.rate.begin' : 'common.next') | transloco }}
+      </button>
+    </div>
+  }
+</div>

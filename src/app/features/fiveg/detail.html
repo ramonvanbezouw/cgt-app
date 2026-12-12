@@ -167,6 +167,8 @@
       </button>
       <a routerLink="/help" class="btn ghost">{{ 'fiveG.detail.helpLink' | transloco }}</a>
     </div>
+  } @else if (loaded()) {
+    <p class="muted">{{ 'common.missing' | transloco }}</p>
   }
   <app-confirm-dialog />
 </div>

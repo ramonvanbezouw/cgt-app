@@ -27,6 +27,18 @@
     }
   </a>
 
+  @if (openLog(); as l) {
+    <section class="card log-card" aria-labelledby="log-card-title">
+      <p class="muted small pinned-label" id="log-card-title">
+        <app-icon name="log" />{{ 'log.title' | transloco }}
+      </p>
+      <a class="log-text" [routerLink]="['/log', l.id]">{{ l.newBelief }}</a>
+      <a class="log-write" [routerLink]="['/log', l.id, 'write']">{{
+        'log.write.button' | transloco
+      }}</a>
+    </section>
+  }
+
   @if (pinned(); as p) {
     <a
       class="card pinned"

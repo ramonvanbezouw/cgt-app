@@ -8,7 +8,7 @@ import { AppMark } from '../shared/app-mark';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
 import { localDayKey } from './dates';
-import { allTrails, nextStep } from './trail/trail-model';
+import { allTrails, nextStep, trailLink } from './trail/trail-model';
 import { MiniPetal } from '../shared/mini-petal';
 
 /**
@@ -79,6 +79,10 @@ export class Home {
   protected readonly weekCount = computed(() => this.week().reduce((n, d) => n + d.dots.length, 0));
 
   protected readonly pinned = this.store.pinned;
+  /** The running positive data log, while core beliefs are among My steps. */
+  protected readonly openLog = computed(() =>
+    this.settings.coreOn() ? this.store.openLog() : null,
+  );
 
   /**
    * "Verder met": one card, for the most recently active trail with a next step waiting. One on
@@ -93,16 +97,12 @@ export class Home {
       entries: this.store.entries(),
       challenges: this.store.challenges(),
       experiments: this.store.experiments(),
+      arrows: this.store.arrows(),
     });
     for (const t of trails) {
       const step = nextStep(t, tools);
       if (!step) continue;
-      const link =
-        t.entry && t.thought
-          ? ['/thoughts', t.entry.id, t.thought.id]
-          : t.challenge
-            ? ['/challenge', t.challenge.id, 'trail']
-            : ['/challenge/experiment', t.experiments[0].id];
+      const link = trailLink(t);
       const belief = this.i18n.translate('home.beliefSoFar', {
         value: t.beliefLatest ?? t.beliefStart,
       });

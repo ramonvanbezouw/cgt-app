@@ -3,6 +3,7 @@
     "name": "Cogito"
   },
   "common": {
+    "missing": "Dit bestaat niet meer. Misschien is het verwijderd.",
     "next": "Volgende",
     "back": "Vorige",
     "save": "Opslaan",
@@ -87,7 +88,9 @@
         "placeholder": "Bijvoorbeeld: ze vindt mijn werk niet goed genoeg",
         "add": "Gedachte toevoegen",
         "belief": "Hoe sterk geloof je dit?",
-        "none": "Nog geen gedachten."
+        "none": "Nog geen gedachten.",
+        "confirmRemove": "Deze gedachte weghalen uit het schema?",
+        "workKept": "Wat je ermee deed blijft bewaard en staat nog bij Gedachten."
       },
       "feelings": {
         "title": "Gevoelens",
@@ -114,13 +117,27 @@
     },
     "detail": {
       "confirmDelete": "Dit schema verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "confirmDeleteWith": "Dit schema verwijderen? Dan verdwijnt ook: {{list}}. Dit kan niet ongedaan worden gemaakt.",
+      "confirmKeeps": "{{list}} blijven bewaard, los van dit schema.",
+      "confirmKeepsOne": "{{list}} blijft bewaard, los van dit schema.",
+      "and": "en",
+      "count": {
+        "challengeOne": "1 uitdaging",
+        "challengeMany": "{{count}} uitdagingen",
+        "arrowOne": "1 pijltjestechniek",
+        "arrowMany": "{{count}} pijltjestechnieken",
+        "experimentOne": "1 experiment",
+        "experimentMany": "{{count}} experimenten",
+        "circleOne": "1 cirkel",
+        "circleMany": "{{count}} cirkels",
+        "logOne": "1 logboek",
+        "logMany": "{{count}} logboeken"
+      },
       "complete": "Afmaken",
       "lockedScores": "De oorspronkelijke scores staan vast omdat je een gedachte uit dit schema hebt uitgedaagd.",
       "helpLine": "Sterke gevoelens? Praat met iemand die je vertrouwt.",
       "helpLink": "Hulp nodig?",
-      "challenge": "Uitdagen",
-      "confirmDeleteWithChallenges": "Dit schema en de {{count}} uitgedaagde gedachte(n) verwijderen? Dit kan niet ongedaan worden.",
-      "confirmDeleteWithWork": "Dit schema verwijderen, samen met wat je met de gedachten deed (uitdagen, pijltjestechniek)? Dit kan niet ongedaan worden."
+      "challenge": "Uitdagen"
     },
     "intro": {
       "title": "Het 5G-schema",
@@ -231,7 +248,9 @@
       "challenge": "+ Gedachten uitdagen",
       "experiment": "+ Experimenten",
       "core": "+ Kernovertuigingen"
-    }
+    },
+    "confirmRemoveTag": "Het label '{{tag}}' weghalen uit de lijst?",
+    "tagKept": "Schema's en dagen die het al gebruiken houden het."
   },
   "update": {
     "ready": "Nieuwe versie beschikbaar.",
@@ -458,7 +477,9 @@
       "p1": "Als iets je bezighoudt, kan het voelen alsof alles even zwaar weegt. De cirkel helpt je dat te ordenen.",
       "p2": "Je schrijft op wat er meespeelt en zet elk ding in een ring: wat je zelf in de hand hebt, waar je invloed op hebt, en wat buiten jou ligt.",
       "p3": "Daarna kun je één of twee stappen kiezen. Dat is optioneel."
-    }
+    },
+    "confirmRemoveItem": "Dit punt uit de cirkel verwijderen?",
+    "stepGoesToo": "De stap die je erbij schreef verdwijnt ook."
   },
   "session": {
     "title": "Sessie-overzicht",
@@ -489,7 +510,10 @@
     "countExperiments": "experimenten",
     "countExperimentsOne": "experiment",
     "kindExperiment": "Gedragsexperiment",
-    "predictionSure": "{{value}}% zeker"
+    "predictionSure": "{{value}}% zeker",
+    "kindLog": "Positief logboek",
+    "countLogs": "logboeken bijgehouden",
+    "countLogsOne": "logboek bijgehouden"
   },
   "mood": {
     "title": "Stemmingsdagboek",
@@ -716,5 +740,79 @@
     "draftBanner": "Je bent nog niet bij de kern.",
     "confirmDelete": "Deze pijltjestechniek verwijderen? Dit kan niet ongedaan worden gemaakt.",
     "missing": "Deze pijltjestechniek bestaat niet meer."
+  },
+  "log": {
+    "title": "Logboek",
+    "since": "Logboek · sinds {{date}}",
+    "insteadOf": "In plaats van:",
+    "start": "Begin een logboek",
+    "open": "Naar het logboek",
+    "stepOf": "Stap {{step}} van {{total}}",
+    "link": {
+      "title": "Ken je deze overtuiging al?",
+      "hint": "Dezelfde overtuiging komt vaak onder verschillende gedachten uit. Hoort dit bij een die je al eerder vond?",
+      "help": "Een kernovertuiging zit vaak onder heel verschillende gedachten. Kies je een bestaande, dan zie je samen waar die overtuiging steeds opduikt.",
+      "running": "Je lopende logboek: “{{belief}}”",
+      "foundUnder": "Gevonden onder “{{thought}}” · {{date}}",
+      "new": "Nee, dit is een nieuwe",
+      "note": "Kies je een bestaande, dan komt deze gedachte bij dat logboek. Je ziet dan samen waar die overtuiging steeds opduikt."
+    },
+    "belief": {
+      "title": "Wat wil je in plaats daarvan gaan geloven?",
+      "hint": "Niet het tegenovergestelde, maar iets wat je al een klein beetje kunt geloven. Het hoeft nog niet te kloppen.",
+      "help": "Een nieuwe overtuiging werkt het best als ze realistisch is. “Ik ben perfect” geloof je niet; “Ik ben op veel punten best oké” misschien al een beetje.",
+      "label": "Nieuwe overtuiging",
+      "examples": "Zo klinkt het bij anderen:",
+      "ex1": "Ik ben goed genoeg, ook als ik fouten maak",
+      "ex2": "Ik heb dingen te bieden",
+      "ex3": "Ik ben net zo waardevol als ieder ander"
+    },
+    "rate": {
+      "title": "Hoeveel geloof je ze nu?",
+      "hint": "Ga af op je gevoel, niet op wat je verstand zegt. Een lage score voor de nieuwe overtuiging is heel gewoon aan het begin.",
+      "hintAgain": "Ga af op je gevoel. Het mag ook schommelen of even terugzakken, dat hoort erbij.",
+      "help": "Je schat beide overtuigingen in van 0 tot 100%. Ze hoeven samen niet op 100 uit te komen.",
+      "old": "Oude overtuiging",
+      "new": "Nieuwe overtuiging",
+      "earlier": "eerder {{value}}%",
+      "lastTime": "vorige keer {{value}}%",
+      "after": "Hierna schrijf je, als je wilt, af en toe kleine dingen op die bij je nieuwe overtuiging passen. Elke week of twee kijk je opnieuw hoe sterk je beide gelooft.",
+      "closesRunning": "Je lopende logboek “{{belief}}” wordt dan afgesloten. Je kunt het altijd teruglezen.",
+      "begin": "Logboek beginnen",
+      "again": "Opnieuw inschatten"
+    },
+    "write": {
+      "title": "Wat zag je vandaag dat hierbij past?",
+      "hint": "Kleine dingen tellen. Juist wat je normaal wegwuift met “ja, maar…”.",
+      "placeholder": "Nog iets?",
+      "label": "Wat je zag, {{n}}",
+      "more": "Nog een",
+      "enough": "Eén is genoeg. Niets gevonden vandaag? Dat is ook goed.",
+      "button": "Schrijf iets op"
+    },
+    "chart": {
+      "title": "Hoe sterk je ze gelooft",
+      "old": "Oud",
+      "new": "Nieuw",
+      "label": "Geloof in de oude overtuiging van {{oldFirst}}% naar {{oldLast}}%, in de nieuwe van {{newFirst}}% naar {{newLast}}%."
+    },
+    "lastRated": "Laatst ingeschat op {{date}}",
+    "written": "Wat je opschreef",
+    "nothingYet": "Nog niets opgeschreven.",
+    "rerated": "Opnieuw ingeschat: oud {{old}}%, nieuw {{new}}%",
+    "older": "Eerdere dagen tonen",
+    "cameUp": "Kwam naar boven bij",
+    "earlierLogs": "Eerdere logboeken",
+    "earlierLine": "{{from}} – {{to}} · oud {{oldFirst}}% → {{oldLast}}%, nieuw {{newFirst}}% → {{newLast}}%",
+    "close": "Logboek afsluiten",
+    "confirmClose": "Dit logboek afsluiten? Je kunt het altijd teruglezen, maar er niets meer bij schrijven.",
+    "closed": "Afgesloten op {{date}}. Je kunt het teruglezen.",
+    "confirmDelete": "Dit logboek verwijderen, met alles wat je erin schreef? Dit kan niet ongedaan worden gemaakt.",
+    "running": "loopt",
+    "closedShort": "afgesloten",
+    "stepMeta": "Sinds {{date}} · {{state}}",
+    "newBelief": "Nieuwe overtuiging",
+    "arrowKept": "Het logboek dat je ermee begon blijft bewaard.",
+    "helpLine": "Raakt dit je? Je hoeft het niet alleen te doen."
   }
 }

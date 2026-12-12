@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import {
   ArrowDownToDot,
+  NotebookPen,
   CalendarHeart,
   Pin,
   ChevronDown,
@@ -55,6 +56,7 @@ const ICONS: Record<string, IconNode> = {
   experiment: FlaskConical,
   outcome: Eye,
   arrow: ArrowDownToDot,
+  log: NotebookPen,
   circle: Target,
   mood: CalendarHeart,
   trail: Route,

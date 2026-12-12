@@ -729,3 +729,265 @@ test('goes down a thought layer by layer to what lies underneath', async ({ page
   await expect(page.getByRole('link', { name: 'Look at what lies underneath' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Test this thought' })).toBeVisible();
 });
+
+test('work on a removed thought or a deleted record stays findable after a restore', async ({
+  page,
+}) => {
+  const at = '2026-12-01T09:00:00.000Z';
+  const emotions = { ashamed: 0, afraid: 7, sad: 0, angry: 0, happy: 0 };
+  // A record whose first thought was removed after an experiment and a downward arrow were made
+  // from it, plus an arrow whose record no longer exists at all.
+  const data = {
+    entries: [
+      {
+        id: 'e1',
+        occurredAt: at,
+        createdAt: at,
+        updatedAt: at,
+        event: 'Team meeting',
+        situationTags: ['work'],
+        thoughts: [{ id: 't2', text: 'I always say the wrong thing', belief: 60 }],
+        emotions,
+        behaviour: '',
+        behaviourTags: [],
+        consequenceShort: 'Quiet',
+        consequenceLong: '',
+        incomplete: false,
+        scoresLocked: false,
+      },
+    ],
+    experiments: [
+      {
+        id: 'x1',
+        entryId: 'e1',
+        thoughtId: 't1',
+        challengeId: null,
+        thought: 'They think I am boring',
+        beliefBefore: 80,
+        prediction: 'Nobody reacts',
+        notice: 'I watch their faces',
+        predictionBelief: 70,
+        plan: 'Tell one story at lunch',
+        safetyBehaviour: '',
+        obstacles: '',
+        alternative: '',
+        outcome: 'Two people asked questions',
+        result: 'no',
+        lesson: 'People are more interested than I think',
+        beliefAfter: 40,
+        savedAsHelpful: false,
+        pinnedAt: null,
+        stage: 'done',
+        createdAt: '2026-12-02T09:00:00.000Z',
+        updatedAt: '2026-12-03T09:00:00.000Z',
+        doneAt: '2026-12-03T09:00:00.000Z',
+      },
+    ],
+    arrows: [
+      {
+        id: 'a1',
+        entryId: 'e1',
+        thoughtId: 't1',
+        thought: 'They think I am boring',
+        layers: ['Then they would rather not have me around'],
+        core: 'I am not enough',
+        coreBelief: 70,
+        createdAt: '2026-12-04T09:00:00.000Z',
+        updatedAt: '2026-12-04T09:00:00.000Z',
+        doneAt: '2026-12-04T09:00:00.000Z',
+        incomplete: false,
+      },
+      {
+        id: 'a2',
+        entryId: 'gone',
+        thoughtId: 'tg',
+        thought: 'I will fail the exam',
+        layers: [],
+        core: 'I am stupid',
+        coreBelief: 50,
+        createdAt: '2026-11-20T09:00:00.000Z',
+        updatedAt: '2026-11-20T09:00:00.000Z',
+        doneAt: '2026-11-20T09:00:00.000Z',
+        incomplete: false,
+      },
+    ],
+    tags: ['work'],
+  };
+  const file = { app: 'cogito', format: 1, exportedAt: at, encrypted: false, data };
+
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(file)),
+  });
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /They think I am boring/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /I will fail the exam/ })).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: /They think I am boring/ }).click();
+  await expect(page.getByRole('heading', { name: 'They think I am boring' })).toBeVisible();
+  await expect(page.getByText('I am not enough')).toBeVisible();
+  await expect(page.getByText('Two people asked questions')).toBeVisible();
+  // The thought is no longer in the record, so challenging it is not offered.
+  await expect(page.getByRole('link', { name: 'Challenge this thought' })).toHaveCount(0);
+  await expectAccessible(page);
+
+  // Deleting the record names exactly what goes along (the arrow) and what stays.
+  await page.goto('./#/5g/e1');
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(
+    page.getByText(
+      'Delete this record? This also deletes: 1 downward arrow. This cannot be undone. 1 experiment is kept, apart from this record.',
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  // Removing a label in use asks first, and says records keep it.
+  await page.goto('./#/settings');
+  await page.getByRole('button', { name: 'Remove: work' }).click();
+  await expect(
+    page.getByText(
+      "Remove the label 'work' from the list? Records and days that already use it keep it.",
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  // An old link to something that is gone says so instead of showing an empty page.
+  await page.goto('./#/5g/gone');
+  await expect(page.getByText('This no longer exists.')).toBeVisible();
+  await page.goto('./#/challenge/experiment/nope');
+  await expect(page.getByText('This no longer exists.')).toBeVisible();
+});
+
+test('starts a positive data log from a core belief, writes in it and closes it', async ({
+  page,
+}) => {
+  const at = '2026-12-01T09:00:00.000Z';
+  const data = {
+    entries: [
+      {
+        id: 'e1',
+        occurredAt: at,
+        createdAt: at,
+        updatedAt: at,
+        event: 'Presentation at work',
+        situationTags: [],
+        thoughts: [{ id: 't1', text: 'I will mess it up', belief: 80 }],
+        emotions: { ashamed: 0, afraid: 7, sad: 0, angry: 0, happy: 0 },
+        behaviour: '',
+        behaviourTags: [],
+        consequenceShort: '',
+        consequenceLong: '',
+        incomplete: false,
+        scoresLocked: false,
+      },
+    ],
+    arrows: [
+      {
+        id: 'a1',
+        entryId: 'e1',
+        thoughtId: 't1',
+        thought: 'I will mess it up',
+        layers: ['Everyone will see it'],
+        core: 'I am not good enough',
+        coreBelief: 85,
+        createdAt: at,
+        updatedAt: at,
+        doneAt: at,
+        incomplete: false,
+      },
+    ],
+    tags: [],
+  };
+  const file = { app: 'cogito', format: 1, exportedAt: at, encrypted: false, data };
+
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(file)),
+  });
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  await page.goto('./#/thoughts/e1/t1');
+  await page.getByRole('link', { name: 'Start a log' }).click();
+
+  // Nothing to join yet, so it starts at the new belief.
+  await expect(page.getByText('Step 1 of 2')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'What would you like to believe instead?' }),
+  ).toBeVisible();
+  const next = page.getByRole('button', { name: 'Next' });
+  await expect(next).toBeDisabled();
+  await page.getByRole('textbox', { name: 'New belief' }).fill('I am okay in many ways');
+  await expectAccessible(page);
+
+  // Closing halfway keeps what was typed; starting again picks it up.
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('link', { name: 'Start a log' }).click();
+  await expect(page.getByRole('textbox', { name: 'New belief' })).toHaveValue(
+    'I am okay in many ways',
+  );
+  await expect(page.getByRole('link', { name: 'Need help?' })).toBeVisible();
+  await next.click();
+
+  // The old belief starts at the score from the downward arrow.
+  await expect(page.getByRole('slider', { name: /Old belief/ })).toHaveValue('85');
+  await page.getByRole('slider', { name: /New belief/ }).fill('20');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Start the log' }).click();
+
+  await expect(page.getByRole('heading', { name: 'I am okay in many ways' })).toBeVisible();
+  await expect(page.getByText('Nothing written down yet.')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Write something down' }).click();
+  await page
+    .getByRole('textbox', { name: 'What you noticed, 1' })
+    .fill('My sister asked my advice');
+  await page.getByRole('button', { name: 'Another one' }).click();
+  await page.getByRole('textbox', { name: 'What you noticed, 2' }).fill('Fixed a mistake calmly');
+  await page.getByRole('button', { name: 'Another one' }).click();
+  await expect(page.getByRole('button', { name: 'Another one' })).toHaveCount(0);
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('My sister asked my advice')).toBeVisible();
+  await expect(page.getByText('Fixed a mistake calmly')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Rate again' }).click();
+  await expect(page.getByRole('slider', { name: /New belief/ })).toHaveValue('20');
+  await page.getByRole('slider', { name: /New belief/ }).fill('35');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Rated again: old 85%, new 35%')).toBeVisible();
+
+  // The Spoor shows the log as a step, without percentages; the overview shows it quietly.
+  await page.goto('./#/thoughts/e1/t1');
+  const step = page.getByRole('region', { name: 'Log' });
+  await expect(step.getByText('I am okay in many ways')).toBeVisible();
+  await expect(step.getByText('%')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Start a log' })).toHaveCount(0);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByRole('link', { name: 'I am okay in many ways' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'I am okay in many ways' }).click();
+  await page.getByRole('button', { name: 'Close log' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close log' }).click();
+  await expect(page.getByText(/Closed on/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Write something down' })).toHaveCount(0);
+
+  // Deleting the arrow keeps the log, and says so.
+  await page.goto('./#/arrow/a1');
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText(/The log you started from it is kept\./)).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+});

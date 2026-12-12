@@ -97,3 +97,11 @@ h3 {
 .pager .btn {
   flex: 1;
 }
+
+.log-day,
+.log-text {
+  display: block;
+}
+.log-text + .log-text {
+  margin-top: 0.35rem;
+}

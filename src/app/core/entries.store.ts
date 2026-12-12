@@ -9,6 +9,9 @@ import {
   LEGACY_BEHAVIOUR_KEYS,
   MoodDay,
   FiveGEntry,
+  LogDraft,
+  LogEntry,
+  PositiveLog,
   HIGH_BELIEF,
   Thought,
   emptyEmotions,
@@ -50,8 +53,10 @@ export class EntriesStore {
       moods: signal(empty.moods),
       experiments: signal(empty.experiments),
       arrows: signal(empty.arrows),
+      logs: signal(empty.logs),
       tags: signal(empty.tags),
       behaviourTags: signal(empty.behaviourTags),
+      logDraft: signal(empty.logDraft),
     };
   })();
   private readonly _entries = this.data.entries;
@@ -60,6 +65,7 @@ export class EntriesStore {
   private readonly _moods = this.data.moods;
   private readonly _experiments = this.data.experiments;
   private readonly _arrows = this.data.arrows;
+  private readonly _logs = this.data.logs;
   private readonly _tags = this.data.tags;
   private readonly _behaviours = this.data.behaviourTags;
   private readonly _loaded = signal(false);
@@ -97,6 +103,14 @@ export class EntriesStore {
   readonly arrows = computed(() =>
     [...this._arrows()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   );
+
+  /** Positive data logs, newest first. */
+  readonly logs = computed(() =>
+    [...this._logs()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  );
+
+  /** The one log that runs now, if any. */
+  readonly openLog = computed(() => this.logs().find((l) => !l.closedAt) ?? null);
 
   /** Planned experiments still waiting for their outcome, oldest first. */
   readonly awaitingOutcome = computed(() =>
@@ -221,8 +235,10 @@ export class EntriesStore {
     for (const c of this.challengesFor(id))
       await this.vault.remove(recordKeyOf('challenges', c.id));
     this._challenges.update((list) => list.filter((c) => c.entryId !== id));
-    for (const a of this.arrowsFor(id)) await this.vault.remove(recordKeyOf('arrows', a.id));
+    const arrows = this.arrowsFor(id);
+    for (const a of arrows) await this.vault.remove(recordKeyOf('arrows', a.id));
     this._arrows.update((list) => list.filter((a) => a.entryId !== id));
+    await this.unlinkArrows(arrows.map((a) => a.id));
     await this.vault.remove(recordKeyOf('entries', id));
     this._entries.update((list) => list.filter((e) => e.id !== id));
   }
@@ -438,9 +454,105 @@ export class EntriesStore {
     this._arrows.update((list) => [...list.filter((x) => x.id !== next.id), next]);
   }
 
+  /** Deletes a downward arrow; a positive data log made from it stays, without the link. */
   async deleteArrow(id: string): Promise<void> {
     await this.vault.remove(recordKeyOf('arrows', id));
     this._arrows.update((list) => list.filter((x) => x.id !== id));
+    await this.unlinkArrows([id]);
+  }
+
+  private async unlinkArrows(ids: string[]): Promise<void> {
+    if (ids.includes(this.logDraft()?.arrowId ?? '')) await this.saveLogDraft(null);
+    for (const l of this._logs().filter((x) => x.arrowIds.some((a) => ids.includes(a))))
+      await this.saveLog({ ...l, arrowIds: l.arrowIds.filter((a) => !ids.includes(a)) });
+  }
+
+  /** The log being started, if any. */
+  readonly logDraft = this.data.logDraft.asReadonly();
+
+  async saveLogDraft(d: LogDraft | null): Promise<void> {
+    await this.vault.write(singleKey('logDraft'), d);
+    this.data.logDraft.set(d);
+  }
+
+  getLog(id: string): PositiveLog | undefined {
+    return this._logs().find((l) => l.id === id);
+  }
+
+  /** The log a downward arrow belongs to, if any. */
+  logOfArrow(arrowId: string): PositiveLog | undefined {
+    return this.logs().find((l) => l.arrowIds.includes(arrowId));
+  }
+
+  /**
+   * Starts a log. Only one runs at a time, so a running one is closed first; it stays readable.
+   */
+  async startLog(p: {
+    oldBelief: string;
+    newBelief: string;
+    arrowIds: string[];
+    old: number;
+    new: number;
+  }): Promise<PositiveLog> {
+    const now = new Date().toISOString();
+    const running = this.openLog();
+    if (running) await this.closeLog(running.id);
+    const log: PositiveLog = {
+      id: newId(),
+      oldBelief: p.oldBelief.trim(),
+      newBelief: p.newBelief.trim(),
+      arrowIds: [...new Set(p.arrowIds)],
+      ratings: [{ at: now, old: p.old, new: p.new }],
+      entries: [],
+      createdAt: now,
+      updatedAt: now,
+      closedAt: null,
+    };
+    await this.saveLog(log);
+    return log;
+  }
+
+  async saveLog(l: PositiveLog): Promise<void> {
+    const next = { ...l, updatedAt: new Date().toISOString() };
+    await this.vault.write(recordKey('logs', next), next);
+    this._logs.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+  }
+
+  /** Adds a downward arrow to a log (the same core belief under another thought). */
+  async linkArrow(logId: string, arrowId: string): Promise<void> {
+    const l = this.getLog(logId);
+    if (l && !l.arrowIds.includes(arrowId))
+      await this.saveLog({ ...l, arrowIds: [...l.arrowIds, arrowId] });
+  }
+
+  /** Replaces what was written on one day (at most three things; empty ones are dropped). */
+  async setLogDay(logId: string, date: string, texts: string[]): Promise<void> {
+    const l = this.getLog(logId);
+    if (!l) return;
+    const kept = l.entries.filter((e) => e.date === date);
+    const next: LogEntry[] = texts
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .slice(0, 3)
+      .map((text, i) => ({ id: kept[i]?.id ?? newId(), date, text }));
+    await this.saveLog({ ...l, entries: [...l.entries.filter((e) => e.date !== date), ...next] });
+  }
+
+  async rateLog(logId: string, old: number, now: number): Promise<void> {
+    const l = this.getLog(logId);
+    if (!l) return;
+    const rating = { at: new Date().toISOString(), old, new: now };
+    await this.saveLog({ ...l, ratings: [...l.ratings, rating] });
+  }
+
+  async closeLog(id: string): Promise<void> {
+    const l = this.getLog(id);
+    if (l && !l.closedAt) await this.saveLog({ ...l, closedAt: new Date().toISOString() });
+  }
+
+  async deleteLog(id: string): Promise<void> {
+    await this.vault.remove(recordKeyOf('logs', id));
+    this._logs.update((list) => list.filter((x) => x.id !== id));
   }
 
   getMood(date: string): MoodDay | undefined {
@@ -527,6 +639,8 @@ export class EntriesStore {
     this._moods.set(data.moods ?? []);
     this._experiments.set(data.experiments ?? []);
     this._arrows.set(data.arrows ?? []);
+    this._logs.set(data.logs ?? []);
+    this.data.logDraft.set(data.logDraft ?? null);
     if (tags) {
       this._tags.set(tags);
     } else if (this.unreadable().includes(TAGS_KEY)) {

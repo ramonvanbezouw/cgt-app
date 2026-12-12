@@ -191,3 +191,24 @@ a.stretch:focus-visible::after {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
 }
+
+/* The running positive data log: quiet, no counts. */
+.log-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.log-card p {
+  margin: 0;
+}
+.log-text {
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.05rem;
+  margin-top: 0.2rem;
+}
+.log-write {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}

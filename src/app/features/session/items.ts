@@ -1,11 +1,19 @@
-import { Challenge, Circle, Experiment, FiveGEntry } from '../../core/models';
+import { Challenge, Circle, Experiment, FiveGEntry, PositiveLog } from '../../core/models';
+import { localDayKey } from '../dates';
 
 /** One screen of the session overview. */
 export type SessionItem =
   | { kind: 'entry'; at: string; entry: FiveGEntry; challenges: Challenge[]; circles: Circle[] }
   | { kind: 'challenge'; at: string; challenge: Challenge }
   | { kind: 'circle'; at: string; circle: Circle }
-  | { kind: 'experiment'; at: string; experiment: Experiment };
+  | { kind: 'experiment'; at: string; experiment: Experiment }
+  | {
+      kind: 'log';
+      at: string;
+      log: PositiveLog;
+      /** What was written in the period, per day, oldest first. */
+      days: { date: string; texts: string[] }[];
+    };
 
 export interface SessionCounts {
   entries: number;
@@ -13,6 +21,7 @@ export interface SessionCounts {
   challenges: number;
   circles: number;
   experiments: number;
+  logs: number;
 }
 
 /**
@@ -27,6 +36,7 @@ export function sessionItems(
   circles: Circle[],
   from: Date,
   experiments: Experiment[] = [],
+  logs: PositiveLog[] = [],
 ): SessionItem[] {
   const start = from.toISOString();
   const inPeriod = (iso: string) => iso >= start;
@@ -56,6 +66,27 @@ export function sessionItems(
     if (experiment.stage !== 'draft' && inPeriod(experiment.createdAt))
       items.push({ kind: 'experiment', at: experiment.createdAt, experiment });
   }
+  // A positive data log gets one screen when anything happened in it during the period: started,
+  // written in or re-rated. It shows at its first moment in the period.
+  const fromDay = localDayKey(from);
+  for (const log of logs) {
+    const entries = log.entries.filter((e) => e.date >= fromDay);
+    const moments = [
+      ...(inPeriod(log.createdAt) ? [log.createdAt] : []),
+      ...log.ratings.filter((r) => inPeriod(r.at)).map((r) => r.at),
+      ...entries.map((e) => new Date(`${e.date}T12:00:00`).toISOString()),
+    ].sort();
+    if (!moments.length) continue;
+    const byDay = new Map<string, string[]>();
+    for (const e of entries) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e.text]);
+    const days = [...byDay].sort(([a], [b]) => a.localeCompare(b));
+    items.push({
+      kind: 'log',
+      at: moments[0],
+      log,
+      days: days.map(([date, texts]) => ({ date, texts })),
+    });
+  }
   return items.sort((a, b) => a.at.localeCompare(b.at));
 }
 
@@ -67,6 +98,7 @@ export function sessionCounts(items: SessionItem[]): SessionCounts {
     challenges: 0,
     circles: 0,
     experiments: 0,
+    logs: 0,
   };
   for (const i of items) {
     if (i.kind === 'entry') {
@@ -76,6 +108,7 @@ export function sessionCounts(items: SessionItem[]): SessionCounts {
       out.circles += i.circles.length;
     } else if (i.kind === 'challenge') out.challenges++;
     else if (i.kind === 'experiment') out.experiments++;
+    else if (i.kind === 'log') out.logs++;
     else out.circles++;
   }
   return out;

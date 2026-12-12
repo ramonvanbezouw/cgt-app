@@ -3,6 +3,7 @@
     "name": "Cogito"
   },
   "common": {
+    "missing": "This no longer exists. It may have been deleted.",
     "next": "Next",
     "back": "Back",
     "save": "Save",
@@ -87,7 +88,9 @@
         "placeholder": "For example: she thinks my work isn't good enough",
         "add": "Add thought",
         "belief": "How strongly do you believe this?",
-        "none": "No thoughts yet."
+        "none": "No thoughts yet.",
+        "confirmRemove": "Remove this thought from the record?",
+        "workKept": "What you did with it is kept and still shows under Thoughts."
       },
       "feelings": {
         "title": "Feelings",
@@ -114,13 +117,27 @@
     },
     "detail": {
       "confirmDelete": "Delete this record? This cannot be undone.",
+      "confirmDeleteWith": "Delete this record? This also deletes: {{list}}. This cannot be undone.",
+      "confirmKeeps": "{{list}} are kept, apart from this record.",
+      "confirmKeepsOne": "{{list}} is kept, apart from this record.",
+      "and": "and",
+      "count": {
+        "challengeOne": "1 challenge",
+        "challengeMany": "{{count}} challenges",
+        "arrowOne": "1 downward arrow",
+        "arrowMany": "{{count}} downward arrows",
+        "experimentOne": "1 experiment",
+        "experimentMany": "{{count}} experiments",
+        "circleOne": "1 circle",
+        "circleMany": "{{count}} circles",
+        "logOne": "1 log",
+        "logMany": "{{count}} logs"
+      },
       "complete": "Finish",
       "lockedScores": "The original scores are locked because you challenged a thought from this record.",
       "helpLine": "Strong feelings? Talk to someone you trust.",
       "helpLink": "Need help?",
-      "challenge": "Challenge",
-      "confirmDeleteWithChallenges": "Delete this record and its {{count}} challenged thought(s)? This cannot be undone.",
-      "confirmDeleteWithWork": "Delete this record, along with what you did with its thoughts (challenges, downward arrow)? This can't be undone."
+      "challenge": "Challenge"
     },
     "intro": {
       "title": "The thought record",
@@ -231,7 +248,9 @@
       "challenge": "+ Challenging thoughts",
       "experiment": "+ Experiments",
       "core": "+ Core beliefs"
-    }
+    },
+    "confirmRemoveTag": "Remove the label '{{tag}}' from the list?",
+    "tagKept": "Records and days that already use it keep it."
   },
   "update": {
     "ready": "New version available.",
@@ -458,7 +477,9 @@
       "p1": "When something is on your mind, it can feel as if everything weighs the same. The circle helps you sort it out.",
       "p2": "You write down what plays a part and put each thing in a ring: what you control, what you can influence, and what lies outside you.",
       "p3": "Then you can choose one or two steps. That's optional."
-    }
+    },
+    "confirmRemoveItem": "Delete this item from the circle?",
+    "stepGoesToo": "The step you wrote for it goes too."
   },
   "session": {
     "title": "Session overview",
@@ -489,7 +510,10 @@
     "countExperiments": "experiments",
     "countExperimentsOne": "experiment",
     "kindExperiment": "Behavioural experiment",
-    "predictionSure": "{{value}}% sure"
+    "predictionSure": "{{value}}% sure",
+    "kindLog": "Positive data log",
+    "countLogs": "logs kept",
+    "countLogsOne": "log kept"
   },
   "mood": {
     "title": "Mood diary",
@@ -716,5 +740,79 @@
     "draftBanner": "You haven't reached the core yet.",
     "confirmDelete": "Delete this downward arrow? This can't be undone.",
     "missing": "This downward arrow no longer exists."
+  },
+  "log": {
+    "title": "Log",
+    "since": "Log · since {{date}}",
+    "insteadOf": "Instead of:",
+    "start": "Start a log",
+    "open": "Open the log",
+    "stepOf": "Step {{step}} of {{total}}",
+    "link": {
+      "title": "Do you know this belief already?",
+      "hint": "The same belief often turns up under different thoughts. Does this belong with one you found before?",
+      "help": "A core belief often sits under very different thoughts. Pick an existing one to see together where that belief keeps turning up.",
+      "running": "Your running log: “{{belief}}”",
+      "foundUnder": "Found under “{{thought}}” · {{date}}",
+      "new": "No, this is a new one",
+      "note": "If you pick an existing one, this thought joins that log. You then see together where that belief keeps turning up."
+    },
+    "belief": {
+      "title": "What would you like to believe instead?",
+      "hint": "Not the opposite, but something you can already believe a little. It doesn't have to feel true yet.",
+      "help": "A new belief works best when it's realistic. “I am perfect” you won't believe; “I am okay in many ways” maybe a little already.",
+      "label": "New belief",
+      "examples": "How it sounds for others:",
+      "ex1": "I am good enough, even when I make mistakes",
+      "ex2": "I have things to offer",
+      "ex3": "I am as valuable as anyone else"
+    },
+    "rate": {
+      "title": "How much do you believe them now?",
+      "hint": "Go by feeling, not by what your head says. A low score for the new belief is very normal at the start.",
+      "hintAgain": "Go by feeling. It may go up and down or slip back for a while; that's part of it.",
+      "help": "Rate both beliefs from 0 to 100%. They don't need to add up to 100.",
+      "old": "Old belief",
+      "new": "New belief",
+      "earlier": "earlier {{value}}%",
+      "lastTime": "last time {{value}}%",
+      "after": "After this you can, if you like, now and then write down small things that fit your new belief. Every week or two you look again at how much you believe both.",
+      "closesRunning": "Your running log “{{belief}}” will be closed. You can always read it back.",
+      "begin": "Start the log",
+      "again": "Rate again"
+    },
+    "write": {
+      "title": "What did you notice today that fits this?",
+      "hint": "Small things count. Especially what you'd usually wave away with “yes, but…”.",
+      "placeholder": "Anything else?",
+      "label": "What you noticed, {{n}}",
+      "more": "Another one",
+      "enough": "One is enough. Found nothing today? That's fine too.",
+      "button": "Write something down"
+    },
+    "chart": {
+      "title": "How much you believe them",
+      "old": "Old",
+      "new": "New",
+      "label": "Belief in the old belief from {{oldFirst}}% to {{oldLast}}%, in the new one from {{newFirst}}% to {{newLast}}%."
+    },
+    "lastRated": "Last rated on {{date}}",
+    "written": "What you wrote down",
+    "nothingYet": "Nothing written down yet.",
+    "rerated": "Rated again: old {{old}}%, new {{new}}%",
+    "older": "Show earlier days",
+    "cameUp": "Came up with",
+    "earlierLogs": "Earlier logs",
+    "earlierLine": "{{from}} – {{to}} · old {{oldFirst}}% → {{oldLast}}%, new {{newFirst}}% → {{newLast}}%",
+    "close": "Close log",
+    "confirmClose": "Close this log? You can always read it back, but not add to it.",
+    "closed": "Closed on {{date}}. You can read it back.",
+    "confirmDelete": "Delete this log, with everything you wrote in it? This cannot be undone.",
+    "running": "running",
+    "closedShort": "closed",
+    "stepMeta": "Since {{date}} · {{state}}",
+    "newBelief": "New belief",
+    "arrowKept": "The log you started from it is kept.",
+    "helpLine": "Is this touching something? You don't have to do it alone."
   }
 }

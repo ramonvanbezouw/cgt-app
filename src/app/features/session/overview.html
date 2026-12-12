@@ -106,6 +106,12 @@
               ) | transloco
             }}
           </li>
+          @if (counts().logs) {
+            <li>
+              <b>{{ counts().logs }}</b>
+              {{ (counts().logs === 1 ? 'session.countLogsOne' : 'session.countLogs') | transloco }}
+            </li>
+          }
         </ul>
         @if (moodDays()) {
           <h3>{{ 'mood.title' | transloco }}</h3>
@@ -294,6 +300,47 @@
               <p class="text helpful">{{ x.lesson }}</p>
             } @else {
               <p class="muted">{{ 'experiment.awaiting' | transloco }}</p>
+            }
+          }
+
+          @case ('log') {
+            @let l = it.log;
+            <p class="muted small">
+              {{ 'session.kindLog' | transloco }} ·
+              {{ 'session.since' | transloco: { date: when(l.createdAt) } }}
+            </p>
+            <h2 class="screen-title" tabindex="-1">{{ l.newBelief }}</h2>
+            <p class="text">
+              <span class="muted">{{ 'log.insteadOf' | transloco }}</span> {{ l.oldBelief }}
+            </p>
+            <h3>{{ 'log.chart.title' | transloco }}</h3>
+            <app-log-chart [ratings]="l.ratings" />
+            @if (ratingsIn(l).length) {
+              <ul class="plain">
+                @for (r of ratingsIn(l); track r.at) {
+                  <li class="muted">
+                    {{ when(r.at) }} · {{ 'log.rerated' | transloco: { old: r.old, new: r.new } }}
+                  </li>
+                }
+              </ul>
+            }
+            <h3>{{ 'log.written' | transloco }}</h3>
+            @if (it.days.length) {
+              <ul class="plain">
+                @for (d of it.days; track d.date) {
+                  <li>
+                    <span class="muted small log-day">{{ day(d.date) }}</span>
+                    @for (t of d.texts; track $index) {
+                      <span class="log-text">{{ t }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">{{ 'log.nothingYet' | transloco }}</p>
+            }
+            @if (l.closedAt) {
+              <p class="muted small">{{ 'log.closed' | transloco: { date: when(l.closedAt) } }}</p>
             }
           }
 

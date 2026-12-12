@@ -1,0 +1,99 @@
+.eyebrow {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+.instead {
+  margin: 0.2rem 0 0;
+}
+.small-title {
+  font-size: 0.95rem;
+  margin: 0 0 0.5rem;
+}
+.rated {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.rated a {
+  /* On the page background the accent is too light for small text; ink + underline reads. */
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--acc);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.section-title {
+  font-size: 1.05rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.days,
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.days > li {
+  padding: 0.5rem 0;
+}
+.days > li + li {
+  border-top: 1px solid var(--line);
+}
+.date {
+  margin: 0 0 0.2rem;
+}
+.texts {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.texts li {
+  margin: 0.15rem 0;
+}
+.days p {
+  margin: 0.2rem 0 0;
+}
+.links li + li {
+  border-top: 1px solid var(--line);
+}
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.links a app-icon {
+  color: var(--soft);
+}
+.link-title {
+  display: block;
+}
+.actions {
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+.older {
+  margin-top: 0.75rem;
+}
+.help-line {
+  margin: 1.25rem 0 0;
+}
+.help-line a {
+  /* Small text on the page background: ink + underline keeps enough contrast. */
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--acc);
+}

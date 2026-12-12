@@ -81,7 +81,9 @@
             @if (c.trail.emotionsLatest; as em) {
               <app-mini-petal [scores]="em" [size]="52" />
             } @else {
-              <span class="no-petal" aria-hidden="true"><app-icon name="experiment" /></span>
+              <span class="no-petal" aria-hidden="true"
+                ><app-icon [name]="onlyArrows(c.trail) ? 'arrow' : 'experiment'"
+              /></span>
             }
             <div class="text">
               <a class="stretch" [routerLink]="link(c.trail)">
@@ -91,7 +93,12 @@
                   <span class="visually-hidden">, {{ 'thoughts.hasCircle' | transloco }}</span>
                 }
               </a>
-              <p class="soft">{{ beliefLine(c.trail) }} · {{ span(c.trail) }}</p>
+              <p class="soft">
+                @if (!onlyArrows(c.trail)) {
+                  {{ beliefLine(c.trail) }} ·
+                }
+                {{ span(c.trail) }}
+              </p>
               <p class="soft step-icons">
                 @for (s of stepsOf(c.trail); track s; let last = $last) {
                   <app-icon [name]="s" [class.faded]="!c.trail.done[s]" />

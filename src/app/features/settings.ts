@@ -64,7 +64,7 @@ export class SettingsPage {
     { v: 'record', icons: ['fiveG'] },
     { v: 'challenge', icons: ['fiveG', 'challenge'] },
     { v: 'experiment', icons: ['fiveG', 'challenge', 'experiment'] },
-    { v: 'core', icons: ['fiveG', 'challenge', 'experiment', 'arrow'] },
+    { v: 'core', icons: ['fiveG', 'challenge', 'experiment', 'arrow', 'log'] },
   ];
   protected readonly vault = inject(VaultService);
   protected readonly store = inject(EntriesStore);
@@ -188,8 +188,17 @@ export class SettingsPage {
   protected renameTag(from: string, to: string, kind: LabelKind): Promise<void> {
     return this.store.renameTag(from, to, kind);
   }
-  protected removeTag(tag: string, kind: LabelKind): Promise<void> {
-    return this.store.removeTag(tag, kind);
+  /** Asks first; says records keep the label only when some actually use it. */
+  protected async removeTag(tag: string, kind: LabelKind): Promise<void> {
+    const field = kind === 'situation' ? 'situationTags' : 'behaviourTags';
+    const used =
+      this.store.entries().some((e) => e[field].includes(tag)) ||
+      (kind === 'situation' && this.store.moods().some((m) => tag in m.areas));
+    const message =
+      this.i18n.translate('settings.confirmRemoveTag', { tag }) +
+      (used ? ' ' + this.t('settings.tagKept') : '');
+    if (!(await this.confirm().ask(message, this.t('common.remove'), true))) return;
+    await this.store.removeTag(tag, kind);
   }
 
   protected async exportBackup(): Promise<void> {

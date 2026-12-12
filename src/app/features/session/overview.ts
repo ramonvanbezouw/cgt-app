@@ -2,14 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { Circle, EMOTIONS, RINGS, Ring } from '../../core/models';
+import { Circle, EMOTIONS, PositiveLog, RINGS, Ring } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { CircleRings, countByRing, MiniRings } from '../../shared/circle-rings';
 import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
+import { LogChart } from '../../shared/log-chart';
 import { MoodChart } from '../../shared/mood-chart';
 import { PetalChart } from '../../shared/petal-chart';
-import { formatDateTime, localDayKey } from '../dates';
+import { formatDateTime, formatDay, localDayKey } from '../dates';
 import { daysBack, sessionCounts, sessionItems } from './items';
 
 /**
@@ -27,6 +28,7 @@ import { daysBack, sessionCounts, sessionItems } from './items';
     CircleRings,
     MiniRings,
     MoodChart,
+    LogChart,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './overview.html',
@@ -60,6 +62,7 @@ export class SessionOverview {
       this.store.circles(),
       this.from(),
       this.store.experiments(),
+      this.store.logs(),
     ),
   );
   protected readonly counts = computed(() => sessionCounts(this.items()));
@@ -94,6 +97,16 @@ export class SessionOverview {
   protected go(i: number | null): void {
     this.index.set(i);
     setTimeout(() => document.querySelector<HTMLElement>('main h1, main h2.screen-title')?.focus());
+  }
+
+  protected day(date: string): string {
+    return formatDay(`${date}T12:00:00`, this.settings.language());
+  }
+
+  /** Re-ratings of a log made in the period (the start rating counts when it started then). */
+  protected ratingsIn(l: PositiveLog) {
+    const start = this.from().toISOString();
+    return l.ratings.filter((r) => r.at >= start);
   }
 
   protected when(iso: string): string {
