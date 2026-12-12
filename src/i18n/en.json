@@ -234,7 +234,7 @@
     "wipeConfirm": "All records and settings on this device will be permanently deleted. Are you sure?",
     "about": "About Cogito",
     "disclaimer": "This app supports your exercises, but does not replace treatment.",
-    "version": "Version {{version}}",
+    "version": "Version {{version}} ({{build}})",
     "checkUpdates": "Check for updates",
     "checking": "Checking…",
     "upToDate": "You have the latest version.",

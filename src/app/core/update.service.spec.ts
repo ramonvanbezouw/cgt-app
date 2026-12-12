@@ -37,8 +37,10 @@ describe('UpdateService.check', () => {
     expect(await s.check()).toBe('failed');
   });
 
-  it('shows dev as version in local builds', () => {
-    expect(setup({ isEnabled: false }).version).toBe('dev');
+  it('shows the package version, and dev as build in local builds', () => {
+    const s = setup({ isEnabled: false });
+    expect(s.version).toMatch(/^0\.\d+\.\d+$/);
+    expect(s.build).toBe('dev');
   });
 
   it('does not go online again once a version is ready', async () => {

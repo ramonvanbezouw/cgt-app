@@ -234,7 +234,7 @@
     "wipeConfirm": "Alle schema's en instellingen op dit apparaat worden definitief gewist. Weet je het zeker?",
     "about": "Over Cogito",
     "disclaimer": "Deze app ondersteunt je oefeningen, maar vervangt geen behandeling.",
-    "version": "Versie {{version}}",
+    "version": "Versie {{version}} ({{build}})",
     "checkUpdates": "Zoeken naar updates",
     "checking": "Bezig met zoeken…",
     "upToDate": "Je hebt de nieuwste versie.",

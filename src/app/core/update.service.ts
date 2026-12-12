@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
+import { version as APP_VERSION } from '../../../package.json';
 import { UPDATED_FLAG } from './storage/vault.service';
 
 /** Set at build time with `ng build --define`; absent in local and test builds. */
@@ -17,7 +18,10 @@ export class UpdateService {
   private readonly sw = inject(SwUpdate);
   readonly available = signal(false);
   readonly lastCheck = signal<UpdateCheck | null>(null);
-  readonly version = typeof BUILD_ID === 'string' && BUILD_ID ? BUILD_ID : 'dev';
+  /** Semantic version from package.json, e.g. 0.1.0. */
+  readonly version = APP_VERSION;
+  /** Date and commit of the deployed build, or dev for local builds. */
+  readonly build = typeof BUILD_ID === 'string' && BUILD_ID ? BUILD_ID : 'dev';
 
   start(): void {
     if (!this.sw.isEnabled) return;

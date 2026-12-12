@@ -317,7 +317,9 @@
       <app-icon name="info" />{{ 'settings.about' | transloco }}
     </h2>
     <p class="small muted">{{ 'settings.disclaimer' | transloco }}</p>
-    <p class="small muted">{{ 'settings.version' | transloco: { version: update.version } }}</p>
+    <p class="small muted">
+      {{ 'settings.version' | transloco: { version: update.version, build: update.build } }}
+    </p>
     <div class="row" style="flex-wrap: wrap">
       @if (update.available()) {
         <button type="button" class="btn primary" (click)="update.apply()">
