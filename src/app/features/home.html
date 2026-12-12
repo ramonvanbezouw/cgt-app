@@ -20,13 +20,6 @@
   }
   <app-install-hint />
 
-  <a routerLink="/mood" class="btn block mood-btn">
-    <app-icon name="mood" />{{ 'home.moodToday' | transloco }}
-    @if (todayMood(); as m) {
-      <span class="muted">· {{ m.score }}/10</span>
-    }
-  </a>
-
   @if (openLog(); as l) {
     <section class="card log-card" aria-labelledby="log-card-title">
       <p class="muted small pinned-label" id="log-card-title">
@@ -115,6 +108,13 @@
       <p class="small muted legend">{{ 'home.legendMood' | transloco }}</p>
     }
   </section>
+
+  <a routerLink="/mood" class="btn block mood-btn">
+    <app-icon name="mood" />{{ 'home.moodToday' | transloco }}
+    @if (todayMood(); as m) {
+      <span class="muted">· {{ m.score }}/10</span>
+    }
+  </a>
 
   @if (next(); as n) {
     <section aria-labelledby="next-title">
