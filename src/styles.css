@@ -18,12 +18,14 @@
   --today: #eef3f2;
   --danger: #a33a2a;
 
-  /* Emotion colours: colour-blind checked, and always paired with a shape. */
-  --emo-ashamed: #c27ba0;
-  --emo-afraid: #e0a21a;
-  --emo-sad: #1f5e99;
-  --emo-angry: #9e3a12;
-  --emo-happy: #7cc4e4;
+  /* Emotion colours follow common associations (ashamed rose, afraid violet, sad blue, angry red,
+     happy gold) at similar strength, so no feeling looks better or worse. Colour-blind checked:
+     afraid stays duller than sad so violet and blue stay apart. Always paired with a shape. */
+  --emo-ashamed: #d9789a;
+  --emo-afraid: #6e5a8a;
+  --emo-sad: #2f6dc4;
+  --emo-angry: #c2463a;
+  --emo-happy: #d9a21e;
 }
 
 [data-theme='dark'] {
@@ -40,11 +42,11 @@
   --today: #222b2d;
   --danger: #ef8b78;
 
-  --emo-ashamed: #d99cbf;
-  --emo-afraid: #f0b848;
-  --emo-sad: #5e9ad6;
-  --emo-angry: #e0703f;
-  --emo-happy: #a9ddf2;
+  --emo-ashamed: #e79ab0;
+  --emo-afraid: #9580be;
+  --emo-sad: #74aeea;
+  --emo-angry: #e46a5a;
+  --emo-happy: #e3be58;
 }
 
 /* ---------- Base ---------- */
