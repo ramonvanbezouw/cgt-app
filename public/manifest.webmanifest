@@ -1,8 +1,10 @@
 {
+  "id": "/cgt-app/",
   "name": "Cogito",
   "short_name": "Cogito",
   "description": "Cogito",
   "display": "standalone",
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "scope": "./",
   "start_url": "./",
   "background_color": "#F4F5F2",
