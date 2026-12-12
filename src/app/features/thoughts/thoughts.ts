@@ -61,14 +61,14 @@ export class ThoughtsPage {
     ...this.store
       .challenges()
       .filter((c) => c.incomplete)
-      .map((c) => ({ key: c.id, text: c.thoughtText, link: ['/challenge', c.id, 'continue'] })),
+      .map((c) => ({ key: c.id, text: c.thoughtText, link: ['/challenge', c.id] })),
     ...this.store
       .experiments()
       .filter((x) => x.stage === 'draft')
       .map((x) => ({
         key: x.id,
         text: x.thought || '…',
-        link: ['/challenge/experiment', x.id, 'plan'],
+        link: ['/challenge/experiment', x.id],
       })),
   ]);
 

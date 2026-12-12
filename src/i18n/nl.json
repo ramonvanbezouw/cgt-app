@@ -88,7 +88,9 @@
         "placeholder": "Bijvoorbeeld: ze vindt mijn werk niet goed genoeg",
         "add": "Gedachte toevoegen",
         "belief": "Hoe sterk geloof je dit?",
-        "none": "Nog geen gedachten."
+        "none": "Nog geen gedachten.",
+        "confirmRemove": "Deze gedachte weghalen uit het schema?",
+        "workKept": "Wat je ermee deed blijft bewaard en staat nog bij Gedachten."
       },
       "feelings": {
         "title": "Gevoelens",
@@ -115,13 +117,25 @@
     },
     "detail": {
       "confirmDelete": "Dit schema verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "confirmDeleteWith": "Dit schema verwijderen? Dan verdwijnt ook: {{list}}. Dit kan niet ongedaan worden gemaakt.",
+      "confirmKeeps": "{{list}} blijven bewaard, los van dit schema.",
+      "confirmKeepsOne": "{{list}} blijft bewaard, los van dit schema.",
+      "and": "en",
+      "count": {
+        "challengeOne": "1 uitdaging",
+        "challengeMany": "{{count}} uitdagingen",
+        "arrowOne": "1 pijltjestechniek",
+        "arrowMany": "{{count}} pijltjestechnieken",
+        "experimentOne": "1 experiment",
+        "experimentMany": "{{count}} experimenten",
+        "circleOne": "1 cirkel",
+        "circleMany": "{{count}} cirkels"
+      },
       "complete": "Afmaken",
       "lockedScores": "De oorspronkelijke scores staan vast omdat je een gedachte uit dit schema hebt uitgedaagd.",
       "helpLine": "Sterke gevoelens? Praat met iemand die je vertrouwt.",
       "helpLink": "Hulp nodig?",
-      "challenge": "Uitdagen",
-      "confirmDeleteWithChallenges": "Dit schema en de {{count}} uitgedaagde gedachte(n) verwijderen? Dit kan niet ongedaan worden.",
-      "confirmDeleteWithWork": "Dit schema verwijderen, samen met wat je met de gedachten deed (uitdagen, pijltjestechniek)? Dit kan niet ongedaan worden."
+      "challenge": "Uitdagen"
     },
     "intro": {
       "title": "Het 5G-schema",
@@ -232,7 +246,9 @@
       "challenge": "+ Gedachten uitdagen",
       "experiment": "+ Experimenten",
       "core": "+ Kernovertuigingen"
-    }
+    },
+    "confirmRemoveTag": "Het label '{{tag}}' weghalen uit de lijst?",
+    "tagKept": "Schema's en dagen die het al gebruiken houden het."
   },
   "update": {
     "ready": "Nieuwe versie beschikbaar.",
@@ -459,7 +475,9 @@
       "p1": "Als iets je bezighoudt, kan het voelen alsof alles even zwaar weegt. De cirkel helpt je dat te ordenen.",
       "p2": "Je schrijft op wat er meespeelt en zet elk ding in een ring: wat je zelf in de hand hebt, waar je invloed op hebt, en wat buiten jou ligt.",
       "p3": "Daarna kun je één of twee stappen kiezen. Dat is optioneel."
-    }
+    },
+    "confirmRemoveItem": "Dit punt uit de cirkel verwijderen?",
+    "stepGoesToo": "De stap die je erbij schreef verdwijnt ook."
   },
   "session": {
     "title": "Sessie-overzicht",

@@ -838,6 +838,26 @@ test('work on a removed thought or a deleted record stays findable after a resto
   await expect(page.getByRole('link', { name: 'Challenge this thought' })).toHaveCount(0);
   await expectAccessible(page);
 
+  // Deleting the record names exactly what goes along (the arrow) and what stays.
+  await page.goto('./#/5g/e1');
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(
+    page.getByText(
+      'Delete this record? This also deletes: 1 downward arrow. This cannot be undone. 1 experiment is kept, apart from this record.',
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  // Removing a label in use asks first, and says records keep it.
+  await page.goto('./#/settings');
+  await page.getByRole('button', { name: 'Remove: work' }).click();
+  await expect(
+    page.getByText(
+      "Remove the label 'work' from the list? Records and days that already use it keep it.",
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
   // An old link to something that is gone says so instead of showing an empty page.
   await page.goto('./#/5g/gone');
   await expect(page.getByText('This no longer exists.')).toBeVisible();

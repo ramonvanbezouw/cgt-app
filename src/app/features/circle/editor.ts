@@ -11,11 +11,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { Circle, CircleItem, RINGS, Ring, newId } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { CircleRings } from '../../shared/circle-rings';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
@@ -32,7 +33,7 @@ export function circleHasContent(c: Circle): boolean {
  */
 @Component({
   selector: 'app-circle-editor',
-  imports: [TranslocoPipe, Icon, HelpToggle, ToolIntro, CircleRings],
+  imports: [TranslocoPipe, Icon, HelpToggle, ToolIntro, CircleRings, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor.html',
   styleUrl: './editor.css',
@@ -43,6 +44,8 @@ export class CircleEditor {
   private readonly settings = inject(SettingsService);
   private readonly moveDialog = viewChild<ElementRef<HTMLDialogElement>>('moveDialog');
   private readonly itemInput = viewChild<ElementRef<HTMLInputElement>>('itemInput');
+  private readonly confirm = viewChild.required(ConfirmDialog);
+  private readonly i18n = inject(TranslocoService);
 
   /** Starting from a 5G entry. */
   readonly entryId = input<string>();
@@ -125,10 +128,15 @@ export class CircleEditor {
     this.moving.set({ ...item, ring });
   }
 
-  protected removeMoving(): void {
+  /** Asks first; mentions the step that goes with the item only when there is one. */
+  protected async removeMoving(): Promise<void> {
     const item = this.moving();
     const c = this.circle();
     if (!item || !c) return;
+    const t = (k: string) => this.i18n.translate(k);
+    const hasStep = c.steps.some((s) => s.itemId === item.id && s.text.trim());
+    const message = t('circle.confirmRemoveItem') + (hasStep ? ' ' + t('circle.stepGoesToo') : '');
+    if (!(await this.confirm().ask(message, t('common.delete'), true))) return;
     this.patch({
       items: c.items.filter((i) => i.id !== item.id),
       steps: c.steps.filter((s) => s.itemId !== item.id),

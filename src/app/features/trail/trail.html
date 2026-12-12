@@ -77,13 +77,9 @@
               <app-icon name="challenge" />
               <div class="titles">
                 <h2 id="t-challenge">
-                  <a
-                    class="stretch"
-                    [routerLink]="
-                      c.incomplete ? ['/challenge', c.id, 'continue'] : ['/challenge', c.id]
-                    "
-                    >{{ 'trail.steps.challenge' | transloco }}</a
-                  >
+                  <a class="stretch" [routerLink]="['/challenge', c.id]">{{
+                    'trail.steps.challenge' | transloco
+                  }}</a>
                 </h2>
                 <p class="meta">
                   {{ day(c.createdAt) }}
@@ -142,13 +138,9 @@
               <app-icon name="arrow" />
               <div class="titles">
                 <h2 [id]="'t-a-' + a.id">
-                  @if (a.incomplete) {
-                    {{ 'trail.steps.arrow' | transloco }}
-                  } @else {
-                    <a class="stretch" [routerLink]="['/arrow', a.id]">{{
-                      'trail.steps.arrow' | transloco
-                    }}</a>
-                  }
+                  <a class="stretch" [routerLink]="['/arrow', a.id]">{{
+                    'trail.steps.arrow' | transloco
+                  }}</a>
                 </h2>
                 <p class="meta">
                   {{ day(a.doneAt ?? a.createdAt) }} ·
@@ -194,15 +186,9 @@
               <app-icon name="experiment" />
               <div class="titles">
                 <h2 [id]="'t-x-' + x.id">
-                  <a
-                    class="stretch"
-                    [routerLink]="
-                      x.stage === 'draft'
-                        ? ['/challenge/experiment', x.id, 'plan']
-                        : ['/challenge/experiment', x.id]
-                    "
-                    >{{ 'trail.steps.experiment' | transloco }}</a
-                  >
+                  <a class="stretch" [routerLink]="['/challenge/experiment', x.id]">{{
+                    'trail.steps.experiment' | transloco
+                  }}</a>
                 </h2>
                 <p class="meta">
                   {{ day(x.createdAt) }}

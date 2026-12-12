@@ -88,7 +88,9 @@
         "placeholder": "For example: she thinks my work isn't good enough",
         "add": "Add thought",
         "belief": "How strongly do you believe this?",
-        "none": "No thoughts yet."
+        "none": "No thoughts yet.",
+        "confirmRemove": "Remove this thought from the record?",
+        "workKept": "What you did with it is kept and still shows under Thoughts."
       },
       "feelings": {
         "title": "Feelings",
@@ -115,13 +117,25 @@
     },
     "detail": {
       "confirmDelete": "Delete this record? This cannot be undone.",
+      "confirmDeleteWith": "Delete this record? This also deletes: {{list}}. This cannot be undone.",
+      "confirmKeeps": "{{list}} are kept, apart from this record.",
+      "confirmKeepsOne": "{{list}} is kept, apart from this record.",
+      "and": "and",
+      "count": {
+        "challengeOne": "1 challenge",
+        "challengeMany": "{{count}} challenges",
+        "arrowOne": "1 downward arrow",
+        "arrowMany": "{{count}} downward arrows",
+        "experimentOne": "1 experiment",
+        "experimentMany": "{{count}} experiments",
+        "circleOne": "1 circle",
+        "circleMany": "{{count}} circles"
+      },
       "complete": "Finish",
       "lockedScores": "The original scores are locked because you challenged a thought from this record.",
       "helpLine": "Strong feelings? Talk to someone you trust.",
       "helpLink": "Need help?",
-      "challenge": "Challenge",
-      "confirmDeleteWithChallenges": "Delete this record and its {{count}} challenged thought(s)? This cannot be undone.",
-      "confirmDeleteWithWork": "Delete this record, along with what you did with its thoughts (challenges, downward arrow)? This can't be undone."
+      "challenge": "Challenge"
     },
     "intro": {
       "title": "The thought record",
@@ -232,7 +246,9 @@
       "challenge": "+ Challenging thoughts",
       "experiment": "+ Experiments",
       "core": "+ Core beliefs"
-    }
+    },
+    "confirmRemoveTag": "Remove the label '{{tag}}' from the list?",
+    "tagKept": "Records and days that already use it keep it."
   },
   "update": {
     "ready": "New version available.",
@@ -459,7 +475,9 @@
       "p1": "When something is on your mind, it can feel as if everything weighs the same. The circle helps you sort it out.",
       "p2": "You write down what plays a part and put each thing in a ring: what you control, what you can influence, and what lies outside you.",
       "p3": "Then you can choose one or two steps. That's optional."
-    }
+    },
+    "confirmRemoveItem": "Delete this item from the circle?",
+    "stepGoesToo": "The step you wrote for it goes too."
   },
   "session": {
     "title": "Session overview",

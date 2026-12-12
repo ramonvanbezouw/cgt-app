@@ -16,10 +16,7 @@ import { Icon } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (c of circles(); track c.id) {
-      <a
-        class="row-link"
-        [routerLink]="c.incomplete ? ['/circle', c.id, 'edit'] : ['/circle', c.id]"
-      >
+      <a class="row-link" [routerLink]="['/circle', c.id]">
         <app-mini-rings [size]="40" [items]="c.items" />
         <span class="text">
           <span class="name">{{ 'circle.title' | transloco }}</span>
