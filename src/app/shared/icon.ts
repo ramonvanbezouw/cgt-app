@@ -32,7 +32,7 @@ import {
   MapPin,
   Milestone,
   Palette,
-  BellRing,
+  Bell,
   Footprints,
   ShieldCheck,
   Pencil,
@@ -94,7 +94,7 @@ const ICONS: Record<string, IconNode> = {
   steps: Milestone,
   situation: MapPin,
   behaviour: Footprints,
-  reminder: BellRing,
+  reminder: Bell,
   privacy: ShieldCheck,
 };
 
