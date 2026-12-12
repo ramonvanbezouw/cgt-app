@@ -22,6 +22,7 @@ import { Icon } from './icon';
     </button>
     <dialog #sheet [attr.aria-labelledby]="id" (click)="backdrop($event, sheet)">
       <div class="sheet">
+        <div class="head">
         <div class="top">
           <span class="grip" aria-hidden="true"></span>
         </div>
@@ -37,6 +38,7 @@ import { Icon } from './icon';
           >
             <app-icon name="close" />
           </button>
+        </div>
         </div>
         @for (part of parts; track part) {
           <section>
@@ -63,6 +65,10 @@ import { Icon } from './icon';
       background: var(--card);
       color: var(--ink);
     }
+    dialog {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     dialog::backdrop {
       background: rgb(0 0 0 / 0.4);
     }
@@ -78,6 +84,16 @@ import { Icon } from './icon';
       height: 4px;
       border-radius: 2px;
       background: var(--line);
+    }
+    /* Title and close stay in view while a long text scrolls underneath. */
+    .head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--card);
+      margin: -0.5rem -1.25rem 0;
+      padding: 0.5rem 1.25rem 0.25rem;
+      border-bottom: 1px solid transparent;
     }
     .title-row {
       display: flex;
