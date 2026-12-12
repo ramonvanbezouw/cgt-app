@@ -705,6 +705,8 @@
     "search": "Search your thoughts and records",
     "noThought": "No thought",
     "looseExperiment": "An experiment without a record",
+    "hasArrow": "has a downward arrow",
+    "arrowOpen": "downward arrow not finished",
     "hasCircle": "has a circle of influence"
   },
   "draftBanner": {

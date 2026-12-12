@@ -10,16 +10,10 @@ import {
 
 export type TrailStep = 'fiveG' | 'challenge' | 'arrow' | 'experiment' | 'outcome';
 /**
- * The step row on a card: the chain that tests the thought itself, then the downward arrow as a
- * side branch (it goes down to a core belief; it is no stage before the experiment).
+ * The step row on a card: the chain that tests the thought itself. The downward arrow is no stage
+ * in it (it goes down to a core belief), so cards show it as a mark, like the circle.
  */
-export const TRAIL_STEPS: readonly TrailStep[] = [
-  'fiveG',
-  'challenge',
-  'experiment',
-  'outcome',
-  'arrow',
-];
+export const TRAIL_STEPS: readonly TrailStep[] = ['fiveG', 'challenge', 'experiment', 'outcome'];
 
 /**
  * The path one thought took: the record it came from, its challenge, and every experiment that
@@ -221,25 +215,17 @@ export function nextStep(t: Trail, tools: Tools = ALL_TOOLS): TrailStep | null {
 export interface Tools {
   challenge: boolean;
   experiment: boolean;
-  /** Core beliefs: the downward arrow. */
-  core: boolean;
 }
-export const ALL_TOOLS: Tools = { challenge: true, experiment: true, core: true };
+export const ALL_TOOLS: Tools = { challenge: true, experiment: true };
 
 /**
  * Steps to show in a trail's step row: a switched-off tool drops out, unless this trail already
  * holds work from it.
  */
 export function visibleSteps(t: Trail, tools: Tools): TrailStep[] {
-  const on: Record<TrailStep, boolean> = {
-    fiveG: true,
-    challenge: tools.challenge,
-    // An arrow already started stays visible, even when core beliefs were switched off later.
-    arrow: tools.core || t.arrows.length > 0,
-    experiment: tools.experiment,
-    outcome: tools.experiment,
-  };
-  return TRAIL_STEPS.filter((s) => t.done[s] || on[s]);
+  return TRAIL_STEPS.filter(
+    (s) => t.done[s] || s === 'fiveG' || (s === 'challenge' ? tools.challenge : tools.experiment),
+  );
 }
 
 /**

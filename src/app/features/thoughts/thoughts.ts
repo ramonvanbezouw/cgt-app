@@ -114,6 +114,12 @@ export class ThoughtsPage {
     return !!e && this.circleEntryIds().has(e.id);
   }
 
+  /** The thought's downward arrow, as a mark: 'done' once one is finished, 'open' while started. */
+  protected arrowOf(c: Card): 'done' | 'open' | null {
+    if (c.kind !== 'trail' || !c.trail.arrows.length) return null;
+    return c.trail.done.arrow ? 'done' : 'open';
+  }
+
   protected link(t: Trail): string[] {
     return trailLink(t);
   }

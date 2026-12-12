@@ -7,6 +7,7 @@ import {
   trailForThought,
   trailLink,
   visibleSteps,
+  ALL_TOOLS,
 } from './trail-model';
 
 const scores = { ashamed: 0, afraid: 8, sad: 0, angry: 0, happy: 0 };
@@ -176,7 +177,7 @@ describe('trails', () => {
   });
 
   it('offers no step of a switched-off tool, but keeps work already done visible', () => {
-    const off = { challenge: true, experiment: false, core: false };
+    const off = { challenge: true, experiment: false };
     const t = buildTrail({ entry, challenge, experiments: [] });
     expect(nextStep(t, off)).toBeNull();
     expect(visibleSteps(t, off)).toEqual(['fiveG', 'challenge']);
@@ -312,31 +313,15 @@ describe('trails with a missing link', () => {
   });
 });
 
-describe('the downward arrow step', () => {
-  const on = { challenge: true, experiment: true, core: true };
-  const off = { challenge: true, experiment: true, core: false };
-
-  it('comes last, apart from the chain, and counts only a finished arrow as done', () => {
+describe('the downward arrow', () => {
+  it('counts only a finished arrow as done, and is no step in the card row', () => {
     const t = buildTrail({ entry, challenge, experiments: [] });
-    expect(visibleSteps(t, on)).toEqual(['fiveG', 'challenge', 'experiment', 'outcome', 'arrow']);
+    expect(visibleSteps(t, ALL_TOOLS)).toEqual(['fiveG', 'challenge', 'experiment', 'outcome']);
     expect(t.done.arrow).toBe(false);
-    const started = buildTrail({
-      entry,
-      experiments: [],
-      arrows: [arrow('a1', { incomplete: true, doneAt: null })],
-    });
-    expect(started.done.arrow).toBe(false);
-    const finished = buildTrail({ entry, experiments: [], arrows: [arrow('a1', {})] });
-    expect(finished.done.arrow).toBe(true);
-  });
-
-  it('drops out when core beliefs are off, unless the thought already has an arrow', () => {
-    expect(visibleSteps(buildTrail({ entry, experiments: [] }), off)).not.toContain('arrow');
-    const started = buildTrail({
-      entry,
-      experiments: [],
-      arrows: [arrow('a1', { incomplete: true })],
-    });
-    expect(visibleSteps(started, off)).toContain('arrow');
+    const open = arrow('a1', { incomplete: true, doneAt: null });
+    expect(buildTrail({ entry, experiments: [], arrows: [open] }).done.arrow).toBe(false);
+    const done = buildTrail({ entry, experiments: [], arrows: [arrow('a1', {})] });
+    expect(done.done.arrow).toBe(true);
+    expect(visibleSteps(done, ALL_TOOLS)).not.toContain('arrow');
   });
 });
