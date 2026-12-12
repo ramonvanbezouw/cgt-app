@@ -219,6 +219,12 @@
         {{ 'settings.noBackup' | transloco }}
       }
     </p>
+    @if (store.unreadable().length; as n) {
+      <p class="notice small warn">
+        {{ 'data.unreadable' | transloco: { count: n } }}
+        {{ 'data.notInBackup' | transloco }}
+      </p>
+    }
     <div class="row">
       <button type="button" class="btn primary" (click)="exportBackup()">
         <app-icon name="backup" />{{ 'settings.export' | transloco }}
@@ -261,9 +267,6 @@
           {{ 'settings.importUndo' | transloco }}
         </button>
       </div>
-    }
-    @if (store.unreadable().length; as n) {
-      <p class="notice small warn">{{ 'data.unreadable' | transloco: { count: n } }}</p>
     }
   </section>
 

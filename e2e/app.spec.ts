@@ -991,3 +991,31 @@ test('starts a positive data log from a core belief, writes in it and closes it'
   await expect(page.getByText(/The log you started from it is kept\./)).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
 });
+
+test('the backup card says when unreadable items are left out of a backup', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByText('They are not in a backup.')).toHaveCount(0);
+  // A damaged record, as an older or broken copy could leave behind.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('cogito');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('records', 'readwrite');
+          tx.objectStore('records').put({ id: 'broken' }, 'entry:broken');
+          tx.oncomplete = () => {
+            req.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const notice = page.getByText('They are not in a backup.');
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('1 item(s) skipped');
+  await expectAccessible(page);
+});
