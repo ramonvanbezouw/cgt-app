@@ -1,12 +1,19 @@
 {
+  "id": "/cgt-app/",
   "name": "Cogito",
   "short_name": "Cogito",
   "description": "Cogito",
   "display": "standalone",
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "scope": "./",
   "start_url": "./",
-  "background_color": "#F4F5F2",
+  "background_color": "#14181A",
   "theme_color": "#14181A",
+  "screenshots": [
+    { "src": "screenshots/overzicht.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Overzicht" },
+    { "src": "screenshots/gedachten.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Gedachten" },
+    { "src": "screenshots/spoor.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Spoor van een gedachte" }
+  ],
   "icons": [
     { "src": "icons/icon-72x72.png", "sizes": "72x72", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-96x96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
