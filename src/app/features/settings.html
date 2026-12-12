@@ -128,7 +128,7 @@
           {{ (vault.hasPin() ? 'settings.changePin' : 'settings.setPin') | transloco }}
         </button>
         @if (vault.hasPin()) {
-          <button type="button" class="btn ghost" [disabled]="busy()" (click)="removePin()">
+          <button type="button" class="btn" [disabled]="busy()" (click)="removePin()">
             {{ 'settings.removePin' | transloco }}
           </button>
         }
