@@ -14,11 +14,12 @@ import { BeliefBars } from '../../shared/belief-bars';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { formatDateTime } from '../dates';
+import { ToolInfo } from '../../shared/tool-info';
 
 /** One experiment: the plan, and once filled in, the outcome and the belief before and after. */
 @Component({
   selector: 'app-experiment-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, BeliefBars, ConfirmDialog],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, BeliefBars, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `

@@ -149,6 +149,11 @@ a {
   flex: 1;
   margin: 0;
 }
+/* Pushes what follows (such as the tool's info button) to the right edge. */
+.page-head .grow {
+  flex: 1;
+  min-width: 0;
+}
 
 .card {
   background: var(--card);

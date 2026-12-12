@@ -11,6 +11,7 @@ import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
 import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model';
+import { ToolInfo } from '../../shared/tool-info';
 import { TrailsService } from './trails.service';
 
 /**
@@ -20,7 +21,16 @@ import { TrailsService } from './trails.service';
  */
 @Component({
   selector: 'app-trail',
-  imports: [RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, CircleLinks, BeliefLine],
+  imports: [
+    ToolInfo,
+    RouterLink,
+    TranslocoPipe,
+    LowerCasePipe,
+    Icon,
+    MiniPetal,
+    CircleLinks,
+    BeliefLine,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trail.html',
   styles: `

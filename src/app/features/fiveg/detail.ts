@@ -18,10 +18,20 @@ import { Icon } from '../../shared/icon';
 import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime } from '../dates';
 import { deleteMessage } from './delete-message';
+import { ToolInfo } from '../../shared/tool-info';
 
 @Component({
   selector: 'app-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, PetalChart, EmotionShape, ConfirmDialog, CircleLinks],
+  imports: [
+    ToolInfo,
+    RouterLink,
+    TranslocoPipe,
+    Icon,
+    PetalChart,
+    EmotionShape,
+    ConfirmDialog,
+    CircleLinks,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `

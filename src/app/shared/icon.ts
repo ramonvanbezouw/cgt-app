@@ -18,6 +18,7 @@ import {
   ChevronRight,
   CircleHelp,
   Eye,
+  Info,
   FlaskConical,
   HardDriveDownload,
   HardDriveUpload,
@@ -80,6 +81,7 @@ const ICONS: Record<string, IconNode> = {
   close: X,
   share: Share,
   help: CircleHelp,
+  info: Info,
   search: Search,
   list: List,
 };

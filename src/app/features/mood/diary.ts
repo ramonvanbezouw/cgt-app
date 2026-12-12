@@ -17,11 +17,12 @@ import { MoodChart } from '../../shared/mood-chart';
 import { MoodEditor } from '../../shared/mood-editor';
 import { localDayKey } from '../dates';
 import { daysBack } from '../session/items';
+import { ToolInfo } from '../../shared/tool-info';
 
 /** Stemmingsdagboek: score a day, see the line over time, and the days you scored. */
 @Component({
   selector: 'app-mood-diary',
-  imports: [RouterLink, TranslocoPipe, Icon, MoodChart, MoodEditor, ConfirmDialog],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, MoodChart, MoodEditor, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './diary.html',
   styles: `

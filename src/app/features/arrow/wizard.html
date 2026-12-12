@@ -15,11 +15,12 @@
       >
         <app-icon name="close" />
       </button>
-      <span class="muted small">{{
+      <span class="muted small grow">{{
         step() === 'core'
           ? ('arrow.core.step' | transloco)
           : ('arrow.layer' | transloco: { n: index() + 1 })
       }}</span>
+      <app-tool-info tool="arrow" icon="arrow" />
     </div>
 
     @if (step() === 'layer') {
