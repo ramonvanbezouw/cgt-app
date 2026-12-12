@@ -816,5 +816,61 @@
     "newBelief": "New belief",
     "arrowKept": "The log you started from it is kept.",
     "helpLine": "Is this touching something? You don't have to do it alone."
+  },
+  "info": {
+    "open": "About {{tool}}",
+    "labels": {
+      "what": "What is it?",
+      "why": "Why does it help?",
+      "how": "How it works here"
+    },
+    "trail": {
+      "title": "Your thoughts",
+      "what": "Each card is one thought from a thought record, with everything you did with that thought afterwards. Together that is the trail.",
+      "why": "CBT goes in steps that build on each other: first noticing your thoughts, then looking at them from different sides, then testing them in real life. Sometimes you go deeper, to the belief underneath. Every step is practice; you don't have to do everything, or all at once.",
+      "how": "Open a card to see the trail, from record to outcome. Choose which steps you see in Settings under My steps. If you have a therapist, you can choose together which step fits now."
+    },
+    "fiveG": {
+      "title": "The thought record",
+      "what": "A way to take one moment apart in five parts: situation, thoughts, feelings, behaviour and consequences.",
+      "why": "How you feel often comes not from the event itself, but from what you thought about it in that moment. What you do next, such as avoiding, often brings relief at first but keeps the thought alive in the long run. The record makes that circle visible. After a few records you also see patterns: which thoughts keep coming back.",
+      "how": "Fill it in as soon as you can after the moment, while you still know what you really thought. Short is fine, and good moments count too. This is about noticing, not changing yet. Each thought becomes a card under Thoughts."
+    },
+    "challenge": {
+      "title": "Challenging a thought",
+      "what": "You look at one thought from different sides, like a researcher, and look for a thought that fits all the facts better.",
+      "why": "Thoughts aren't facts, but in the moment they feel like it. By asking yourself questions and spotting thinking traps, you test a thought instead of taking it for granted. The aim isn't positive thinking, but realistic and kinder thinking.",
+      "how": "Pick a few questions, see which thinking traps you recognise, and write a helpful thought you really believe a little. Then rate again. Often your head already says something different from your gut; that's normal. The feeling usually follows later, with practice."
+    },
+    "experiment": {
+      "title": "A behavioural experiment",
+      "what": "You test a thought in real life: you predict what will happen, you do it, and you see what really happened.",
+      "why": "What you experience yourself is often more convincing than what you reason out on paper. Many thoughts last because we never test them: we avoid the situation, or do something to feel safer. That safety behaviour feels good, but it means you never learn you can manage without it.",
+      "how": "Pick something that feels scary but doable; starting small is fine. Write down your prediction and plan first, and afterwards what you actually saw and heard. Compare the two. An outcome that disappoints isn't a failure: you still learn something."
+    },
+    "arrow": {
+      "title": "The downward arrow",
+      "what": "You follow one thought downwards with the question: suppose it's true, what would that mean about me? That leads you to the belief underneath.",
+      "why": "Underneath separate thoughts there are often a few deeper beliefs about yourself, others or the world. They usually formed long ago, at a time when they made sense. They work like glasses you see many situations through. Knowing them helps you understand why some moments hit so hard.",
+      "how": "Write an answer layer by layer, until it becomes short and general, like 'I am…'. You decide when you've reached the core. This can come close. Take your time, stop whenever you like, and talk it through with your therapist if you can."
+    },
+    "log": {
+      "title": "The positive data log",
+      "what": "Next to an old core belief you put a new, realistic belief. You then collect small things you experience that fit that new belief.",
+      "why": "An old belief works like a filter: what fits it you see at once, what doesn't slips away or gets explained away. Writing down what does fit the new belief teaches you to see that too. A belief changes slowly, over weeks or months.",
+      "how": "Write down what you notice, especially small and ordinary things. Catch yourself thinking 'yes, but…'? That's the old filter; write it down anyway. Now and then, rate again how strongly you believe both. The old one doesn't have to reach zero."
+    },
+    "circle": {
+      "title": "The circle of influence",
+      "what": "You sort what's on your mind into three rings: what you control, what you can influence, and what's outside your reach.",
+      "why": "Worrying is often about things you can change little about. It feels like thinking things through, but it costs a lot of energy and rarely solves anything. Sorting it shows where your energy makes a difference, and what you can leave be.",
+      "how": "Write down what plays a part and put each thing in a ring. Then, if you like, choose one or two small, concrete steps in your own circle. For what's outside your reach, accepting it is a step too."
+    },
+    "mood": {
+      "title": "The mood diary",
+      "what": "Each day you give your mood a score from 0 to 10. If you like, you also score a few areas of your life and write a short note.",
+      "why": "Mood often changes gradually, and looking back you mostly remember the hard days. A score per day shows how it really went. It also shows what goes together with better or harder days, such as what you did or who you were with.",
+      "how": "Once a day is enough, ideally around the same time so days compare well. A low score isn't a bad score; it's information. Forgetting a day is fine: you can still fill in an earlier day."
+    }
   }
 }

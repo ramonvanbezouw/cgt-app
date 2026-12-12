@@ -3,12 +3,13 @@
     <a [routerLink]="backLink()" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
       ><app-icon name="back"
     /></a>
-    <div>
+    <div class="grow">
       @if (a()) {
         <p class="eyebrow">{{ day() }}</p>
       }
       <h1 tabindex="-1">{{ 'arrow.title' | transloco }}</h1>
     </div>
+    <app-tool-info tool="arrow" icon="arrow" />
   </div>
 
   @if (a(); as a) {

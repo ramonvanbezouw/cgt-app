@@ -17,6 +17,7 @@ import { Icon } from '../../shared/icon';
 import { LogChart } from '../../shared/log-chart';
 import { formatDay } from '../dates';
 import { logDays, ratingSpan } from './log-model';
+import { ToolInfo } from '../../shared/tool-info';
 
 /** Days shown before "Ouder tonen". */
 const FIRST_DAYS = 5;
@@ -27,7 +28,7 @@ const FIRST_DAYS = 5;
  */
 @Component({
   selector: 'app-log-page',
-  imports: [RouterLink, TranslocoPipe, Icon, LogChart, ConfirmDialog],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, LogChart, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './log.html',
   styleUrl: './log-page.css',

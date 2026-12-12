@@ -26,6 +26,7 @@ import {
 } from './fields';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
+import { ToolInfo } from '../../shared/tool-info';
 import { focusInMain } from '../../shared/dom';
 
 type Step = 'event' | 'thoughts' | 'feelings' | 'behaviour' | 'consequences';
@@ -47,6 +48,7 @@ function firstOpenStep(e: FiveGEntry): number {
 @Component({
   selector: 'app-wizard',
   imports: [
+    ToolInfo,
     TranslocoPipe,
     Icon,
     HelpToggle,

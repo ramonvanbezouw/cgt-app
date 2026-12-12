@@ -16,11 +16,12 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime } from '../dates';
+import { ToolInfo } from '../../shared/tool-info';
 
 /** Summary of one challenged thought: the helpful thought, and ratings before and after. */
 @Component({
   selector: 'app-challenge-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, PetalChart, BeliefBars, ConfirmDialog],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, PetalChart, BeliefBars, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `

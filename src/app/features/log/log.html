@@ -4,7 +4,7 @@
       ><app-icon name="back"
     /></a>
     @if (log(); as l) {
-      <div>
+      <div class="grow">
         <p class="eyebrow">{{ 'log.since' | transloco: { date: day(l.createdAt) } }}</p>
         <h1 tabindex="-1">{{ l.newBelief }}</h1>
         <p class="instead">
@@ -14,6 +14,7 @@
     } @else {
       <h1 tabindex="-1">{{ 'log.title' | transloco }}</h1>
     }
+    <app-tool-info tool="log" icon="log" />
   </div>
 
   @if (log(); as l) {

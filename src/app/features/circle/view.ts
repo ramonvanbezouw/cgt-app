@@ -16,11 +16,12 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDateTime, formatDay } from '../dates';
+import { ToolInfo } from '../../shared/tool-info';
 
 /** A saved circle: the rings, the chosen steps (tick off when done) and the items per ring. */
 @Component({
   selector: 'app-circle-view',
-  imports: [RouterLink, TranslocoPipe, Icon, CircleRings, ConfirmDialog, MiniPetal],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, CircleRings, ConfirmDialog, MiniPetal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './view.html',
   styles: `
