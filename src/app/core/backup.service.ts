@@ -5,6 +5,7 @@ import { RecordData, isValidRecordData, toRecords } from './record-types';
 import { SettingsService } from './settings.service';
 import { Sealed, deriveKey, open, seal } from './storage/crypto';
 import { VaultService } from './storage/vault.service';
+import { downloadFile } from '../shared/dom';
 
 /** The file name for a backup, with the date as it is where the user is (not UTC). */
 export function backupFileName(at: Date): string {
@@ -63,13 +64,10 @@ export class BackupService {
 
   async download(): Promise<void> {
     const file = await this.buildFile();
-    const blob = new Blob([JSON.stringify(file)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = backupFileName(new Date(file.exportedAt));
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(
+      new Blob([JSON.stringify(file)], { type: 'application/json' }),
+      backupFileName(new Date(file.exportedAt)),
+    );
     await this.settings.update({ lastBackupAt: file.exportedAt });
   }
 

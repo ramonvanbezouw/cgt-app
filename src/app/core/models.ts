@@ -134,11 +134,11 @@ export interface Circle {
 export type ThemePreference = 'auto' | 'light' | 'dark';
 export type Language = 'en' | 'nl';
 
-/** Non-sensitive preferences, stored unencrypted so they work before unlocking. */
 /** The CBT steps in order; each phase includes the ones before it. */
 export const PHASES = ['record', 'challenge', 'experiment', 'core'] as const;
 export type Phase = (typeof PHASES)[number];
 
+/** Non-sensitive preferences, stored unencrypted so they work before unlocking. */
 export interface Settings {
   theme: ThemePreference;
   language: Language | null;
@@ -185,7 +185,7 @@ export function strongestEmotion(scores: EmotionScores): Emotion | null {
 
 /** Score at or above which the app shows the quiet "need help?" line. */
 export const HIGH_INTENSITY = 8;
-/** Belief at or above which a thought is listed as "still to challenge". */
+/** Belief at or above which an untouched thought is offered for challenging. */
 export const HIGH_BELIEF = 60;
 
 /** Stemmingsdagboek: one mood score per day, with optional scores per life area. */

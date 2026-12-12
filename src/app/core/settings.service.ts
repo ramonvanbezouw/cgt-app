@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
-import { DEFAULT_SETTINGS, Language, Phase, Settings } from './models';
+import { DEFAULT_SETTINGS, Language, PHASES, Phase, Settings } from './models';
 import { idbGet, idbPut } from './storage/idb';
 
 @Injectable({ providedIn: 'root' })
@@ -18,11 +18,11 @@ export class SettingsService {
 
   readonly phase = computed<Phase>(() => this._settings().phase ?? 'core');
   /** Challenging thoughts is part of the user's steps (default). */
-  readonly challengeOn = computed(() => this.phase() !== 'record');
+  readonly challengeOn = computed(() => this.reached('challenge'));
   /** Experiments too; they build on challenging. */
-  readonly experimentOn = computed(() => this.phase() === 'experiment' || this.phase() === 'core');
+  readonly experimentOn = computed(() => this.reached('experiment'));
   /** Core beliefs too (downward arrow): deeper work that usually comes last in CBT. */
-  readonly coreOn = computed(() => this.phase() === 'core');
+  readonly coreOn = computed(() => this.reached('core'));
 
   constructor() {
     const mq = this.doc.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
@@ -37,6 +37,11 @@ export class SettingsService {
       const meta = this.doc.querySelector('meta[name="theme-color"]');
       meta?.setAttribute('content', this.effectiveTheme() === 'dark' ? '#14181A' : '#F4F5F2');
     });
+  }
+
+  /** Each phase includes the ones before it (see PHASES). */
+  private reached(p: Phase): boolean {
+    return PHASES.indexOf(this.phase()) >= PHASES.indexOf(p);
   }
 
   async load(): Promise<void> {

@@ -7,7 +7,8 @@ import { SettingsService } from '../../core/settings.service';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay, formatDaySpan } from '../dates';
-import { allTrails, Trail, trailLink, visibleSteps } from '../trail/trail-model';
+import { Trail, trailLink, visibleSteps } from '../trail/trail-model';
+import { TrailsService } from '../trail/trails.service';
 import { ToolInfo } from '../../shared/tool-info';
 
 type Card =
@@ -30,6 +31,7 @@ export class ThoughtsPage {
   protected readonly store = inject(EntriesStore);
   protected readonly settings = inject(SettingsService);
   private readonly i18n = inject(TranslocoService);
+  private readonly trails = inject(TrailsService);
 
   /** Records that have a circle of influence made from them; their cards show a small mark. */
   private readonly circleEntryIds = computed(
@@ -74,12 +76,9 @@ export class ThoughtsPage {
   ]);
 
   private readonly cards = computed<Card[]>(() => {
-    const trails = allTrails({
-      entries: this.store.entries(),
-      challenges: this.store.challenges(),
-      experiments: this.store.experiments(),
-      arrows: this.store.arrows(),
-    }).map((t): Card => ({ kind: 'trail', key: t.key, at: t.lastAt, trail: t }));
+    const trails = this.trails
+      .all()
+      .map((t): Card => ({ kind: 'trail', key: t.key, at: t.lastAt, trail: t }));
     // Records without a thought (often good moments) stay findable too.
     const records = this.store
       .entries()
@@ -142,10 +141,7 @@ export class ThoughtsPage {
 
   /** Step icons for a card; switched-off tools drop out unless the trail already used them. */
   protected stepsOf(t: Trail) {
-    return visibleSteps(t, {
-      challenge: this.settings.challengeOn(),
-      experiment: this.settings.experimentOn(),
-    });
+    return visibleSteps(t, this.trails.tools());
   }
 
   /** The step icons, as text for screen readers. */
@@ -159,12 +155,16 @@ export class ThoughtsPage {
   }
 
   protected toggleSituation(t: string): void {
-    this.situations.update((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]));
+    this.situations.update((l) => toggled(l, t));
   }
 
   protected toggleBehaviour(t: string): void {
-    this.behaviours.update((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]));
+    this.behaviours.update((l) => toggled(l, t));
   }
+}
+
+function toggled(list: string[], item: string): string[] {
+  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
 function searchText(c: Card): string {

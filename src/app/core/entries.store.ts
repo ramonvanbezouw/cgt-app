@@ -12,7 +12,6 @@ import {
   LogDraft,
   LogEntry,
   PositiveLog,
-  HIGH_BELIEF,
   Thought,
   emptyEmotions,
   newId,
@@ -20,10 +19,13 @@ import {
 import { VaultService } from './storage/vault.service';
 import { SettingsService } from './settings.service';
 import {
+  ItemOf,
+  ListField,
   RECORD_FIELDS,
   RecordData,
   emptyRecordData,
   groupRecords,
+  idOf,
   recordKey,
   recordKeyOf,
   singleKey,
@@ -32,12 +34,16 @@ import {
 const TAGS_KEY = singleKey('tags');
 const BEHAVIOURS_KEY = singleKey('behaviourTags');
 
+/** Sorts a copy of a list by an ISO timestamp, newest first. */
+const newestFirst = <T>(list: readonly T[], at: (x: T) => string): T[] =>
+  [...list].sort((a, b) => at(b).localeCompare(at(a)));
+
 const DEFAULT_TAGS = {
   nl: ['werk', 'thuis', 'relatie', 'familie', 'sociaal', 'gezondheid'],
   en: ['work', 'home', 'relationship', 'family', 'social', 'health'],
 };
 
-/** In-memory view of the user's 5G entries, challenged thoughts and situation tags, backed by the vault. */
+/** In-memory view of all the user's records (one signal per record type), backed by the vault. */
 @Injectable({ providedIn: 'root' })
 export class EntriesStore {
   private readonly vault = inject(VaultService);
@@ -81,23 +87,15 @@ export class EntriesStore {
   readonly tags = this._tags.asReadonly();
   readonly behaviourTags = this._behaviours.asReadonly();
   /** Newest first. */
-  readonly entries = computed(() =>
-    [...this._entries()].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)),
-  );
+  readonly entries = computed(() => newestFirst(this._entries(), (e) => e.occurredAt));
 
   /** Newest first. */
-  readonly challenges = computed(() =>
-    [...this._challenges()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  );
+  readonly challenges = computed(() => newestFirst(this._challenges(), (c) => c.createdAt));
   /** Newest first. */
-  readonly circles = computed(() =>
-    [...this._circles()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  );
+  readonly circles = computed(() => newestFirst(this._circles(), (c) => c.createdAt));
 
   /** Newest first. */
-  readonly experiments = computed(() =>
-    [...this._experiments()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  );
+  readonly experiments = computed(() => newestFirst(this._experiments(), (x) => x.createdAt));
 
   /** Pijltjestechniek chains, oldest first. */
   readonly arrows = computed(() =>
@@ -105,19 +103,10 @@ export class EntriesStore {
   );
 
   /** Positive data logs, newest first. */
-  readonly logs = computed(() =>
-    [...this._logs()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  );
+  readonly logs = computed(() => newestFirst(this._logs(), (l) => l.createdAt));
 
   /** The one log that runs now, if any. */
   readonly openLog = computed(() => this.logs().find((l) => !l.closedAt) ?? null);
-
-  /** Planned experiments still waiting for their outcome, oldest first. */
-  readonly awaitingOutcome = computed(() =>
-    this.experiments()
-      .filter((x) => x.stage === 'planned')
-      .reverse(),
-  );
 
   /** "My helpful thoughts": finished challenges, plus experiment lessons the user chose to keep. */
   readonly helpful = computed<HelpfulCard[]>(() => [
@@ -157,16 +146,6 @@ export class EntriesStore {
         .filter((c) => c.pinnedAt)
         .sort((a, b) => b.pinnedAt!.localeCompare(a.pinnedAt!))[0] ?? null,
   );
-
-  /** Strongly believed thoughts (60%+) that haven't been challenged or started yet. */
-  readonly toChallenge = computed(() => {
-    const started = new Set(this._challenges().map((c) => c.thoughtId));
-    return this.entries().flatMap((entry) =>
-      entry.thoughts
-        .filter((t) => t.text.trim() && t.belief >= HIGH_BELIEF && !started.has(t.id))
-        .map((thought) => ({ entry, thought })),
-    );
-  });
 
   constructor() {
     effect(() => {
@@ -220,8 +199,7 @@ export class EntriesStore {
         }),
       };
     }
-    await this.vault.write(recordKey('entries', next), next);
-    this._entries.update((list) => [...list.filter((e) => e.id !== next.id), next]);
+    await this.put('entries', next);
   }
 
   /**
@@ -232,15 +210,11 @@ export class EntriesStore {
     for (const c of this.circlesFor(id)) await this.saveCircle({ ...c, entryId: null });
     for (const x of this.experimentsFor(id))
       await this.saveExperiment({ ...x, entryId: null, thoughtId: null, challengeId: null });
-    for (const c of this.challengesFor(id))
-      await this.vault.remove(recordKeyOf('challenges', c.id));
-    this._challenges.update((list) => list.filter((c) => c.entryId !== id));
+    for (const c of this.challengesFor(id)) await this.drop('challenges', c.id);
     const arrows = this.arrowsFor(id);
-    for (const a of arrows) await this.vault.remove(recordKeyOf('arrows', a.id));
-    this._arrows.update((list) => list.filter((a) => a.entryId !== id));
+    for (const a of arrows) await this.drop('arrows', a.id);
     await this.unlinkArrows(arrows.map((a) => a.id));
-    await this.vault.remove(recordKeyOf('entries', id));
-    this._entries.update((list) => list.filter((e) => e.id !== id));
+    await this.drop('entries', id);
   }
 
   getCircle(id: string): Circle | undefined {
@@ -273,13 +247,11 @@ export class EntriesStore {
       steps: c.steps.filter((s) => actionable.has(s.itemId)),
       updatedAt: new Date().toISOString(),
     };
-    await this.vault.write(recordKey('circles', next), next);
-    this._circles.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+    await this.put('circles', next);
   }
 
-  async deleteCircle(id: string): Promise<void> {
-    await this.vault.remove(recordKeyOf('circles', id));
-    this._circles.update((list) => list.filter((x) => x.id !== id));
+  deleteCircle(id: string): Promise<void> {
+    return this.drop('circles', id);
   }
 
   getChallenge(id: string): Challenge | undefined {
@@ -324,8 +296,7 @@ export class EntriesStore {
    */
   async saveChallenge(c: Challenge): Promise<void> {
     const next = { ...c, updatedAt: new Date().toISOString() };
-    await this.vault.write(recordKey('challenges', next), next);
-    this._challenges.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+    await this.put('challenges', next);
     const entry = this.get(next.entryId);
     if (!next.incomplete && entry && !entry.scoresLocked)
       await this.save({ ...entry, scoresLocked: true });
@@ -342,13 +313,15 @@ export class EntriesStore {
     const c = this.getChallenge(id);
     for (const x of this.experimentsForChallenge(id))
       await this.saveExperiment({ ...x, challengeId: null });
-    await this.vault.remove(recordKeyOf('challenges', id));
-    this._challenges.update((list) => list.filter((x) => x.id !== id));
+    await this.drop('challenges', id);
     const entry = c && this.get(c.entryId);
     if (entry?.scoresLocked && !this.challengesFor(entry.id).some((x) => !x.incomplete)) {
-      const unlocked = { ...entry, scoresLocked: false, updatedAt: new Date().toISOString() };
-      await this.vault.write(recordKey('entries', unlocked), unlocked);
-      this._entries.update((list) => [...list.filter((e) => e.id !== entry.id), unlocked]);
+      // Written directly: save() would keep the scores locked.
+      await this.put('entries', {
+        ...entry,
+        scoresLocked: false,
+        updatedAt: new Date().toISOString(),
+      });
     }
   }
 
@@ -405,14 +378,11 @@ export class EntriesStore {
   }
 
   async saveExperiment(x: Experiment): Promise<void> {
-    const next = { ...x, updatedAt: new Date().toISOString() };
-    await this.vault.write(recordKey('experiments', next), next);
-    this._experiments.update((list) => [...list.filter((e) => e.id !== next.id), next]);
+    await this.put('experiments', { ...x, updatedAt: new Date().toISOString() });
   }
 
-  async deleteExperiment(id: string): Promise<void> {
-    await this.vault.remove(recordKeyOf('experiments', id));
-    this._experiments.update((list) => list.filter((x) => x.id !== id));
+  deleteExperiment(id: string): Promise<void> {
+    return this.drop('experiments', id);
   }
 
   /** Pins or unpins a helpful thought, from a challenge or from an experiment. */
@@ -449,15 +419,12 @@ export class EntriesStore {
   }
 
   async saveArrow(a: DownwardArrow): Promise<void> {
-    const next = { ...a, updatedAt: new Date().toISOString() };
-    await this.vault.write(recordKey('arrows', next), next);
-    this._arrows.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+    await this.put('arrows', { ...a, updatedAt: new Date().toISOString() });
   }
 
   /** Deletes a downward arrow; a positive data log made from it stays, without the link. */
   async deleteArrow(id: string): Promise<void> {
-    await this.vault.remove(recordKeyOf('arrows', id));
-    this._arrows.update((list) => list.filter((x) => x.id !== id));
+    await this.drop('arrows', id);
     await this.unlinkArrows([id]);
   }
 
@@ -513,9 +480,7 @@ export class EntriesStore {
   }
 
   async saveLog(l: PositiveLog): Promise<void> {
-    const next = { ...l, updatedAt: new Date().toISOString() };
-    await this.vault.write(recordKey('logs', next), next);
-    this._logs.update((list) => [...list.filter((x) => x.id !== next.id), next]);
+    await this.put('logs', { ...l, updatedAt: new Date().toISOString() });
   }
 
   /** Adds a downward arrow to a log (the same core belief under another thought). */
@@ -550,9 +515,8 @@ export class EntriesStore {
     if (l && !l.closedAt) await this.saveLog({ ...l, closedAt: new Date().toISOString() });
   }
 
-  async deleteLog(id: string): Promise<void> {
-    await this.vault.remove(recordKeyOf('logs', id));
-    this._logs.update((list) => list.filter((x) => x.id !== id));
+  deleteLog(id: string): Promise<void> {
+    return this.drop('logs', id);
   }
 
   getMood(date: string): MoodDay | undefined {
@@ -562,13 +526,11 @@ export class EntriesStore {
   /** One score per day: saving a day again replaces it. */
   async saveMood(day: Omit<MoodDay, 'updatedAt'>): Promise<void> {
     const saved: MoodDay = { ...day, note: day.note.trim(), updatedAt: new Date().toISOString() };
-    await this.vault.write(recordKey('moods', saved), saved);
-    this._moods.update((list) => [...list.filter((m) => m.date !== day.date), saved]);
+    await this.put('moods', saved);
   }
 
-  async deleteMood(date: string): Promise<void> {
-    await this.vault.remove(recordKeyOf('moods', date));
-    this._moods.update((list) => list.filter((m) => m.date !== date));
+  deleteMood(date: string): Promise<void> {
+    return this.drop('moods', date);
   }
 
   /** The label list for situations or for behaviour. */
@@ -619,6 +581,21 @@ export class EntriesStore {
     const out = {} as Record<keyof RecordData, unknown>;
     for (const field of RECORD_FIELDS) out[field] = this.data[field]();
     return out as RecordData;
+  }
+
+  /** Stores one item of a list type and puts it in its list, replacing the one with its id. */
+  private async put<K extends ListField>(field: K, item: ItemOf<K>): Promise<void> {
+    await this.vault.write(recordKey(field, item), item);
+    const id = idOf(field, item);
+    const list = this.data[field] as unknown as WritableSignal<ItemOf<K>[]>;
+    list.update((items) => [...items.filter((x) => idOf(field, x) !== id), item]);
+  }
+
+  /** Deletes one item of a list type by its id (an entry id, or a mood's date). */
+  private async drop(field: ListField, id: string): Promise<void> {
+    await this.vault.remove(recordKeyOf(field, id));
+    const list = this.data[field] as unknown as WritableSignal<ItemOf<ListField>[]>;
+    list.update((items) => items.filter((x) => idOf(field, x) !== id));
   }
 
   private setAll(d: RecordData): void {

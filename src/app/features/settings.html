@@ -109,6 +109,8 @@
         <p id="pin-error" class="error small status" aria-live="polite">
           @if (pinError()) {
             {{ pinError() | transloco }}
+          } @else if (pinFailed()) {
+            {{ 'settings.pinFailed' | transloco }}
           }
         </p>
         <div class="row">
@@ -122,7 +124,7 @@
       </form>
     } @else {
       <div class="row">
-        <button type="button" class="btn" (click)="pinFormOpen.set(true)">
+        <button type="button" class="btn" (click)="pinFailed.set(false); pinFormOpen.set(true)">
           {{ (vault.hasPin() ? 'settings.changePin' : 'settings.setPin') | transloco }}
         </button>
         @if (vault.hasPin()) {
@@ -131,6 +133,9 @@
           </button>
         }
       </div>
+      @if (pinFailed()) {
+        <p class="error small" role="alert">{{ 'settings.pinFailed' | transloco }}</p>
+      }
     }
     @if (vault.hasPin()) {
       <div>
@@ -219,6 +224,12 @@
         {{ 'settings.noBackup' | transloco }}
       }
     </p>
+    @if (store.unreadable().length; as n) {
+      <p class="notice small warn">
+        {{ 'data.unreadable' | transloco: { count: n } }}
+        {{ 'data.notInBackup' | transloco }}
+      </p>
+    }
     <div class="row">
       <button type="button" class="btn primary" (click)="exportBackup()">
         <app-icon name="backup" />{{ 'settings.export' | transloco }}
@@ -261,9 +272,6 @@
           {{ 'settings.importUndo' | transloco }}
         </button>
       </div>
-    }
-    @if (store.unreadable().length; as n) {
-      <p class="notice small warn">{{ 'data.unreadable' | transloco: { count: n } }}</p>
     }
   </section>
 

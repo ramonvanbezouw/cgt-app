@@ -18,6 +18,7 @@ import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
 import { ToolInfo } from '../../shared/tool-info';
+import { focusInMain } from '../../shared/dom';
 
 type Step = 'layer' | 'core';
 
@@ -181,23 +182,23 @@ export class ArrowWizard {
     if (!this.canGoOn()) return;
     if (this.index() === this.layers().length - 1) this.layers.update((l) => [...l, '']);
     this.index.update((i) => i + 1);
-    this.focus('textarea');
+    focusInMain('textarea');
   }
 
   /** "Dit is de kern": the user's own call, at any layer. */
   protected toCore(): void {
     if (!this.canGoOn()) return;
     this.step.set('core');
-    this.focus('h1');
+    focusInMain('h1');
   }
 
   protected back(): void {
     if (this.step() === 'core') {
       this.step.set('layer');
-      this.focus('textarea');
+      focusInMain('textarea');
     } else if (this.index() > 0) {
       this.index.update((i) => i - 1);
-      this.focus('textarea');
+      focusInMain('textarea');
     } else {
       void this.close();
     }
@@ -220,9 +221,5 @@ export class ArrowWizard {
     this.arrow.set(done);
     await this.autosave.saveNow(done);
     await this.router.navigate(['/arrow', done.id], { replaceUrl: true });
-  }
-
-  private focus(selector: string): void {
-    setTimeout(() => document.querySelector<HTMLElement>('main ' + selector)?.focus());
   }
 }

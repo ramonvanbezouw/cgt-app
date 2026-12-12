@@ -26,6 +26,7 @@ import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
 import { ToolInfo } from '../../shared/tool-info';
+import { focusInMain } from '../../shared/dom';
 
 type Step = 'thought' | 'questions' | 'distortions' | 'helpful' | 'rerate';
 const STEPS: Step[] = ['thought', 'questions', 'distortions', 'helpful', 'rerate'];
@@ -155,7 +156,7 @@ export class ChallengeWizard {
       void this.finish();
     } else {
       this.stepIndex.update((i) => i + 1);
-      this.focusHeading();
+      focusInMain();
     }
   }
 
@@ -164,7 +165,7 @@ export class ChallengeWizard {
       void this.close();
     } else {
       this.stepIndex.update((i) => i - 1);
-      this.focusHeading();
+      focusInMain();
     }
   }
 
@@ -184,9 +185,5 @@ export class ChallengeWizard {
     this.challenge.set(done);
     await this.autosave.saveNow(done);
     await this.router.navigate(['/challenge', done.id], { replaceUrl: true });
-  }
-
-  private focusHeading(): void {
-    setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
   }
 }
