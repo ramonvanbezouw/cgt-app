@@ -8,6 +8,7 @@ import { AppMark } from '../shared/app-mark';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
 import { localDayKey } from './dates';
+import { TodayService, dateOfKey } from './today';
 import { nextStep, trailLink } from './trail/trail-model';
 import { TrailsService } from './trail/trails.service';
 import { MiniPetal } from '../shared/mini-petal';
@@ -37,8 +38,8 @@ export class Home {
   private readonly i18n = inject(TranslocoService);
   private readonly trails = inject(TrailsService);
 
-  protected readonly today = localDayKey(new Date());
-  protected readonly todayMood = computed(() => this.store.getMood(this.today));
+  private readonly today = inject(TodayService).key;
+  protected readonly todayMood = computed(() => this.store.getMood(this.today()));
 
   protected readonly hasEntries = computed(() => this.store.entries().length > 0);
 
@@ -54,7 +55,7 @@ export class Home {
       byDay.set(key, list);
     }
     const days = [];
-    const today = new Date();
+    const today = dateOfKey(this.today());
     for (let i = 6; i >= 0; i--) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       // Oldest first, so the petals read top to bottom in time.
