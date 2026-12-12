@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.1.1] - 2026-12-12
+
+### Changed
+
+- Dependencies updated to their latest patch and minor versions: Angular 22.3.3 (CLI and build 22.3.1), Transloco 8.4.1, Playwright 1.66.0, jsdom 31.2.0 and Lucide 1.91.0. No security issues found by `npm audit`.
+
 ## [0.1.0] - 2026-12-12
 
 First versioned release. Everything built so far:
