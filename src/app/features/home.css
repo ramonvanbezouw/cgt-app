@@ -9,6 +9,13 @@
  * measured render so the drawn shapes (not their boxes) line up: the cog's ink is as far from
  * the screen edge as the mark's (~17px), and both are ~13px from the button.
  */
+/* Quiet next to the main button: white on dark, soft grey on light (white would vanish there). */
+app-mark {
+  --mark: var(--soft);
+}
+:host-context([data-theme='dark']) app-mark {
+  --mark: var(--ink);
+}
 .new-entry {
   flex: 1;
   margin: 0 -0.3rem 0 0.25rem;

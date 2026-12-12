@@ -20,8 +20,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     svg {
       width: 28px;
       height: 28px;
-      fill: var(--acc);
-      stroke: var(--acc);
+      fill: var(--mark, var(--acc));
+      stroke: var(--mark, var(--acc));
     }
   `,
 })
