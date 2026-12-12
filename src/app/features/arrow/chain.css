@@ -26,7 +26,8 @@
 }
 .chain .core {
   border-width: 2px;
-  padding: 1rem 1.1rem;
+  /* One pixel less than a card, for the thicker border, so the text lines up with the cards above. */
+  padding: calc(1rem - 1px);
 }
 .chain .core-text {
   font-size: 1.2rem;

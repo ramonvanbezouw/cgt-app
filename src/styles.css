@@ -185,6 +185,13 @@ h2.field-label:first-child {
 dl dd {
   margin: 0;
 }
+/* A list that opens or closes a card sits on the card's own padding, like a heading does. */
+dl:first-child {
+  margin-top: 0;
+}
+dl:last-child {
+  margin-bottom: 0;
+}
 
 .stack > * + * {
   margin-top: 0.75rem;

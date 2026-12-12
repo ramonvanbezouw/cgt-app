@@ -88,12 +88,5 @@ h1 {
   margin-top: 0.75rem;
 }
 .help-line {
-  margin: 1.25rem 0 0;
-}
-.help-line a {
-  /* Small text on the page background: ink + underline keeps enough contrast. */
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--acc);
+  margin: 1.25rem 0 0.5rem;
 }

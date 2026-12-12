@@ -153,7 +153,10 @@
     "line113": "Netherlands: 113 Suicide Prevention, call 113 or free 0800-0113, or chat at 113.nl. Day and night. Elsewhere, contact your local crisis line.",
     "gp": "Your GP, or an out-of-hours GP service.",
     "emergency": "In an emergency: call 112 (or your local emergency number).",
-    "note": "Cogito never calls or sends anything for you."
+    "note": "Cogito never calls or sends anything for you.",
+    "heavyTitle": "It's okay if this feels heavy",
+    "heavy": "You're taking a deliberate look at thoughts and patterns you'd usually not notice. That can be confronting, and feeling the weight of it is often part of it.",
+    "pause": "Sometimes it helps to take a break. Everything you did is kept, so you can pick it up later."
   },
   "welcome": {
     "title": "Welcome to Cogito",

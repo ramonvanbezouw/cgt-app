@@ -36,6 +36,11 @@ import { Icon } from '../shared/icon';
           <li>{{ 'help.emergency' | transloco }}</li>
         </ul>
       </section>
+      <section class="card heavy" aria-labelledby="h-heavy">
+        <h2 id="h-heavy">{{ 'help.heavyTitle' | transloco }}</h2>
+        <p>{{ 'help.heavy' | transloco }}</p>
+        <p>{{ 'help.pause' | transloco }}</p>
+      </section>
       <p class="small muted">{{ 'help.note' | transloco }}</p>
     </div>
   `,
@@ -51,6 +56,9 @@ import { Icon } from '../shared/icon';
     }
     li + li {
       margin-top: 0.6rem;
+    }
+    .heavy p:last-child {
+      margin-bottom: 0;
     }
     li a {
       text-decoration: underline;
