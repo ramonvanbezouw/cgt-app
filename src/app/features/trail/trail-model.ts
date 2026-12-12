@@ -1,4 +1,11 @@
-import { Challenge, EmotionScores, Experiment, FiveGEntry, Thought } from '../../core/models';
+import {
+  Challenge,
+  DownwardArrow,
+  EmotionScores,
+  Experiment,
+  FiveGEntry,
+  Thought,
+} from '../../core/models';
 
 export type TrailStep = 'fiveG' | 'challenge' | 'experiment' | 'outcome';
 export const TRAIL_STEPS: readonly TrailStep[] = ['fiveG', 'challenge', 'experiment', 'outcome'];
@@ -10,13 +17,21 @@ export const TRAIL_STEPS: readonly TrailStep[] = ['fiveG', 'challenge', 'experim
 export interface Trail {
   /** Stable key: the record and thought, or the challenge/experiment it rests on. */
   key: string;
+  /**
+   * The record and thought this trail hangs off, even when the record was deleted, can't be read,
+   * or the thought was removed from it later. Null for a standalone experiment.
+   */
+  anchor: { entryId: string; thoughtId: string } | null;
   /** Missing when the record was deleted later, or for a standalone experiment. */
   entry: FiveGEntry | null;
+  /** Missing when the thought (or its record) is gone; the texts below keep their own copy. */
   thought: Thought | null;
   thoughtText: string;
   challenge: Challenge | null;
   /** Experiments on this thought, oldest first. */
   experiments: Experiment[];
+  /** Downward arrows from this thought, oldest first. */
+  arrows: DownwardArrow[];
   beliefStart: number;
   /** Belief after the latest finished step, or null while nothing was re-rated yet. */
   beliefLatest: number | null;
@@ -34,17 +49,27 @@ export interface Trail {
 }
 
 export interface TrailParts {
+  anchor?: { entryId: string; thoughtId: string } | null;
   entry?: FiveGEntry | null;
   thought?: Thought | null;
   challenge?: Challenge | null;
   experiments: readonly Experiment[];
+  arrows?: readonly DownwardArrow[];
 }
 
 export function onThought(x: Experiment, entryId: string, thoughtId: string): boolean {
   return x.entryId === entryId && x.thoughtId === thoughtId;
 }
 
-export function buildTrail({ entry, thought, challenge, experiments: xs }: TrailParts): Trail {
+export function buildTrail({
+  anchor,
+  entry,
+  thought,
+  challenge,
+  experiments: xs,
+  arrows: as = [],
+}: TrailParts): Trail {
+  const arrows = [...as].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const experiments = [...xs].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const finished = experiments
     .filter((x) => x.stage === 'done')
@@ -52,20 +77,29 @@ export function buildTrail({ entry, thought, challenge, experiments: xs }: Trail
   const latest = finished.at(-1);
   const challenged = !!challenge && !challenge.incomplete;
   const first = experiments[0];
-  const firstAt = entry?.occurredAt ?? challenge?.createdAt ?? first?.createdAt ?? '';
+  const firstAt =
+    entry?.occurredAt ?? challenge?.createdAt ?? first?.createdAt ?? arrows[0]?.createdAt ?? '';
   const times = [
     firstAt,
     ...(challenge ? [challenge.updatedAt] : []),
     ...experiments.map((x) => x.doneAt ?? x.updatedAt),
+    ...arrows.map((a) => a.doneAt ?? a.updatedAt),
   ];
   const emotionsStart = challenge?.emotionsBefore ?? entry?.emotions ?? null;
   return {
-    key: entry && thought ? `${entry.id}:${thought.id}` : (challenge?.id ?? first?.id ?? ''),
+    key: anchor
+      ? `${anchor.entryId}:${anchor.thoughtId}`
+      : entry && thought
+        ? `${entry.id}:${thought.id}`
+        : (challenge?.id ?? first?.id ?? ''),
+    anchor: anchor ?? (entry && thought ? { entryId: entry.id, thoughtId: thought.id } : null),
     entry: entry ?? null,
     thought: thought ?? null,
-    thoughtText: thought?.text ?? challenge?.thoughtText ?? first?.thought ?? '',
+    thoughtText:
+      thought?.text ?? challenge?.thoughtText ?? first?.thought ?? arrows[0]?.thought ?? '',
     challenge: challenge ?? null,
     experiments,
+    arrows,
     beliefStart: challenge?.beliefBefore ?? thought?.belief ?? first?.beliefBefore ?? 0,
     beliefLatest: latest ? latest.beliefAfter : challenged ? challenge.beliefAfter : null,
     emotionsStart,
@@ -85,6 +119,7 @@ export interface TrailData {
   entries: readonly FiveGEntry[];
   challenges: readonly Challenge[];
   experiments: readonly Experiment[];
+  arrows?: readonly DownwardArrow[];
 }
 
 /** A finished challenge wins over a draft; otherwise the latest. */
@@ -93,54 +128,66 @@ function challengeFor(cs: readonly Challenge[], entryId: string, thoughtId: stri
   return mine.find((c) => !c.incomplete) ?? mine.at(-1) ?? null;
 }
 
-/** The trail of one thought in a record. */
+/**
+ * The trail of one thought in a record. It is also found when the record is gone (deleted or
+ * unreadable) or the thought was removed from it, as long as some work still hangs off it.
+ */
 export function trailForThought(d: TrailData, entryId: string, thoughtId: string): Trail | null {
   const entry = d.entries.find((e) => e.id === entryId);
   const thought = entry?.thoughts.find((t) => t.id === thoughtId);
   const challenge = challengeFor(d.challenges, entryId, thoughtId);
-  if (!thought && !challenge) return null;
+  const experiments = d.experiments.filter(
+    (x) => onThought(x, entryId, thoughtId) || (!!challenge && x.challengeId === challenge.id),
+  );
+  const arrows = (d.arrows ?? []).filter((a) => a.entryId === entryId && a.thoughtId === thoughtId);
+  if (!thought && !challenge && !experiments.length && !arrows.length) return null;
   return buildTrail({
+    anchor: { entryId, thoughtId },
     entry,
     thought,
     challenge,
-    experiments: d.experiments.filter(
-      (x) => onThought(x, entryId, thoughtId) || (!!challenge && x.challengeId === challenge.id),
-    ),
+    experiments,
+    arrows,
   });
 }
 
 /**
  * Every thought as a trail, newest activity first: each thought of each record (unfinished ones
- * too, so a hot thought written down in the moment is not hidden), plus
- * challenges whose record was deleted and experiments that started without a record.
+ * too, so a hot thought written down in the moment is not hidden), plus work whose thought is
+ * gone (record deleted or unreadable, or the thought removed from it) and experiments that
+ * started without a record. Drafts alone don't make a trail for a thought that is gone: they
+ * are listed with the unfinished work.
  */
 export function allTrails(d: TrailData): Trail[] {
   const trails: Trail[] = [];
   const seen = new Set<string>();
-  for (const e of d.entries) {
-    for (const t of e.thoughts) {
-      if (!t.text.trim()) continue;
-      const trail = trailForThought(d, e.id, t.id);
-      if (!trail) continue;
-      trails.push(trail);
-      if (trail.challenge) seen.add(trail.challenge.id);
-      for (const x of trail.experiments) seen.add(x.id);
-    }
-  }
-  for (const c of d.challenges) {
-    if (seen.has(c.id) || c.incomplete) continue;
-    if (d.entries.some((e) => e.id === c.entryId && e.thoughts.some((t) => t.id === c.thoughtId)))
-      continue;
-    const xs = d.experiments.filter((x) => x.challengeId === c.id);
-    xs.forEach((x) => seen.add(x.id));
-    trails.push(buildTrail({ challenge: c, experiments: xs }));
+  const anchors = new Map<string, [string, string]>();
+  const add = (entryId: string | null, thoughtId: string | null) => {
+    if (entryId && thoughtId) anchors.set(`${entryId}:${thoughtId}`, [entryId, thoughtId]);
+  };
+  for (const e of d.entries) for (const t of e.thoughts) if (t.text.trim()) add(e.id, t.id);
+  for (const c of d.challenges) if (!c.incomplete) add(c.entryId, c.thoughtId);
+  for (const x of d.experiments) if (x.stage !== 'draft') add(x.entryId, x.thoughtId);
+  for (const a of d.arrows ?? []) add(a.entryId, a.thoughtId);
+  for (const [entryId, thoughtId] of anchors.values()) {
+    const trail = trailForThought(d, entryId, thoughtId);
+    if (!trail) continue;
+    trails.push(trail);
+    if (trail.challenge) seen.add(trail.challenge.id);
+    for (const x of trail.experiments) seen.add(x.id);
   }
   for (const x of d.experiments) {
     if (seen.has(x.id) || x.stage === 'draft') continue;
-    if (x.entryId && d.entries.some((e) => e.id === x.entryId)) continue;
     trails.push(buildTrail({ experiments: [x] }));
   }
   return trails.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+}
+
+/** Where a trail's page is: its thought when it has one, otherwise its first experiment. */
+export function trailLink(t: Trail): string[] {
+  if (t.anchor) return ['/thoughts', t.anchor.entryId, t.anchor.thoughtId];
+  if (t.challenge) return ['/challenge', t.challenge.id, 'trail'];
+  return ['/challenge/experiment', t.experiments[0]?.id ?? ''];
 }
 
 /** Belief from which an untouched thought is offered for challenging (as "nog uitdagen" was). */
@@ -155,7 +202,7 @@ export function nextStep(t: Trail, tools: Tools = ALL_TOOLS): TrailStep | null {
   if (tools.challenge && t.challenge?.incomplete) return 'challenge';
   if (tools.experiment && t.experiments.some((x) => x.stage === 'draft')) return 'experiment';
   if (tools.experiment && t.experiments.some((x) => x.stage === 'planned')) return 'outcome';
-  if (tools.challenge && !t.challenge && t.entry && t.beliefStart >= CHALLENGE_FROM)
+  if (tools.challenge && !t.challenge && t.thought && t.beliefStart >= CHALLENGE_FROM)
     return 'challenge';
   if (tools.experiment && t.done.challenge && !t.experiments.length) return 'experiment';
   return null;

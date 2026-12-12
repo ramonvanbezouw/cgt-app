@@ -3,6 +3,7 @@
     "name": "Cogito"
   },
   "common": {
+    "missing": "Dit bestaat niet meer. Misschien is het verwijderd.",
     "next": "Volgende",
     "back": "Vorige",
     "save": "Opslaan",

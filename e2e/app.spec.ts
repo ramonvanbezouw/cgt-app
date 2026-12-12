@@ -729,3 +729,118 @@ test('goes down a thought layer by layer to what lies underneath', async ({ page
   await expect(page.getByRole('link', { name: 'Look at what lies underneath' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Test this thought' })).toBeVisible();
 });
+
+test('work on a removed thought or a deleted record stays findable after a restore', async ({
+  page,
+}) => {
+  const at = '2026-12-01T09:00:00.000Z';
+  const emotions = { ashamed: 0, afraid: 7, sad: 0, angry: 0, happy: 0 };
+  // A record whose first thought was removed after an experiment and a downward arrow were made
+  // from it, plus an arrow whose record no longer exists at all.
+  const data = {
+    entries: [
+      {
+        id: 'e1',
+        occurredAt: at,
+        createdAt: at,
+        updatedAt: at,
+        event: 'Team meeting',
+        situationTags: ['work'],
+        thoughts: [{ id: 't2', text: 'I always say the wrong thing', belief: 60 }],
+        emotions,
+        behaviour: '',
+        behaviourTags: [],
+        consequenceShort: 'Quiet',
+        consequenceLong: '',
+        incomplete: false,
+        scoresLocked: false,
+      },
+    ],
+    experiments: [
+      {
+        id: 'x1',
+        entryId: 'e1',
+        thoughtId: 't1',
+        challengeId: null,
+        thought: 'They think I am boring',
+        beliefBefore: 80,
+        prediction: 'Nobody reacts',
+        notice: 'I watch their faces',
+        predictionBelief: 70,
+        plan: 'Tell one story at lunch',
+        safetyBehaviour: '',
+        obstacles: '',
+        alternative: '',
+        outcome: 'Two people asked questions',
+        result: 'no',
+        lesson: 'People are more interested than I think',
+        beliefAfter: 40,
+        savedAsHelpful: false,
+        pinnedAt: null,
+        stage: 'done',
+        createdAt: '2026-12-02T09:00:00.000Z',
+        updatedAt: '2026-12-03T09:00:00.000Z',
+        doneAt: '2026-12-03T09:00:00.000Z',
+      },
+    ],
+    arrows: [
+      {
+        id: 'a1',
+        entryId: 'e1',
+        thoughtId: 't1',
+        thought: 'They think I am boring',
+        layers: ['Then they would rather not have me around'],
+        core: 'I am not enough',
+        coreBelief: 70,
+        createdAt: '2026-12-04T09:00:00.000Z',
+        updatedAt: '2026-12-04T09:00:00.000Z',
+        doneAt: '2026-12-04T09:00:00.000Z',
+        incomplete: false,
+      },
+      {
+        id: 'a2',
+        entryId: 'gone',
+        thoughtId: 'tg',
+        thought: 'I will fail the exam',
+        layers: [],
+        core: 'I am stupid',
+        coreBelief: 50,
+        createdAt: '2026-11-20T09:00:00.000Z',
+        updatedAt: '2026-11-20T09:00:00.000Z',
+        doneAt: '2026-11-20T09:00:00.000Z',
+        incomplete: false,
+      },
+    ],
+    tags: ['work'],
+  };
+  const file = { app: 'cogito', format: 1, exportedAt: at, encrypted: false, data };
+
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(file)),
+  });
+  await page.getByRole('button', { name: 'Restore backup' }).last().click();
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /They think I am boring/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /I will fail the exam/ })).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: /They think I am boring/ }).click();
+  await expect(page.getByRole('heading', { name: 'They think I am boring' })).toBeVisible();
+  await expect(page.getByText('I am not enough')).toBeVisible();
+  await expect(page.getByText('Two people asked questions')).toBeVisible();
+  // The thought is no longer in the record, so challenging it is not offered.
+  await expect(page.getByRole('link', { name: 'Challenge this thought' })).toHaveCount(0);
+  await expectAccessible(page);
+
+  // An old link to something that is gone says so instead of showing an empty page.
+  await page.goto('./#/5g/gone');
+  await expect(page.getByText('This no longer exists.')).toBeVisible();
+  await page.goto('./#/challenge/experiment/nope');
+  await expect(page.getByText('This no longer exists.')).toBeVisible();
+});

@@ -128,8 +128,10 @@
         </li>
       }
 
-      @for (a of arrows(); track a.id) {
-        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+      @for (a of t.arrows; track a.id; let first = $first) {
+        @if (!first || t.entry || t.challenge || (t.thought && settings.challengeOn())) {
+          <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        }
         <li>
           <section
             class="card step"
@@ -179,7 +181,7 @@
       }
 
       @for (x of t.experiments; track x.id; let first = $first) {
-        @if (!first || t.entry || t.challenge) {
+        @if (!first || t.entry || t.challenge || t.arrows.length) {
           <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
         }
         <li>
@@ -281,7 +283,7 @@
         }
       </div>
     }
-  } @else {
+  } @else if (loaded()) {
     <div class="page-head">
       <a routerLink="/thoughts" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
         ><app-icon name="back"

@@ -39,6 +39,8 @@ import { formatDay } from '../dates';
 })
 export class ArrowDetail {
   private readonly store = inject(EntriesStore);
+  /** False until the data is read, so "missing" doesn't flash while loading. */
+  protected readonly loaded = this.store.loaded;
   private readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslocoService);

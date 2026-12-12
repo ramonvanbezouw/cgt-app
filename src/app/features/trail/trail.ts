@@ -168,6 +168,8 @@ import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model
 })
 export class TrailPage {
   private readonly store = inject(EntriesStore);
+  /** False until the data is read, so "missing" doesn't flash while loading. */
+  protected readonly loaded = this.store.loaded;
   protected readonly settings = inject(SettingsService);
   private readonly i18n = inject(TranslocoService);
 
@@ -187,6 +189,7 @@ export class TrailPage {
       entries: this.store.entries(),
       challenges: this.store.challenges(),
       experiments: this.store.experiments(),
+      arrows: this.store.arrows(),
     };
     const id = this.id();
     if (!id) return trailForThought(data, this.entryId() ?? '', this.thoughtId() ?? '');
@@ -196,15 +199,6 @@ export class TrailPage {
       trailForThought(data, c.entryId, c.thoughtId) ??
       buildTrail({ challenge: c, experiments: this.store.experimentsForChallenge(c.id) })
     );
-  });
-
-  /** Downward arrows on this thought, oldest first. */
-  protected readonly arrows = computed(() => {
-    const t = this.trail();
-    if (!t?.entry || !t.thought) return [];
-    const { id } = t.entry;
-    const thoughtId = t.thought.id;
-    return this.store.arrows().filter((a) => a.entryId === id && a.thoughtId === thoughtId);
   });
 
   /** The downward arrow starts from a thought in a record, when core beliefs are in My steps. */

@@ -3,6 +3,7 @@
     "name": "Cogito"
   },
   "common": {
+    "missing": "This no longer exists. It may have been deleted.",
     "next": "Next",
     "back": "Back",
     "save": "Save",

@@ -277,6 +277,57 @@ describe('EntriesStore challenges', () => {
     await store.delete(e.id);
     expect(store.challenges()).toEqual([]);
   });
+  it('deleting a challenge keeps its experiments on the thought, only the challenge link goes', async () => {
+    const e = await entryWithThought();
+    const c = { ...store.createChallenge(e, e.thoughts[0]), incomplete: false };
+    await store.saveChallenge(c);
+    const x = store.createExperiment({ challenge: c });
+    await store.saveExperiment(x);
+    await store.deleteChallenge(c.id);
+    expect(store.getExperiment(x.id)).toEqual(
+      expect.objectContaining({ entryId: e.id, thoughtId: 't1', challengeId: null }),
+    );
+  });
+
+  it('deleting an entry clears every link to it, also in storage', async () => {
+    const vault = TestBed.inject(VaultService);
+    const e = await entryWithThought();
+    const c = { ...store.createChallenge(e, e.thoughts[0]), incomplete: false };
+    await store.saveChallenge(c);
+    const x = store.createExperiment({ challenge: c });
+    await store.saveExperiment(x);
+    const a = store.createArrow(e, e.thoughts[0]);
+    await store.saveArrow(a);
+    await store.delete(e.id);
+    expect(await vault.read(recordKeyOf('challenges', c.id))).toBeUndefined();
+    expect(await vault.read(recordKeyOf('arrows', a.id))).toBeUndefined();
+    expect(await vault.read(recordKeyOf('experiments', x.id))).toEqual(
+      expect.objectContaining({ entryId: null, thoughtId: null, challengeId: null }),
+    );
+  });
+
+  it('keeps the work on a thought when its record cannot be read', async () => {
+    const vault = TestBed.inject(VaultService);
+    const e = await entryWithThought();
+    const c = { ...store.createChallenge(e, e.thoughts[0]), incomplete: false };
+    const a = store.createArrow(e, e.thoughts[0]);
+    await vault.replaceAll(
+      new Map<string, unknown>([
+        [recordKeyOf('entries', e.id), { id: e.id, thoughts: 'damaged' }],
+        [recordKeyOf('challenges', c.id), c],
+        [recordKeyOf('arrows', a.id), a],
+        [TAGS_KEY, ['werk']],
+      ]),
+    );
+    for (let i = 0; i < 50 && !store.getArrow(a.id); i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(store.get(e.id)).toBeUndefined();
+    expect(store.getChallenge(c.id)?.id).toBe(c.id);
+    expect(store.getArrow(a.id)?.id).toBe(a.id);
+    expect(store.unreadable()).toEqual([recordKeyOf('entries', e.id)]);
+  });
 });
 
 describe('EntriesStore circles', () => {

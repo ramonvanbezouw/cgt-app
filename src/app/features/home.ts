@@ -8,7 +8,7 @@ import { AppMark } from '../shared/app-mark';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
 import { localDayKey } from './dates';
-import { allTrails, nextStep } from './trail/trail-model';
+import { allTrails, nextStep, trailLink } from './trail/trail-model';
 import { MiniPetal } from '../shared/mini-petal';
 
 /**
@@ -93,16 +93,12 @@ export class Home {
       entries: this.store.entries(),
       challenges: this.store.challenges(),
       experiments: this.store.experiments(),
+      arrows: this.store.arrows(),
     });
     for (const t of trails) {
       const step = nextStep(t, tools);
       if (!step) continue;
-      const link =
-        t.entry && t.thought
-          ? ['/thoughts', t.entry.id, t.thought.id]
-          : t.challenge
-            ? ['/challenge', t.challenge.id, 'trail']
-            : ['/challenge/experiment', t.experiments[0].id];
+      const link = trailLink(t);
       const belief = this.i18n.translate('home.beliefSoFar', {
         value: t.beliefLatest ?? t.beliefStart,
       });

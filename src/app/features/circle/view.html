@@ -82,6 +82,8 @@
         <app-icon name="trash" />{{ 'common.delete' | transloco }}
       </button>
     </div>
+  } @else if (loaded()) {
+    <p class="muted">{{ 'common.missing' | transloco }}</p>
   }
   <app-confirm-dialog />
 </div>

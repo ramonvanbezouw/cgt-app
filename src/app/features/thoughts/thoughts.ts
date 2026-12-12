@@ -7,7 +7,7 @@ import { SettingsService } from '../../core/settings.service';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay, formatDaySpan } from '../dates';
-import { allTrails, Trail, visibleSteps } from '../trail/trail-model';
+import { allTrails, Trail, trailLink, visibleSteps } from '../trail/trail-model';
 
 type Card =
   | { kind: 'trail'; key: string; at: string; trail: Trail }
@@ -77,6 +77,7 @@ export class ThoughtsPage {
       entries: this.store.entries(),
       challenges: this.store.challenges(),
       experiments: this.store.experiments(),
+      arrows: this.store.arrows(),
     }).map((t): Card => ({ kind: 'trail', key: t.key, at: t.lastAt, trail: t }));
     // Records without a thought (often good moments) stay findable too.
     const records = this.store
@@ -114,11 +115,16 @@ export class ThoughtsPage {
   }
 
   protected link(t: Trail): string[] {
-    if (t.entry && t.thought) return ['/thoughts', t.entry.id, t.thought.id];
-    if (t.challenge) return ['/challenge', t.challenge.id, 'trail'];
-    return ['/challenge/experiment', t.experiments[0].id];
+    return trailLink(t);
   }
 
+  /**
+   * Only downward arrows are left of this thought (its record is gone): there is no belief
+   * rating of the thought itself to show.
+   */
+  protected onlyArrows(t: Trail): boolean {
+    return !t.thought && !t.challenge && !t.experiments.length;
+  }
   protected span(t: Trail): string {
     return formatDaySpan(t.firstAt, t.lastAt, this.settings.language());
   }

@@ -129,6 +129,8 @@
         · {{ 'experiment.detail.done' | transloco: { date: doneAt() } }}
       }
     </p>
+  } @else if (loaded()) {
+    <p class="muted">{{ 'common.missing' | transloco }}</p>
   }
   <app-confirm-dialog />
 </div>
