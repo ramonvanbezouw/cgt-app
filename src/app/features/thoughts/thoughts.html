@@ -74,9 +74,16 @@
     <p class="visually-hidden" aria-live="polite">{{ filtered().length }}</p>
     <ul class="cards">
       @for (c of filtered(); track c.key) {
-        <li class="card" [class.with-circle]="hasCircle(c)">
-          @if (hasCircle(c)) {
-            <app-icon name="circle" class="circle-mark" />
+        <li class="card" [class.with-marks]="hasCircle(c) || arrowOf(c)">
+          @if (hasCircle(c) || arrowOf(c)) {
+            <span class="marks" aria-hidden="true">
+              @if (hasCircle(c)) {
+                <app-icon name="circle" />
+              }
+              @if (arrowOf(c); as a) {
+                <app-icon name="arrow" [class.faded]="a === 'open'" />
+              }
+            </span>
           }
           @if (c.kind === 'trail') {
             @if (c.trail.emotionsLatest; as em) {
@@ -90,6 +97,14 @@
               <a class="stretch" [routerLink]="link(c.trail)">
                 <span class="visually-hidden">{{ 'trail.title' | transloco }}: </span
                 >{{ c.trail.thoughtText }}
+                @if (arrowOf(c); as a) {
+                  <span class="visually-hidden"
+                    >,
+                    {{
+                      (a === 'done' ? 'thoughts.hasArrow' : 'thoughts.arrowOpen') | transloco
+                    }}</span
+                  >
+                }
                 @if (hasCircle(c)) {
                   <span class="visually-hidden">, {{ 'thoughts.hasCircle' | transloco }}</span>
                 }
@@ -101,11 +116,11 @@
                 {{ span(c.trail) }}
               </p>
               <p class="soft step-icons">
-                @for (s of stepsOf(c.trail); track s; let last = $last) {
-                  <app-icon [name]="s" [class.faded]="!c.trail.done[s]" />
-                  @if (!last) {
+                @for (s of stepsOf(c.trail); track s; let first = $first) {
+                  @if (!first) {
                     <span aria-hidden="true">›</span>
                   }
+                  <app-icon [name]="s" [class.faded]="!c.trail.done[s]" />
                 }
                 <span class="visually-hidden">{{ stepsText(c.trail) }}</span>
               </p>

@@ -7,6 +7,7 @@ import {
   trailForThought,
   trailLink,
   visibleSteps,
+  ALL_TOOLS,
 } from './trail-model';
 
 const scores = { ashamed: 0, afraid: 8, sad: 0, angry: 0, happy: 0 };
@@ -60,7 +61,13 @@ describe('trails', () => {
     expect(t.beliefStart).toBe(70);
     expect(t.beliefLatest).toBeNull();
     expect(t.emotionsLatest).toEqual(scores);
-    expect(t.done).toEqual({ fiveG: true, challenge: false, experiment: false, outcome: false });
+    expect(t.done).toEqual({
+      fiveG: true,
+      challenge: false,
+      arrow: false,
+      experiment: false,
+      outcome: false,
+    });
   });
 
   it('collects the challenge and experiments and takes the latest finished belief', () => {
@@ -303,5 +310,18 @@ describe('trails with a missing link', () => {
     expect(
       trailForThought({ entries: [], challenges: [], experiments: [] }, 'e1', 't1'),
     ).toBeNull();
+  });
+});
+
+describe('the downward arrow', () => {
+  it('counts only a finished arrow as done, and is no step in the card row', () => {
+    const t = buildTrail({ entry, challenge, experiments: [] });
+    expect(visibleSteps(t, ALL_TOOLS)).toEqual(['fiveG', 'challenge', 'experiment', 'outcome']);
+    expect(t.done.arrow).toBe(false);
+    const open = arrow('a1', { incomplete: true, doneAt: null });
+    expect(buildTrail({ entry, experiments: [], arrows: [open] }).done.arrow).toBe(false);
+    const done = buildTrail({ entry, experiments: [], arrows: [arrow('a1', {})] });
+    expect(done.done.arrow).toBe(true);
+    expect(visibleSteps(done, ALL_TOOLS)).not.toContain('arrow');
   });
 });

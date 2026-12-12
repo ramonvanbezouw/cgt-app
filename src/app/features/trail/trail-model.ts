@@ -8,7 +8,11 @@ import {
   Thought,
 } from '../../core/models';
 
-export type TrailStep = 'fiveG' | 'challenge' | 'experiment' | 'outcome';
+export type TrailStep = 'fiveG' | 'challenge' | 'arrow' | 'experiment' | 'outcome';
+/**
+ * The step row on a card: the chain that tests the thought itself. The downward arrow is no stage
+ * in it (it goes down to a core belief), so cards show it as a mark, like the circle.
+ */
 export const TRAIL_STEPS: readonly TrailStep[] = ['fiveG', 'challenge', 'experiment', 'outcome'];
 
 /**
@@ -108,6 +112,7 @@ export function buildTrail({
     done: {
       fiveG: !!entry && !entry.incomplete,
       challenge: challenged,
+      arrow: arrows.some((a) => !a.incomplete),
       experiment: experiments.some((x) => x.stage !== 'draft'),
       outcome: finished.length > 0,
     },

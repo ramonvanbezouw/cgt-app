@@ -129,15 +129,24 @@ a.stretch:focus-visible::after {
   width: fit-content;
   margin: 1rem auto;
 }
-/* A circle of influence was made from this record: a quiet mark, not a button of its own. */
-.circle-mark {
+/*
+ * Side branches of this thought, as quiet marks rather than steps or buttons: a downward arrow
+ * (faded while unfinished) and a circle of influence made from its record.
+ */
+.marks {
   position: absolute;
   top: 0.6rem;
   right: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   --icon-size: 14px;
   color: var(--soft);
   pointer-events: none;
 }
-.with-circle .text {
+.marks .faded {
+  opacity: 0.45;
+}
+.with-marks .text {
   padding-right: 0.75rem;
 }

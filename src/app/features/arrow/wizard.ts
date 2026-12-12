@@ -158,6 +158,15 @@ export class ArrowWizard {
         void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
+      // One arrow per thought: an old link to start a new one opens the one already there.
+      const mine = this.store
+        .arrows()
+        .find((a) => a.entryId === entry.id && a.thoughtId === thought.id);
+      if (mine) {
+        const to = mine.incomplete ? ['/arrow', mine.id, 'continue'] : ['/arrow', mine.id];
+        void this.router.navigate(to, { replaceUrl: true });
+        return;
+      }
       this.arrow.set(this.store.createArrow(entry, thought));
       this.showIntro.set(!this.settings.settings().seenIntro['arrow']);
     });

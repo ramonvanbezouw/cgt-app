@@ -705,6 +705,8 @@
     "search": "Zoeken in je gedachten en schema's",
     "noThought": "Geen gedachte",
     "looseExperiment": "Een experiment zonder schema",
+    "hasArrow": "met een pijltjestechniek",
+    "arrowOpen": "pijltjestechniek nog niet af",
     "hasCircle": "met een cirkel van invloed"
   },
   "draftBanner": {
