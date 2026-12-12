@@ -157,8 +157,7 @@
       </dl>
     </section>
 
-    <section class="card" aria-labelledby="circle-title">
-      <h2 id="circle-title">{{ 'circle.title' | transloco }}</h2>
+    <section class="card" [attr.aria-label]="'circle.title' | transloco">
       <app-circle-links [entryId]="e.id" />
     </section>
 

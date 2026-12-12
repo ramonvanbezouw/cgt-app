@@ -28,7 +28,7 @@
     </p>
     @if (store.getMood(day())) {
       <button type="button" class="btn ghost danger" (click)="remove()">
-        {{ 'mood.delete' | transloco }}
+        <app-icon name="trash" />{{ 'mood.delete' | transloco }}
       </button>
     }
   </section>
