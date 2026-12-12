@@ -8,8 +8,15 @@ import {
   Thought,
 } from '../../core/models';
 
-export type TrailStep = 'fiveG' | 'challenge' | 'experiment' | 'outcome';
-export const TRAIL_STEPS: readonly TrailStep[] = ['fiveG', 'challenge', 'experiment', 'outcome'];
+export type TrailStep = 'fiveG' | 'challenge' | 'arrow' | 'experiment' | 'outcome';
+/** The steps in the order the Spoor shows them: the downward arrow sits after the challenge. */
+export const TRAIL_STEPS: readonly TrailStep[] = [
+  'fiveG',
+  'challenge',
+  'arrow',
+  'experiment',
+  'outcome',
+];
 
 /**
  * The path one thought took: the record it came from, its challenge, and every experiment that
@@ -108,6 +115,7 @@ export function buildTrail({
     done: {
       fiveG: !!entry && !entry.incomplete,
       challenge: challenged,
+      arrow: arrows.some((a) => !a.incomplete),
       experiment: experiments.some((x) => x.stage !== 'draft'),
       outcome: finished.length > 0,
     },
@@ -210,17 +218,25 @@ export function nextStep(t: Trail, tools: Tools = ALL_TOOLS): TrailStep | null {
 export interface Tools {
   challenge: boolean;
   experiment: boolean;
+  /** Core beliefs: the downward arrow. */
+  core: boolean;
 }
-export const ALL_TOOLS: Tools = { challenge: true, experiment: true };
+export const ALL_TOOLS: Tools = { challenge: true, experiment: true, core: true };
 
 /**
  * Steps to show in a trail's step row: a switched-off tool drops out, unless this trail already
  * holds work from it.
  */
 export function visibleSteps(t: Trail, tools: Tools): TrailStep[] {
-  return TRAIL_STEPS.filter(
-    (s) => t.done[s] || s === 'fiveG' || (s === 'challenge' ? tools.challenge : tools.experiment),
-  );
+  const on: Record<TrailStep, boolean> = {
+    fiveG: true,
+    challenge: tools.challenge,
+    // An arrow already started stays visible, even when core beliefs were switched off later.
+    arrow: tools.core || t.arrows.length > 0,
+    experiment: tools.experiment,
+    outcome: tools.experiment,
+  };
+  return TRAIL_STEPS.filter((s) => t.done[s] || on[s]);
 }
 
 /**
