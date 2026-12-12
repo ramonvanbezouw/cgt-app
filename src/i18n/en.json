@@ -814,5 +814,61 @@
     "newBelief": "New belief",
     "arrowKept": "The log you started from it is kept.",
     "helpLine": "Is this touching something? You don't have to do it alone."
+  },
+  "info": {
+    "open": "About {{tool}}",
+    "labels": {
+      "what": "What is it?",
+      "why": "Why does it help?",
+      "how": "How it works here"
+    },
+    "trail": {
+      "title": "Your thoughts",
+      "what": "Each card is one thought from a thought record, with everything you did with that thought afterwards. Together that is the trail.",
+      "why": "CBT goes in steps that build on each other. First you learn to notice your thoughts. Then you look at them from different sides, and test them in real life. Sometimes you go deeper, to the belief underneath. You don't have to do everything.",
+      "how": "Open a card to see the trail, from record to outcome. Choose which steps you see in Settings under My steps."
+    },
+    "fiveG": {
+      "title": "The thought record",
+      "what": "A way to take one moment apart in five parts: situation, thoughts, feelings, behaviour and consequences.",
+      "why": "In CBT the idea is that it's not the event itself, but what you think about it, that largely shapes how you feel and what you do. Writing it down shows you that link. After a while you also notice patterns: which thoughts keep coming back, and what you do then.",
+      "how": "Fill it in as soon as you can after the moment. Short is fine, and good moments count too. Each thought becomes a card under Thoughts, where you can continue later."
+    },
+    "challenge": {
+      "title": "Challenging a thought",
+      "what": "You look at one thought from different sides, like a researcher, and look for a thought that fits the facts better.",
+      "why": "Thoughts aren't facts, but in the moment they often feel like it. Asking questions and spotting thinking traps loosens a thought's grip. The aim isn't positive thinking, but realistic thinking.",
+      "how": "You pick a few questions, look at thinking traps and write down a helpful thought. Then you rate the thought and your feelings again. A small change is still a change."
+    },
+    "experiment": {
+      "title": "A behavioural experiment",
+      "what": "You test a thought in real life: you predict what will happen, you do it, and you see what really happened.",
+      "why": "What you experience yourself is often more convincing than what you reason out on paper. Many thoughts last because we never test them: we avoid the situation, or do something to feel safer. An experiment gives you new evidence.",
+      "how": "First you write down your prediction and your plan. After the experiment you fill in the outcome and compare it with your prediction. An outcome that disappoints still teaches you something."
+    },
+    "arrow": {
+      "title": "The downward arrow",
+      "what": "You follow one thought downwards with the question: suppose it's true, what would that mean? That leads you to the belief underneath.",
+      "why": "Underneath separate thoughts there are often a few deeper beliefs about yourself, others or the world, usually formed long ago. They colour how you see many situations. Knowing them helps you understand why some moments hit so hard.",
+      "how": "You write an answer layer by layer, until you feel you've reached the core. You decide when that is. This can come close: stop whenever you like, what you wrote is kept."
+    },
+    "log": {
+      "title": "The positive data log",
+      "what": "Next to an old core belief you put a new, realistic belief. You then collect small things you notice that fit that new belief.",
+      "why": "An old belief works like a filter: what fits it you see at once, what doesn't slips away. Writing down what does fit the new belief teaches you to see that too. This kind of change is slow, over weeks or months.",
+      "how": "Write down what you notice, including small and ordinary things. Now and then, rate again how strongly you believe both. The lines show how that shifts."
+    },
+    "circle": {
+      "title": "The circle of influence",
+      "what": "You sort what's on your mind into three rings: what you control, what you can influence, and what's outside your reach.",
+      "why": "Worrying is often about things you can do little about. That costs a lot of energy and gives little back. Sorting it shows where your energy makes a difference, and what you can let go.",
+      "how": "Write down what plays a part and put each thing in a ring. Then you can choose one or two small steps, if you like."
+    },
+    "mood": {
+      "title": "The mood diary",
+      "what": "Each day you give your mood a score from 0 to 10. If you like, you also score a few areas of your life and write a short note.",
+      "why": "Mood often changes gradually, and looking back you mostly remember the hard days. A score per day shows how it really went. It also shows what goes together with better or harder days.",
+      "how": "Once a day is enough, ideally around the same time. Forgetting a day is fine: you can still fill in an earlier day."
+    }
   }
 }

@@ -13,11 +13,12 @@ import { SettingsService } from '../../core/settings.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { formatDay } from '../dates';
+import { ToolInfo } from '../../shared/tool-info';
 
 /** One downward arrow: the thought, every layer under it, and the core with its belief. */
 @Component({
   selector: 'app-arrow-detail',
-  imports: [RouterLink, TranslocoPipe, Icon, ConfirmDialog],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styleUrl: './chain.css',

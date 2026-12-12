@@ -814,5 +814,61 @@
     "newBelief": "Nieuwe overtuiging",
     "arrowKept": "Het logboek dat je ermee begon blijft bewaard.",
     "helpLine": "Raakt dit je? Je hoeft het niet alleen te doen."
+  },
+  "info": {
+    "open": "Over {{tool}}",
+    "labels": {
+      "what": "Wat is het?",
+      "why": "Waarom helpt het?",
+      "how": "Zo werkt het hier"
+    },
+    "trail": {
+      "title": "Je gedachten",
+      "what": "Elke kaart is één gedachte uit een 5G-schema, met alles wat je daarna met die gedachte deed. Samen heet dat het spoor.",
+      "why": "CGT gaat in stappen die op elkaar voortbouwen. Eerst leer je je gedachten opmerken. Daarna bekijk je ze van verschillende kanten, en test je ze in het echt. Soms ga je dieper, naar de overtuiging eronder. Je hoeft niet alles te doen.",
+      "how": "Open een kaart om het spoor te zien, van schema tot uitkomst. Welke stappen je ziet, kies je in Instellingen bij Mijn stappen."
+    },
+    "fiveG": {
+      "title": "Het 5G-schema",
+      "what": "Een manier om één moment uit elkaar te halen in vijf delen: gebeurtenis, gedachten, gevoelens, gedrag en gevolgen.",
+      "why": "In CGT is het idee dat niet de gebeurtenis zelf, maar wat je erover denkt grotendeels bepaalt hoe je je voelt en wat je doet. Door het op te schrijven, zie je die schakel. Na een tijdje herken je ook patronen: welke gedachten vaak terugkomen, en wat je dan doet.",
+      "how": "Vul het zo kort mogelijk na het moment in. Kort mag, en fijne momenten tellen ook. Elke gedachte wordt een kaart bij Gedachten, waar je later mee verder kunt."
+    },
+    "challenge": {
+      "title": "Een gedachte uitdagen",
+      "what": "Je bekijkt één gedachte van verschillende kanten, als een onderzoeker, en zoekt een gedachte die beter bij de feiten past.",
+      "why": "Gedachten zijn geen feiten, maar op het moment zelf voelen ze vaak wel zo. Door vragen te stellen en denkfouten te herkennen, krijgt een gedachte minder grip. Het doel is geen positief denken, maar realistisch denken.",
+      "how": "Je kiest een paar vragen, kijkt naar denkfouten en schrijft een helpende gedachte op. Daarna scoor je de gedachte en je gevoelens opnieuw. Een kleine verandering is ook een verandering."
+    },
+    "experiment": {
+      "title": "Een gedragsexperiment",
+      "what": "Je test een gedachte in het echt: je voorspelt wat er gaat gebeuren, je doet het, en je kijkt wat er echt gebeurde.",
+      "why": "Wat je zelf meemaakt, overtuigt vaak meer dan wat je op papier bedenkt. Veel gedachten blijven bestaan omdat we ze nooit testen: we vermijden de situatie, of doen iets om ons veiliger te voelen. Een experiment geeft je nieuw bewijs.",
+      "how": "Eerst schrijf je je voorspelling en je plan op. Na het experiment vul je de uitkomst in en vergelijk je die met je voorspelling. Ook een uitkomst die tegenvalt, leert je iets."
+    },
+    "arrow": {
+      "title": "De pijltjestechniek",
+      "what": "Je volgt één gedachte naar beneden met de vraag: stel dat het waar is, wat zou dat dan betekenen? Zo kom je bij de overtuiging die eronder zit.",
+      "why": "Onder losse gedachten liggen vaak een paar diepere overtuigingen over jezelf, anderen of de wereld, die meestal al lang geleden zijn ontstaan. Ze kleuren hoe je veel situaties ziet. Als je ze kent, begrijp je beter waarom sommige momenten zo hard binnenkomen.",
+      "how": "Je schrijft laag voor laag een antwoord, tot je voelt dat je bij de kern bent. Jij bepaalt wanneer dat is. Dit kan dichtbij komen: stop wanneer je wilt, wat je schreef blijft bewaard."
+    },
+    "log": {
+      "title": "Het positief logboek",
+      "what": "Naast een oude kernovertuiging zet je een nieuwe, realistische overtuiging. Daarbij verzamel je kleine dingen die je ziet en die bij die nieuwe overtuiging passen.",
+      "why": "Een oude overtuiging werkt als een filter: wat erbij past, zie je meteen, en wat er niet bij past, glipt weg. Door op te schrijven wat wél bij de nieuwe overtuiging past, leer je ook dat te zien. Zo'n verandering gaat langzaam, in weken of maanden.",
+      "how": "Schrijf op wat je opvalt, ook kleine en gewone dingen. Schat af en toe opnieuw in hoe sterk je beide overtuigingen gelooft. De lijnen laten zien hoe dat verschuift."
+    },
+    "circle": {
+      "title": "De cirkel van invloed",
+      "what": "Je ordent wat je bezighoudt in drie ringen: wat je zelf in de hand hebt, waar je invloed op hebt, en wat buiten jou ligt.",
+      "why": "Piekeren gaat vaak over dingen waar je weinig aan kunt doen. Dat kost veel energie en levert weinig op. Als je het ordent, zie je waar je energie verschil maakt, en wat je mag loslaten.",
+      "how": "Schrijf op wat er meespeelt en zet elk ding in een ring. Daarna kun je één of twee kleine stappen kiezen, als je wilt."
+    },
+    "mood": {
+      "title": "Het stemmingsdagboek",
+      "what": "Je geeft elke dag je stemming een cijfer van 0 tot 10. Als je wilt, scoor je ook een paar gebieden van je leven en schrijf je een korte notitie.",
+      "why": "Stemming verandert vaak geleidelijk, en achteraf onthoud je vooral de zware dagen. Een score per dag laat zien hoe het echt ging. Zo zie je ook wat samengaat met betere of zwaardere dagen.",
+      "how": "Eén keer per dag is genoeg, het liefst rond hetzelfde moment. Een dag vergeten is niet erg: je kunt een eerdere dag nog invullen."
+    }
   }
 }

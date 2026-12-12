@@ -17,6 +17,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { autosave } from '../../shared/autosave';
 import { ToolIntro } from '../../shared/tool-intro';
+import { ToolInfo } from '../../shared/tool-info';
 
 type Phase = 'plan' | 'outcome';
 type Step = 'thought' | 'prediction' | 'plan' | 'outcome' | 'compare' | 'rerate';
@@ -42,7 +43,7 @@ export function experimentHasContent(x: Experiment): boolean {
  */
 @Component({
   selector: 'app-experiment-wizard',
-  imports: [TranslocoPipe, Icon, HelpToggle, ToolIntro],
+  imports: [ToolInfo, TranslocoPipe, Icon, HelpToggle, ToolIntro],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './wizard.html',
   styleUrl: '../challenge/wizard.css',

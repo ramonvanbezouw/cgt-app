@@ -8,6 +8,7 @@ import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay, formatDaySpan } from '../dates';
 import { allTrails, Trail, trailLink, visibleSteps } from '../trail/trail-model';
+import { ToolInfo } from '../../shared/tool-info';
 
 type Card =
   | { kind: 'trail'; key: string; at: string; trail: Trail }
@@ -20,7 +21,7 @@ type Card =
  */
 @Component({
   selector: 'app-thoughts',
-  imports: [RouterLink, TranslocoPipe, Icon, MiniPetal],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, MiniPetal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './thoughts.html',
   styleUrl: './thoughts.css',

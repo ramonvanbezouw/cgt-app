@@ -4,11 +4,12 @@
       <a routerLink="/thoughts" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
         ><app-icon name="back"
       /></a>
-      <div>
+      <div class="grow">
         <p class="eyebrow">{{ 'trail.title' | transloco }}</p>
         <h1 tabindex="-1">{{ t.thoughtText }}</h1>
         <app-belief-line [values]="ratings()" />
       </div>
+      <app-tool-info tool="trail" icon="trail" />
     </div>
 
     <ol class="steps">

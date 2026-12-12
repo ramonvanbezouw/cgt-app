@@ -25,6 +25,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
+import { ToolInfo } from '../../shared/tool-info';
 
 type Step = 'thought' | 'questions' | 'distortions' | 'helpful' | 'rerate';
 const STEPS: Step[] = ['thought', 'questions', 'distortions', 'helpful', 'rerate'];
@@ -42,7 +43,7 @@ export function challengeHasContent(c: Challenge): boolean {
  */
 @Component({
   selector: 'app-challenge-wizard',
-  imports: [TranslocoPipe, Icon, HelpToggle, ToolIntro, EmotionSliders],
+  imports: [ToolInfo, TranslocoPipe, Icon, HelpToggle, ToolIntro, EmotionSliders],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './wizard.html',
   styleUrl: './wizard.css',

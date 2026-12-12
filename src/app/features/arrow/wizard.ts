@@ -17,6 +17,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
+import { ToolInfo } from '../../shared/tool-info';
 
 type Step = 'layer' | 'core';
 
@@ -49,7 +50,7 @@ export function splitAtCore(
  */
 @Component({
   selector: 'app-arrow-wizard',
-  imports: [RouterLink, TranslocoPipe, Icon, HelpToggle, ToolIntro],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, HelpToggle, ToolIntro],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './wizard.html',
   styleUrls: ['../challenge/wizard.css', './chain.css'],

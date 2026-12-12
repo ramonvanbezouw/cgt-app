@@ -7,10 +7,11 @@ import { SettingsService } from '../../core/settings.service';
 import { countByRing, MiniRings } from '../../shared/circle-rings';
 import { Icon } from '../../shared/icon';
 import { formatDateTime } from '../dates';
+import { ToolInfo } from '../../shared/tool-info';
 
 @Component({
   selector: 'app-circle-list',
-  imports: [RouterLink, TranslocoPipe, Icon, MiniRings],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, MiniRings],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -18,6 +19,7 @@ import { formatDateTime } from '../dates';
         <h1 tabindex="-1" class="with-icon">
           <app-icon name="circle" />{{ 'circle.title' | transloco }}
         </h1>
+        <app-tool-info tool="circle" icon="circle" />
       </div>
       <a routerLink="/circle/new" class="btn primary block big"
         ><app-icon name="plus" />{{ 'circle.new' | transloco }}</a

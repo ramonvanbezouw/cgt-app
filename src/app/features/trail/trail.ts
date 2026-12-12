@@ -11,6 +11,7 @@ import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
 import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model';
+import { ToolInfo } from '../../shared/tool-info';
 
 /**
  * The trail (spoor) of one thought, top to bottom: the 5G record it came from, the challenge,
@@ -19,7 +20,7 @@ import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model
  */
 @Component({
   selector: 'app-trail',
-  imports: [RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, CircleLinks, BeliefLine],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, CircleLinks, BeliefLine],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trail.html',
   styles: `
