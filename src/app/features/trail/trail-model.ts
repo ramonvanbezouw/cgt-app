@@ -4,6 +4,7 @@ import {
   EmotionScores,
   Experiment,
   FiveGEntry,
+  HIGH_BELIEF,
   Thought,
 } from '../../core/models';
 
@@ -190,9 +191,6 @@ export function trailLink(t: Trail): string[] {
   return ['/challenge/experiment', t.experiments[0]?.id ?? ''];
 }
 
-/** Belief from which an untouched thought is offered for challenging (as "nog uitdagen" was). */
-export const CHALLENGE_FROM = 60;
-
 /**
  * The next step on a trail, or null when nothing waits. Work already started comes first;
  * a fresh challenge is only offered for a strongly believed thought.
@@ -202,7 +200,7 @@ export function nextStep(t: Trail, tools: Tools = ALL_TOOLS): TrailStep | null {
   if (tools.challenge && t.challenge?.incomplete) return 'challenge';
   if (tools.experiment && t.experiments.some((x) => x.stage === 'draft')) return 'experiment';
   if (tools.experiment && t.experiments.some((x) => x.stage === 'planned')) return 'outcome';
-  if (tools.challenge && !t.challenge && t.thought && t.beliefStart >= CHALLENGE_FROM)
+  if (tools.challenge && !t.challenge && t.thought && t.beliefStart >= HIGH_BELIEF)
     return 'challenge';
   if (tools.experiment && t.done.challenge && !t.experiments.length) return 'experiment';
   return null;

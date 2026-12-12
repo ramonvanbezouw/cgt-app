@@ -11,6 +11,7 @@ import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
 import { beliefRatings, buildTrail, Trail, trailForThought } from './trail-model';
+import { TrailsService } from './trails.service';
 
 /**
  * The trail (spoor) of one thought, top to bottom: the 5G record it came from, the challenge,
@@ -172,6 +173,7 @@ export class TrailPage {
   protected readonly loaded = this.store.loaded;
   protected readonly settings = inject(SettingsService);
   private readonly i18n = inject(TranslocoService);
+  private readonly trails = inject(TrailsService);
 
   /** Either a challenge id, or the record and thought the trail starts from. */
   readonly id = input<string>();
@@ -185,12 +187,7 @@ export class TrailPage {
   });
 
   protected readonly trail = computed(() => {
-    const data = {
-      entries: this.store.entries(),
-      challenges: this.store.challenges(),
-      experiments: this.store.experiments(),
-      arrows: this.store.arrows(),
-    };
+    const data = this.trails.data();
     const id = this.id();
     if (!id) return trailForThought(data, this.entryId() ?? '', this.thoughtId() ?? '');
     const c = this.store.getChallenge(id);

@@ -22,6 +22,7 @@ import { Icon } from '../../shared/icon';
 import { ToolIntro } from '../../shared/tool-intro';
 import { formatDateTime } from '../dates';
 import { autosave } from '../../shared/autosave';
+import { focusInMain } from '../../shared/dom';
 
 export function circleHasContent(c: Circle): boolean {
   return c.items.length > 0;
@@ -176,13 +177,13 @@ export class CircleEditor {
 
   protected toSteps(): void {
     this.stage.set('steps');
-    this.focusHeading();
+    focusInMain();
   }
 
   protected back(): void {
     if (this.stage() === 'steps') {
       this.stage.set('place');
-      this.focusHeading();
+      focusInMain();
     } else {
       void this.close();
     }
@@ -201,9 +202,5 @@ export class CircleEditor {
     this.circle.set(done);
     await this.autosave.saveNow(done);
     await this.router.navigate(['/circle', done.id], { replaceUrl: true });
-  }
-
-  private focusHeading(): void {
-    setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
   }
 }

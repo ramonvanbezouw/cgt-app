@@ -93,14 +93,19 @@ export type ListField = {
   [K in RecordField]: Types[K] extends { kind: 'list' } ? K : never;
 }[RecordField];
 type SingleField = Exclude<RecordField, ListField>;
-type ItemOf<K extends ListField> = ValueOf<K> extends (infer T)[] ? T : never;
+/** One item of a list type, like a single FiveGEntry for `entries`. */
+export type ItemOf<K extends ListField> = ValueOf<K> extends (infer T)[] ? T : never;
 
 export const RECORD_FIELDS = Object.keys(RECORD_TYPES) as RecordField[];
 
+/** The id of one item of a list type (an entry id, or a mood's date). */
+export function idOf<K extends ListField>(field: K, item: ItemOf<K>): string {
+  return (RECORD_TYPES[field] as unknown as ListType<ItemOf<K>>).idOf(item);
+}
+
 /** The storage key of one item of a list type. */
 export function recordKey<K extends ListField>(field: K, item: ItemOf<K>): string {
-  const t = RECORD_TYPES[field] as unknown as ListType<ItemOf<K>>;
-  return t.prefix + t.idOf(item);
+  return RECORD_TYPES[field].prefix + idOf(field, item);
 }
 
 /** The storage key of a list item by its id (an entry id, or a mood's date). */
