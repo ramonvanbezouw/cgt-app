@@ -36,4 +36,18 @@ describe('delete warning for a 5G record', () => {
       'Delete this record? This cannot be undone. 2 experiments and 1 circle are kept, apart from this record.',
     );
   });
+
+  it('uses plural words and verbs for more than one, in Dutch and English', () => {
+    const many = { challenges: 3, arrows: 2, experiments: 2, circles: 2 };
+    expect(deleteMessage(many, translator(nl))).toBe(
+      'Dit schema verwijderen? Dan verdwijnt ook: 3 uitdagingen en 2 pijltjestechnieken. Dit kan niet ongedaan worden gemaakt. 2 experimenten en 2 cirkels blijven bewaard, los van dit schema.',
+    );
+    expect(deleteMessage(many, translator(en))).toBe(
+      'Delete this record? This also deletes: 3 challenges and 2 downward arrows. This cannot be undone. 2 experiments and 2 circles are kept, apart from this record.',
+    );
+    // One of each kept item still makes two, so the verb is plural.
+    expect(deleteMessage({ ...none, experiments: 1, circles: 1 }, translator(nl))).toBe(
+      'Dit schema verwijderen? Dit kan niet ongedaan worden gemaakt. 1 experiment en 1 cirkel blijven bewaard, los van dit schema.',
+    );
+  });
 });
