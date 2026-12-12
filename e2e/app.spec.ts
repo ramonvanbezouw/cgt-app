@@ -1051,3 +1051,191 @@ test('the info button explains a tool and closes again', async ({ page }) => {
   await expect(sheet).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Situation' })).toBeVisible();
 });
+
+/** A backup file with one finished record, as the app writes it. */
+function backupWith(event: string, thought: string): object {
+  const at = '2026-12-01T09:00:00.000Z';
+  return {
+    app: 'cogito',
+    format: 1,
+    exportedAt: at,
+    encrypted: false,
+    data: {
+      entries: [
+        {
+          id: 'e1',
+          occurredAt: at,
+          createdAt: at,
+          updatedAt: at,
+          event,
+          situationTags: ['work'],
+          thoughts: [{ id: 't1', text: thought, belief: 70 }],
+          emotions: { ashamed: 0, afraid: 6, sad: 0, angry: 0, happy: 0 },
+          behaviour: 'Stayed quiet',
+          behaviourTags: [],
+          consequenceShort: 'Relieved',
+          consequenceLong: '',
+          incomplete: false,
+          scoresLocked: false,
+        },
+      ],
+      tags: ['work'],
+    },
+  };
+}
+
+/** Goes to settings from anywhere, through the overview. */
+async function openSettings(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Settings' }).click();
+}
+
+/** Picks `file` as the backup to restore, on the settings page. */
+async function pickBackup(page: Page, file: object | Buffer): Promise<void> {
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.isBuffer(file) ? file : Buffer.from(JSON.stringify(file)),
+  });
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore backup' }).click();
+}
+
+/** Makes a backup from the settings page and returns the downloaded file. */
+async function makeBackup(page: Page): Promise<{ text: Buffer; name: string }> {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Make backup' }).click();
+  const d = await download;
+  const path = await d.path();
+  const { readFile } = await import('node:fs/promises');
+  return { text: await readFile(path), name: d.suggestedFilename() };
+}
+
+test('makes a backup, encrypted once a pincode is set, and restores it only with that pincode', async ({
+  page,
+}) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, backupWith('Book club', 'Nobody listens to me'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+  await expect(page.getByText('No backup made yet.')).toBeVisible();
+
+  // Without a pincode, the backup is a readable file with everything in it.
+  const plain = await makeBackup(page);
+  expect(plain.name).toMatch(/^cogito-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  const plainFile = JSON.parse(plain.text.toString());
+  expect(plainFile.encrypted).toBe(false);
+  expect(plainFile.data.entries[0].thoughts[0].text).toBe('Nobody listens to me');
+  await expect(page.getByText(/Last backup:/)).toBeVisible();
+  await expect(page.getByText('No backup made yet.')).toHaveCount(0);
+
+  // With a pincode, nothing in the file can be read without it.
+  await page.getByRole('button', { name: 'Set pincode' }).click();
+  await page.getByLabel('New pincode or password').fill('2468');
+  await page.getByLabel('Repeat').fill('2468');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+  const sealed = await makeBackup(page);
+  expect(JSON.parse(sealed.text.toString()).encrypted).toBe(true);
+  expect(sealed.text.toString()).not.toContain('Nobody listens');
+  expect(sealed.text.toString()).not.toContain('Book club');
+
+  // Start over on this device, with other data, then restore the encrypted backup.
+  await page.getByRole('button', { name: 'Delete all data' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete all data' }).click();
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, backupWith('Bus stop', 'I will miss the bus'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  await pickBackup(page, sealed.text);
+  const secret = page.getByLabel('This backup is encrypted. Enter the pincode you used back then.');
+  await secret.fill('0000');
+  await page.locator('form').getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByText("That pincode doesn't match this backup.")).toBeVisible();
+  await secret.fill('2468');
+  await page.locator('form').getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /I will miss the bus/ })).toHaveCount(0);
+
+  // The data from before the restore can be put back once.
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Undo restore' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Undo restore' }).click();
+  await expect(page.getByText('Data from before the restore is back.')).toBeVisible();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /I will miss the bus/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toHaveCount(0);
+});
+
+test('refuses a file that is not a backup, and keeps the data as it was', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, backupWith('Book club', 'Nobody listens to me'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'notes.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"hello": "world"}'),
+  });
+  await expect(page.getByText('This is not a valid Cogito backup.')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toBeVisible();
+});
+
+test('deleting all data leaves nothing behind, also after a reload', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, backupWith('Book club', 'Nobody listens to me'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  // Cancelling keeps everything.
+  await page.getByRole('button', { name: 'Delete all data' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toBeVisible();
+
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Delete all data' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete all data' }).click();
+  await page.reload();
+  await startApp(page);
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toHaveCount(0);
+});
+
+test('edits a saved record, and the change survives a reload', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, backupWith('Book club', 'Nobody listens to me'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  await page.goto('./#/5g/e1');
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit', level: 1 })).toBeVisible();
+  await expectAccessible(page);
+  const situation = page.getByRole('textbox', { name: 'Situation', exact: true });
+  await expect(situation).toHaveValue('Book club');
+  await situation.fill('Book club at Anna’s');
+  await page.getByRole('textbox', { name: 'Thoughts 1' }).fill('Nobody listens when I talk');
+
+  // Without a situation it can't be saved.
+  const save = page.getByRole('button', { name: 'Save' });
+  await situation.fill('');
+  await expect(save).toBeDisabled();
+  await situation.fill('Book club at Anna’s');
+  await save.click();
+  await expect(page).toHaveURL(/#\/5g\/e1$/);
+  await expect(page.getByText('Book club at Anna’s')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('Book club at Anna’s')).toBeVisible();
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Trail: Nobody listens when I talk' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toHaveCount(0);
+});
