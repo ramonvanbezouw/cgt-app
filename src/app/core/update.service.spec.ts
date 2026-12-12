@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SwUpdate } from '@angular/service-worker';
+import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import { UpdateService } from './update.service';
 
@@ -39,5 +39,29 @@ describe('UpdateService.check', () => {
 
   it('shows dev as version in local builds', () => {
     expect(setup({ isEnabled: false }).version).toBe('dev');
+  });
+
+  it('does not go online again once a version is ready', async () => {
+    const checkForUpdate = vi.fn(() => Promise.resolve(true));
+    const s = setup({ isEnabled: true, checkForUpdate });
+    await s.check();
+    expect(await s.check()).toBe('ready');
+    expect(checkForUpdate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('UpdateService.start', () => {
+  it('shows the banner once a new version is ready, not when it is only found', () => {
+    const versionUpdates = new Subject<VersionEvent>();
+    const s = setup({ isEnabled: true, versionUpdates });
+    s.start();
+    versionUpdates.next({ type: 'VERSION_DETECTED', version: { hash: 'b' } });
+    expect(s.available()).toBe(false);
+    versionUpdates.next({
+      type: 'VERSION_READY',
+      currentVersion: { hash: 'a' },
+      latestVersion: { hash: 'b' },
+    });
+    expect(s.available()).toBe(true);
   });
 });
