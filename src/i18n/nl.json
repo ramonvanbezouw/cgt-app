@@ -153,7 +153,10 @@
     "line113": "113 Zelfmoordpreventie: bel 113 of gratis 0800-0113, of chat via 113.nl. Dag en nacht bereikbaar.",
     "gp": "Je huisarts, of buiten kantoortijd de huisartsenpost.",
     "emergency": "In een noodsituatie: bel 112.",
-    "note": "Cogito belt of verstuurt nooit iets voor je."
+    "note": "Cogito belt of verstuurt nooit iets voor je.",
+    "heavyTitle": "Het mag zwaar voelen",
+    "heavy": "Stilstaan bij wat pijn doet kan confronterend zijn. Dat het zwaar voelt, betekent niet dat het misgaat. Je kijkt bewust naar gedachten en patronen die anders vanzelf gaan.",
+    "pause": "Je mag ook even stoppen. Alles wat je deed blijft bewaard, en je kunt later verder."
   },
   "welcome": {
     "title": "Welkom bij Cogito",
