@@ -18,6 +18,7 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
 import { buildReminderIcs } from './reminder';
+import { downloadFile } from '../shared/dom';
 
 @Component({
   selector: 'app-settings',
@@ -255,12 +256,7 @@ export class SettingsPage {
 
   protected addReminder(): void {
     const ics = buildReminderIcs(this.reminderTime(), this.t('settings.reminderTitle'));
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'reminder.ics';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(new Blob([ics], { type: 'text/calendar' }), 'reminder.ics');
   }
 
   protected async wipe(): Promise<void> {

@@ -8,13 +8,10 @@ import { AppMark } from '../shared/app-mark';
 import { Icon } from '../shared/icon';
 import { InstallHint } from '../shared/install-hint';
 import { localDayKey } from './dates';
-import { allTrails, nextStep, trailLink } from './trail/trail-model';
+import { nextStep, trailLink } from './trail/trail-model';
+import { TrailsService } from './trail/trails.service';
 import { MiniPetal } from '../shared/mini-petal';
 
-/**
- * Overview. Deliberately no greeting, no date header and no automatic "insights":
- * it shows what was registered, so the user discovers patterns themselves.
- */
 /** Most mini petals per day in the week strip; more records show as "+n". */
 const WEEK_PETALS_MAX = 2;
 
@@ -23,6 +20,10 @@ interface WeekEntry {
   strongest: ReturnType<typeof strongestEmotion>;
 }
 
+/**
+ * Overview. Deliberately no greeting, no date header and no automatic "insights":
+ * it shows what was registered, so the user discovers patterns themselves.
+ */
 @Component({
   selector: 'app-home',
   imports: [RouterLink, TranslocoPipe, AppMark, Icon, InstallHint, MiniPetal],
@@ -34,6 +35,7 @@ export class Home {
   protected readonly store = inject(EntriesStore);
   private readonly settings = inject(SettingsService);
   private readonly i18n = inject(TranslocoService);
+  private readonly trails = inject(TrailsService);
 
   protected readonly today = localDayKey(new Date());
   protected readonly todayMood = computed(() => this.store.getMood(this.today));
@@ -89,17 +91,8 @@ export class Home {
    * purpose: a list or a count would read as a backlog, and a backlog invites guilt and avoidance.
    */
   protected readonly next = computed(() => {
-    const tools = {
-      challenge: this.settings.challengeOn(),
-      experiment: this.settings.experimentOn(),
-    };
-    const trails = allTrails({
-      entries: this.store.entries(),
-      challenges: this.store.challenges(),
-      experiments: this.store.experiments(),
-      arrows: this.store.arrows(),
-    });
-    for (const t of trails) {
+    const tools = this.trails.tools();
+    for (const t of this.trails.all()) {
       const step = nextStep(t, tools);
       if (!step) continue;
       const link = trailLink(t);

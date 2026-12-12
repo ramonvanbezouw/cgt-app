@@ -26,9 +26,10 @@ import {
 } from './fields';
 import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
+import { focusInMain } from '../../shared/dom';
 
 type Step = 'event' | 'thoughts' | 'feelings' | 'behaviour' | 'consequences';
-const FULL: Step[] = ['event', 'thoughts', 'feelings', 'behaviour', 'consequences'];
+const STEPS: Step[] = ['event', 'thoughts', 'feelings', 'behaviour', 'consequences'];
 
 /** Finishing a record later picks up at the first step that is still empty. */
 function firstOpenStep(e: FiveGEntry): number {
@@ -108,9 +109,9 @@ export class Wizard {
   protected readonly entry = signal<FiveGEntry | null>(null);
   protected readonly stepIndex = signal(0);
   protected readonly showIntro = signal(!this.settings.settings().seenIntro['fiveG']);
-  protected readonly steps = computed(() => FULL);
-  protected readonly step = computed(() => this.steps()[this.stepIndex()]);
-  protected readonly isLast = computed(() => this.stepIndex() === this.steps().length - 1);
+  protected readonly steps = STEPS;
+  protected readonly step = computed(() => STEPS[this.stepIndex()]);
+  protected readonly isLast = computed(() => this.stepIndex() === STEPS.length - 1);
   protected readonly canNext = computed(() => {
     const e = this.entry();
     if (!e) return false;
@@ -161,7 +162,7 @@ export class Wizard {
       void this.finish();
     } else {
       this.stepIndex.update((i) => i + 1);
-      this.focusHeading();
+      focusInMain();
     }
   }
 
@@ -170,7 +171,7 @@ export class Wizard {
       void this.close();
     } else {
       this.stepIndex.update((i) => i - 1);
-      this.focusHeading();
+      focusInMain();
     }
   }
 
@@ -194,9 +195,5 @@ export class Wizard {
     this.entry.set(done);
     await this.autosave.saveNow(done);
     await this.router.navigate(['/5g', done.id], { replaceUrl: true });
-  }
-
-  private focusHeading(): void {
-    setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
   }
 }

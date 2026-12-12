@@ -131,10 +131,11 @@ describe('EntriesStore', () => {
 
 describe('EntriesStore challenges', () => {
   let store: EntriesStore;
+  let vault: VaultService;
 
   beforeEach(async () => {
     await idbClearAll();
-    const vault = TestBed.inject(VaultService);
+    vault = TestBed.inject(VaultService);
     store = TestBed.inject(EntriesStore);
     await vault.init();
     for (let i = 0; i < 50 && !store.loaded(); i++) {
@@ -152,13 +153,6 @@ describe('EntriesStore challenges', () => {
     await store.save(e);
     return store.get(e.id)!;
   }
-
-  it('lists strongly believed thoughts until a challenge is started', async () => {
-    const e = await entryWithThought();
-    expect(store.toChallenge().map((x) => x.thought.id)).toEqual(['t1']);
-    await store.saveChallenge(store.createChallenge(e, e.thoughts[0]));
-    expect(store.toChallenge()).toEqual([]);
-  });
 
   it('copies the original ratings and locks the entry once finished', async () => {
     const e = await entryWithThought();
@@ -225,12 +219,16 @@ describe('EntriesStore challenges', () => {
     expect(x.thought).toBe(c.thoughtText);
   });
 
-  it('lists planned experiments as waiting for an outcome', async () => {
+  it('saving again replaces the record in memory and in storage; delete removes both', async () => {
     const x = { ...store.createExperiment(), thought: 't', stage: 'planned' as const };
     await store.saveExperiment(x);
-    expect(store.awaitingOutcome().map((a) => a.id)).toEqual([x.id]);
     await store.saveExperiment({ ...x, stage: 'done', doneAt: new Date().toISOString() });
-    expect(store.awaitingOutcome()).toEqual([]);
+    expect(store.experiments().map((a) => [a.id, a.stage])).toEqual([[x.id, 'done']]);
+    const stored = await vault.readAll();
+    expect((stored.get('experiment:' + x.id) as { stage: string }).stage).toBe('done');
+    await store.deleteExperiment(x.id);
+    expect(store.experiments()).toEqual([]);
+    expect((await vault.readAll()).has('experiment:' + x.id)).toBe(false);
   });
 
   it('only adds an experiment lesson to the helpful thoughts when chosen', async () => {

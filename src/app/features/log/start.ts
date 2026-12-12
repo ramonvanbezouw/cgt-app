@@ -17,6 +17,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { autosave } from '../../shared/autosave';
 import { formatDay } from '../dates';
+import { focusInMain } from '../../shared/dom';
 
 type Step = 'link' | 'belief' | 'rate';
 
@@ -161,7 +162,7 @@ export class LogStart {
     }
     if (this.step() === 'rate') return this.begin();
     this.stepIndex.update((i) => i + 1);
-    setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
+    focusInMain();
   }
 
   protected back(): void {

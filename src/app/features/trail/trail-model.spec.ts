@@ -152,6 +152,23 @@ describe('trails', () => {
     ).toBeNull();
   });
 
+  it('offers a fresh challenge from 60% belief', () => {
+    const at = (belief: number) =>
+      nextStep(
+        trailForThought(
+          {
+            entries: [{ ...entry, thoughts: [{ id: 't1', text: 'x', belief }] }],
+            challenges: [],
+            experiments: [],
+          },
+          'e1',
+          't1',
+        )!,
+      );
+    expect(at(60)).toBe('challenge');
+    expect(at(59)).toBeNull();
+  });
+
   it('offers no step of a switched-off tool, but keeps work already done visible', () => {
     const off = { challenge: true, experiment: false };
     const t = buildTrail({ entry, challenge, experiments: [] });

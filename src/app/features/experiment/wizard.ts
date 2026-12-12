@@ -17,6 +17,7 @@ import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { autosave } from '../../shared/autosave';
 import { ToolIntro } from '../../shared/tool-intro';
+import { focusInMain } from '../../shared/dom';
 
 type Phase = 'plan' | 'outcome';
 type Step = 'thought' | 'prediction' | 'plan' | 'outcome' | 'compare' | 'rerate';
@@ -184,7 +185,7 @@ export class ExperimentWizard {
       void this.finish();
     } else {
       this.stepIndex.update((i) => i + 1);
-      this.focusHeading();
+      focusInMain();
     }
   }
 
@@ -193,7 +194,7 @@ export class ExperimentWizard {
       void this.close();
     } else {
       this.stepIndex.update((i) => i - 1);
-      this.focusHeading();
+      focusInMain();
     }
   }
 
@@ -215,9 +216,5 @@ export class ExperimentWizard {
     this.experiment.set(done);
     await this.autosave.saveNow(done);
     await this.router.navigate(['/challenge/experiment', done.id], { replaceUrl: true });
-  }
-
-  private focusHeading(): void {
-    setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
   }
 }

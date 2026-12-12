@@ -12,6 +12,7 @@ import { MoodChart } from '../../shared/mood-chart';
 import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime, formatDay, localDayKey } from '../dates';
 import { daysBack, sessionCounts, sessionItems } from './items';
+import { focusInMain } from '../../shared/dom';
 
 /**
  * Sessie-overzicht: everything from a chosen period, one item per screen in large text,
@@ -96,7 +97,7 @@ export class SessionOverview {
 
   protected go(i: number | null): void {
     this.index.set(i);
-    setTimeout(() => document.querySelector<HTMLElement>('main h1, main h2.screen-title')?.focus());
+    focusInMain('h1, h2.screen-title');
   }
 
   protected day(date: string): string {
