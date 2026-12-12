@@ -194,6 +194,7 @@
     "newPin": "Nieuwe pincode of wachtwoord",
     "repeatPin": "Herhaal",
     "pinMismatch": "De twee invoeren zijn niet gelijk.",
+    "pinFailed": "Dat lukte niet; er is niets veranderd. Probeer het nog een keer.",
     "pinTooShort": "Gebruik minstens 4 tekens.",
     "pinWarning": "Let op: vergeet je je pincode, dan zijn je gegevens niet terug te halen. Er is geen herstelcode.",
     "pinStrength": "Hoe langer de code, hoe beter je gegevens beschermd zijn. Een korte pincode houdt nieuwsgierige blikken tegen; een lang wachtwoord beschermt ook als iemand je gegevens of een back-up kopieert.",

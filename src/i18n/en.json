@@ -194,6 +194,7 @@
     "newPin": "New pincode or password",
     "repeatPin": "Repeat",
     "pinMismatch": "The two entries don't match.",
+    "pinFailed": "That didn't work; nothing has changed. Please try again.",
     "pinTooShort": "Use at least 4 characters.",
     "pinWarning": "Note: if you forget your pincode, your data cannot be recovered. There is no recovery code.",
     "pinStrength": "The longer the code, the better your data is protected. A short pincode keeps curious eyes out; a long password also protects you if someone copies your data or a backup.",

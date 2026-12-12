@@ -98,6 +98,8 @@ export class SettingsPage {
     () => this.pin1().length >= 4 && this.pin1() === this.pin2(),
   );
   protected readonly busy = signal(false);
+  /** Setting, changing or removing the pincode failed; nothing changed (it is all or nothing). */
+  protected readonly pinFailed = signal(false);
 
   protected readonly labelKinds: { kind: LabelKind; title: string; hint: string; add: string }[] = [
     {
@@ -156,11 +158,14 @@ export class SettingsPage {
   protected async savePin(): Promise<void> {
     if (!this.pinValid()) return;
     this.busy.set(true);
+    this.pinFailed.set(false);
     try {
       await this.vault.setPin(this.pin1());
       this.pin1.set('');
       this.pin2.set('');
       this.pinFormOpen.set(false);
+    } catch {
+      this.pinFailed.set(true);
     } finally {
       this.busy.set(false);
     }
@@ -170,8 +175,11 @@ export class SettingsPage {
     if (!(await this.confirm().ask(this.t('settings.removePin') + '?', this.t('common.remove'))))
       return;
     this.busy.set(true);
+    this.pinFailed.set(false);
     try {
       await this.vault.removePin();
+    } catch {
+      this.pinFailed.set(true);
     } finally {
       this.busy.set(false);
     }

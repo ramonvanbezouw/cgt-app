@@ -1019,3 +1019,19 @@ test('the backup card says when unreadable items are left out of a backup', asyn
   await expect(notice).toContainText('1 item(s) skipped');
   await expectAccessible(page);
 });
+
+test('says so when setting a pincode fails, and nothing changes', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Set pincode' }).click();
+  await page.getByLabel('New pincode or password').fill('2468');
+  await page.getByLabel('Repeat').fill('2468');
+  // Make the key derivation fail, as a browser out of memory or storage might.
+  await page.evaluate(() => {
+    crypto.subtle.deriveBits = () => Promise.reject(new Error('failed'));
+  });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText("That didn't work; nothing has changed.")).toBeVisible();
+  await expect(page.getByText('Cogito is protected with a pincode.')).toHaveCount(0);
+  await expectAccessible(page);
+});
