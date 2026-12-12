@@ -153,7 +153,7 @@
     "line113": "Netherlands: 113 Suicide Prevention, call 113 or free 0800-0113, or chat at 113.nl. Day and night. Elsewhere, contact your local crisis line.",
     "gp": "Your GP, or an out-of-hours GP service.",
     "emergency": "In an emergency: call 112 (or your local emergency number).",
-    "note": "Cogito never calls or sends anything for you.",
+    "note": "This app never calls or sends anything for you.",
     "heavyTitle": "It's okay if this feels heavy",
     "heavy": "You're taking a deliberate look at thoughts and patterns you'd usually not notice. That can be confronting, and feeling the weight of it is often part of it.",
     "pause": "Sometimes it helps to take a break. Everything you did is kept, so you can pick it up later."
@@ -161,7 +161,7 @@
   "welcome": {
     "title": "Welcome to Cogito",
     "local": "Everything stays on this device. Nothing is sent to the internet.",
-    "disclaimer": "Cogito supports your exercises, but does not replace treatment.",
+    "disclaimer": "This app supports your exercises, but does not replace treatment.",
     "installTitle": "Add Cogito to your home screen",
     "installText": "That way the app works offline and your data is kept. On iPhone, Safari can delete data of websites you haven't used for 7 days; an installed app is not affected.",
     "installIos": "iPhone: tap Share and choose 'Add to Home Screen'.",
@@ -170,13 +170,13 @@
   },
   "lock": {
     "title": "Cogito is locked",
-    "afterUpdate": "Cogito has just been updated. Enter your pincode to carry on where you were.",
-    "afterBackground": "Locked because Cogito was in the background for {{minutes}} min or longer.",
-    "afterBackgroundNow": "Locked because Cogito went to the background.",
+    "afterUpdate": "This app has just been updated. Enter your pincode to carry on where you were.",
+    "afterBackground": "Locked because this app was in the background for {{minutes}} min or longer.",
+    "afterBackgroundNow": "Locked because this app went to the background.",
     "label": "Pincode or password",
     "unlock": "Unlock",
     "wrong": "That's not right. Try again.",
-    "forgot": "Forgotten? Then your data cannot be recovered. You can wipe Cogito and start over, or restore a backup.",
+    "forgot": "Forgotten? Then your data cannot be recovered. You can wipe this app and start over, or restore a backup.",
     "reset": "Wipe everything and start over",
     "confirmReset": "Are you sure? All data on this device will be permanently deleted."
   },
@@ -190,7 +190,7 @@
     "language": "Language",
     "security": "Pincode",
     "pinOff": "No pincode set.",
-    "pinOn": "Cogito is protected with a pincode.",
+    "pinOn": "This app is protected with a pincode.",
     "setPin": "Set pincode",
     "changePin": "Change pincode",
     "removePin": "Remove pincode",
@@ -204,7 +204,7 @@
     "autoLock": "Lock after",
     "autoLockNow": "Immediately",
     "autoLockMin": "{{n}} min",
-    "autoLockRefresh": "Refresh the page within this time and Cogito stays open.",
+    "autoLockRefresh": "Refresh the page within this time and this app stays open.",
     "tags": "Situations",
     "tagsHint": "Labels for the situations in your records.",
     "renameTag": "Rename",
@@ -220,20 +220,20 @@
     "import": "Restore backup",
     "importConfirm": "Restoring replaces all current data with the backup's. Continue?",
     "importSecret": "This backup is encrypted. Enter the pincode you used back then.",
-    "importInvalid": "This is not a valid Cogito backup.",
+    "importInvalid": "This is not a valid backup of this app.",
     "importWrong": "That pincode doesn't match this backup.",
     "importDone": "Backup restored.",
     "reminder": "Reminder",
-    "reminderHint": "Optional. Cogito can't send notifications without a server, but you can add a recurring reminder to your own calendar.",
+    "reminderHint": "Optional. This app can't send notifications without a server, but you can add a recurring reminder to your own calendar.",
     "reminderTime": "Time",
     "reminderTitle": "A moment to reflect",
     "reminderAdd": "Add to calendar",
     "privacy": "Privacy",
-    "privacyText": "Everything stays on this device. Cogito has no server, no account and no analytics, and sends nothing. If you clear your browser or app data, everything is gone unless you have a backup.",
+    "privacyText": "Everything stays on this device. This app has no server, no account and no analytics, and sends nothing. If you clear your browser or app data, everything is gone unless you have a backup.",
     "wipe": "Delete all data",
     "wipeConfirm": "All records and settings on this device will be permanently deleted. Are you sure?",
     "about": "About Cogito",
-    "disclaimer": "Cogito supports your exercises, but does not replace treatment.",
+    "disclaimer": "This app supports your exercises, but does not replace treatment.",
     "version": "Version {{version}}",
     "checkUpdates": "Check for updates",
     "checking": "Checking…",
@@ -264,7 +264,7 @@
     "reload": "Reload",
     "blocked": {
       "title": "Cogito is still open in another window",
-      "body": "Close Cogito in your other tabs or windows. It will carry on here by itself."
+      "body": "Close this app in your other tabs or windows. It will carry on here by itself."
     },
     "closed": {
       "title": "Cogito was updated in another window",
@@ -272,7 +272,7 @@
     },
     "newer": {
       "title": "Your data is from a newer version",
-      "body": "A newer version of Cogito has already been used. Reload to get it. Nothing will be lost."
+      "body": "A newer version of this app has already been used. Reload to get it. Nothing will be lost."
     },
     "failed": {
       "title": "Cogito can't open your data right now",

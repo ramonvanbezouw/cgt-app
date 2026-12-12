@@ -153,7 +153,7 @@
     "line113": "113 Zelfmoordpreventie: bel 113 of gratis 0800-0113, of chat via 113.nl. Dag en nacht bereikbaar.",
     "gp": "Je huisarts, of buiten kantoortijd de huisartsenpost.",
     "emergency": "In een noodsituatie: bel 112.",
-    "note": "Cogito belt of verstuurt nooit iets voor je.",
+    "note": "Deze app belt of verstuurt nooit iets voor je.",
     "heavyTitle": "Het mag zwaar voelen",
     "heavy": "Je kijkt bewust naar gedachten en patronen die je anders niet opmerkt. Dat kan confronterend zijn, en dat het zwaar voelt hoort er vaak bij.",
     "pause": "Soms is het goed om even pauze te nemen. Alles wat je deed blijft bewaard, dus je kunt later verder."
@@ -161,7 +161,7 @@
   "welcome": {
     "title": "Welkom bij Cogito",
     "local": "Alles blijft op dit apparaat. Er gaat niets naar internet.",
-    "disclaimer": "Cogito ondersteunt je oefeningen, maar vervangt geen behandeling.",
+    "disclaimer": "Deze app ondersteunt je oefeningen, maar vervangt geen behandeling.",
     "installTitle": "Zet Cogito op je beginscherm",
     "installText": "Zo werkt de app offline en blijven je gegevens bewaard. Op een iPhone kan Safari gegevens van websites wissen die je 7 dagen niet gebruikt; een geïnstalleerde app heeft daar geen last van.",
     "installIos": "iPhone: tik op Deel en kies 'Zet op beginscherm'.",
@@ -170,13 +170,13 @@
   },
   "lock": {
     "title": "Cogito is vergrendeld",
-    "afterUpdate": "Cogito is net bijgewerkt. Vul je pincode in om verder te gaan waar je was.",
-    "afterBackground": "Vergrendeld omdat Cogito {{minutes}} min of langer op de achtergrond stond.",
-    "afterBackgroundNow": "Vergrendeld omdat Cogito naar de achtergrond ging.",
+    "afterUpdate": "Deze app is net bijgewerkt. Vul je pincode in om verder te gaan waar je was.",
+    "afterBackground": "Vergrendeld omdat deze app {{minutes}} min of langer op de achtergrond stond.",
+    "afterBackgroundNow": "Vergrendeld omdat deze app naar de achtergrond ging.",
     "label": "Pincode of wachtwoord",
     "unlock": "Ontgrendelen",
     "wrong": "Dat klopt niet. Probeer het opnieuw.",
-    "forgot": "Vergeten? Dan zijn je gegevens niet terug te halen. Je kunt Cogito wel leegmaken en opnieuw beginnen, of een back-up terugzetten.",
+    "forgot": "Vergeten? Dan zijn je gegevens niet terug te halen. Je kunt deze app wel leegmaken en opnieuw beginnen, of een back-up terugzetten.",
     "reset": "Alles wissen en opnieuw beginnen",
     "confirmReset": "Weet je het zeker? Alle gegevens op dit apparaat worden definitief gewist."
   },
@@ -190,7 +190,7 @@
     "language": "Taal",
     "security": "Pincode",
     "pinOff": "Geen pincode ingesteld.",
-    "pinOn": "Cogito is beveiligd met een pincode.",
+    "pinOn": "Deze app is beveiligd met een pincode.",
     "setPin": "Pincode instellen",
     "changePin": "Pincode wijzigen",
     "removePin": "Pincode weghalen",
@@ -204,7 +204,7 @@
     "autoLock": "Vergrendelen na",
     "autoLockNow": "Direct",
     "autoLockMin": "{{n}} min",
-    "autoLockRefresh": "Vernieuw je de pagina binnen deze tijd, dan blijft Cogito open.",
+    "autoLockRefresh": "Vernieuw je de pagina binnen deze tijd, dan blijft deze app open.",
     "tags": "Situaties",
     "tagsHint": "Labels voor de situaties in je schema's.",
     "renameTag": "Naam wijzigen",
@@ -220,20 +220,20 @@
     "import": "Back-up terugzetten",
     "importConfirm": "Terugzetten vervangt alle huidige gegevens door die uit de back-up. Doorgaan?",
     "importSecret": "Deze back-up is versleuteld. Vul de pincode in die je toen gebruikte.",
-    "importInvalid": "Dit is geen geldige Cogito-back-up.",
+    "importInvalid": "Dit is geen geldige back-up van deze app.",
     "importWrong": "Die pincode past niet bij deze back-up.",
     "importDone": "Back-up teruggezet.",
     "reminder": "Herinnering",
-    "reminderHint": "Optioneel. Cogito kan geen meldingen sturen zonder server, maar je kunt een terugkerende herinnering in je eigen agenda zetten.",
+    "reminderHint": "Optioneel. Deze app kan geen meldingen sturen zonder server, maar je kunt een terugkerende herinnering in je eigen agenda zetten.",
     "reminderTime": "Tijd",
     "reminderTitle": "Even stilstaan",
     "reminderAdd": "Toevoegen aan agenda",
     "privacy": "Privacy",
-    "privacyText": "Alles blijft op dit apparaat. Cogito heeft geen server, geen account en geen analytics, en verstuurt niets. Wis je de gegevens van je browser of de app, dan ben je alles kwijt, tenzij je een back-up hebt.",
+    "privacyText": "Alles blijft op dit apparaat. Deze app heeft geen server, geen account en geen analytics, en verstuurt niets. Wis je de gegevens van je browser of de app, dan ben je alles kwijt, tenzij je een back-up hebt.",
     "wipe": "Alle gegevens wissen",
     "wipeConfirm": "Alle schema's en instellingen op dit apparaat worden definitief gewist. Weet je het zeker?",
     "about": "Over Cogito",
-    "disclaimer": "Cogito ondersteunt je oefeningen, maar vervangt geen behandeling.",
+    "disclaimer": "Deze app ondersteunt je oefeningen, maar vervangt geen behandeling.",
     "version": "Versie {{version}}",
     "checkUpdates": "Zoeken naar updates",
     "checking": "Bezig met zoeken…",
@@ -264,7 +264,7 @@
     "reload": "Opnieuw laden",
     "blocked": {
       "title": "Cogito is nog open in een ander venster",
-      "body": "Sluit Cogito in je andere tabbladen of vensters. Daarna gaat het hier vanzelf verder."
+      "body": "Sluit deze app in je andere tabbladen of vensters. Daarna gaat het hier vanzelf verder."
     },
     "closed": {
       "title": "Cogito is bijgewerkt in een ander venster",
@@ -272,7 +272,7 @@
     },
     "newer": {
       "title": "Je gegevens zijn van een nieuwere versie",
-      "body": "Ergens is al een nieuwere versie van Cogito gebruikt. Laad opnieuw om die te krijgen. Er gaat niets verloren."
+      "body": "Ergens is al een nieuwere versie van deze app gebruikt. Laad opnieuw om die te krijgen. Er gaat niets verloren."
     },
     "failed": {
       "title": "Cogito kan je gegevens nu niet openen",
