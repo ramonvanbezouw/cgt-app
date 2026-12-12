@@ -138,7 +138,8 @@ a.stretch:focus-visible::after {
   top: 0.6rem;
   right: 0.6rem;
   display: flex;
-  gap: 0.3rem;
+  flex-direction: column;
+  gap: 0.35rem;
   --icon-size: 14px;
   color: var(--soft);
   pointer-events: none;
