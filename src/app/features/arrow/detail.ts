@@ -60,7 +60,9 @@ export class ArrowDetail {
 
   protected async remove(): Promise<void> {
     const t = (k: string) => this.i18n.translate(k);
-    if (!(await this.confirm().ask(t('arrow.confirmDelete'), t('common.delete'), true))) return;
+    const kept = this.store.logOfArrow(this.id()) ? ' ' + t('log.arrowKept') : '';
+    if (!(await this.confirm().ask(t('arrow.confirmDelete') + kept, t('common.delete'), true)))
+      return;
     const back = this.backLink();
     await this.store.deleteArrow(this.id());
     await this.router.navigate(back, { replaceUrl: true });

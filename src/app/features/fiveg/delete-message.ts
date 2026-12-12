@@ -6,6 +6,8 @@ export interface DeleteCounts {
   /** Kept, only the link to the record goes. */
   experiments: number;
   circles: number;
+  /** Positive data logs made from its arrows (optional for older callers). */
+  logs?: number;
 }
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
@@ -27,11 +29,12 @@ export function deleteMessage(n: DeleteCounts, t: Translate): string {
   const kept = [
     ...(n.experiments ? [count('experiment', n.experiments)] : []),
     ...(n.circles ? [count('circle', n.circles)] : []),
+    ...(n.logs ? [count('log', n.logs)] : []),
   ];
   const ask = gone.length
     ? t(P + 'confirmDeleteWith', { list: join(gone) })
     : t(P + 'confirmDelete');
   if (!kept.length) return ask;
-  const one = n.experiments + n.circles === 1;
+  const one = n.experiments + n.circles + (n.logs ?? 0) === 1;
   return `${ask} ${t(P + (one ? 'confirmKeepsOne' : 'confirmKeeps'), { list: join(kept) })}`;
 }

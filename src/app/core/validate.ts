@@ -1,4 +1,12 @@
-import { Challenge, Circle, DownwardArrow, Experiment, FiveGEntry, MoodDay } from './models';
+import {
+  Challenge,
+  Circle,
+  DownwardArrow,
+  Experiment,
+  FiveGEntry,
+  MoodDay,
+  PositiveLog,
+} from './models';
 
 /**
  * Light shape checks for stored and imported records. They only cover the fields the app reads
@@ -84,5 +92,23 @@ export function isArrow(v: unknown): v is DownwardArrow {
     isStr(v['thought']) &&
     isStr(v['core']) &&
     isStringList(v['layers'])
+  );
+}
+
+export function isLog(v: unknown): v is PositiveLog {
+  const isNum = (x: unknown) => typeof x === 'number';
+  return (
+    isObj(v) &&
+    isStr(v['id']) &&
+    isStr(v['createdAt']) &&
+    isStr(v['oldBelief']) &&
+    isStr(v['newBelief']) &&
+    isStringList(v['arrowIds']) &&
+    isLink(v['closedAt']) &&
+    isArr(v['ratings']) &&
+    v['ratings'].length > 0 &&
+    v['ratings'].every((r) => isObj(r) && isStr(r['at']) && isNum(r['old']) && isNum(r['new'])) &&
+    isArr(v['entries']) &&
+    v['entries'].every((e) => isObj(e) && isStr(e['id']) && isStr(e['date']) && isStr(e['text']))
   );
 }

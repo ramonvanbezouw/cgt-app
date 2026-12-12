@@ -165,8 +165,45 @@
                     }}
                   </p>
                   <p class="belief">{{ 'trail.belief' | transloco: { value: a.coreBelief } }}</p>
+                  @if (settings.coreOn() && !logOf(a.id)) {
+                    <a class="open-record small next" [routerLink]="['/log/new', a.id]">{{
+                      'log.start' | transloco
+                    }}</a>
+                  }
                 }
               </div>
+            </div>
+          </section>
+        </li>
+      }
+
+      @for (l of logs(); track l.id) {
+        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+        <li>
+          <section class="card step" [attr.aria-labelledby]="'t-l-' + l.id">
+            <div class="head">
+              <app-icon name="log" />
+              <div class="titles">
+                <h2 [id]="'t-l-' + l.id">
+                  <a class="stretch" [routerLink]="['/log', l.id]">{{ 'log.title' | transloco }}</a>
+                </h2>
+                <p class="meta">
+                  {{
+                    'log.stepMeta'
+                      | transloco
+                        : {
+                            date: day(l.createdAt),
+                            state: (l.closedAt ? 'log.closedShort' : 'log.running') | transloco,
+                          }
+                  }}
+                </p>
+                <p class="detail">
+                  <span class="detail-label">{{ 'log.newBelief' | transloco }}</span>{{
+                    l.newBelief
+                  }}
+                </p>
+              </div>
+              <app-icon name="next" class="chev" />
             </div>
           </section>
         </li>

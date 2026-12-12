@@ -117,6 +117,12 @@ export class Detail {
         arrows: this.store.arrowsFor(id).length,
         experiments: this.store.experimentsFor(id).length,
         circles: this.store.circlesFor(id).length,
+        logs: new Set(
+          this.store
+            .arrowsFor(id)
+            .map((a) => this.store.logOfArrow(a.id)?.id)
+            .filter(Boolean),
+        ).size,
       },
       (k, p) => this.i18n.translate(k, p),
     );

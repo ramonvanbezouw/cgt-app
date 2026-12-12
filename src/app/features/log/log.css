@@ -1,0 +1,87 @@
+/* Positive data log: shared bits of its pages. */
+.head {
+  flex-wrap: wrap;
+}
+.icon-only {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.thought.small {
+  font-size: 0.95rem;
+  padding: 0.5rem 0.8rem;
+}
+.write {
+  border: 2px solid var(--acc);
+  min-height: 4.5rem;
+  font-size: 1.1rem;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.choice {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--card);
+  cursor: pointer;
+}
+.choice.on {
+  border: 2px solid var(--acc);
+}
+.choice:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.choice .dot {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  border: 2px solid var(--soft);
+  border-radius: 50%;
+}
+.choice.on .dot {
+  border-color: var(--acc);
+  background: var(--acc);
+  box-shadow: inset 0 0 0 3px var(--card);
+}
+.choice-title {
+  display: block;
+}
+.choice-meta {
+  display: block;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+.examples-title {
+  margin: 1.25rem 0 0.25rem;
+}
+.examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--soft);
+  font-style: italic;
+}
+.examples li {
+  margin: 0.3rem 0;
+}
+.note {
+  font-weight: 400;
+}
+.closes {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+}

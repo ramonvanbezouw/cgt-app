@@ -79,6 +79,10 @@ export class Home {
   protected readonly weekCount = computed(() => this.week().reduce((n, d) => n + d.dots.length, 0));
 
   protected readonly pinned = this.store.pinned;
+  /** The running positive data log, while core beliefs are among My steps. */
+  protected readonly openLog = computed(() =>
+    this.settings.coreOn() ? this.store.openLog() : null,
+  );
 
   /**
    * "Verder met": one card, for the most recently active trail with a next step waiting. One on

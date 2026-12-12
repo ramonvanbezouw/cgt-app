@@ -201,6 +201,14 @@ export class TrailPage {
     );
   });
 
+  /** Positive data logs made from this thought's downward arrows (no %, see the log page). */
+  protected readonly logs = computed(() => {
+    const ids = new Set(this.trail()?.arrows.map((a) => a.id) ?? []);
+    return this.store.logs().filter((l) => l.arrowIds.some((a) => ids.has(a)));
+  });
+  protected logOf(arrowId: string) {
+    return this.store.logOfArrow(arrowId);
+  }
   /** The downward arrow starts from a thought in a record, when core beliefs are in My steps. */
   protected canArrow(t: Trail): boolean {
     return !!t.entry && !!t.thought && this.settings.coreOn();

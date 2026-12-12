@@ -21,6 +21,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/arrow/wizard').then((m) => m.ArrowWizard),
   },
   {
+    path: 'log/new/:arrowId',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/log/start').then((m) => m.LogStart),
+  },
+  {
+    path: 'log/:id/write',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/log/write').then((m) => m.LogWrite),
+  },
+  {
+    path: 'log/:id/rate',
+    data: { fullscreen: true },
+    loadComponent: () => import('./features/log/rate').then((m) => m.LogRate),
+  },
+  {
+    path: 'log/:id',
+    loadComponent: () => import('./features/log/log').then((m) => m.LogPage),
+  },
+  {
     path: 'arrow/:id',
     loadComponent: () => import('./features/arrow/detail').then((m) => m.ArrowDetail),
   },

@@ -1,10 +1,19 @@
-import { Challenge, Circle, DownwardArrow, Experiment, FiveGEntry, MoodDay } from './models';
+import {
+  Challenge,
+  Circle,
+  DownwardArrow,
+  Experiment,
+  FiveGEntry,
+  MoodDay,
+  PositiveLog,
+} from './models';
 import {
   isArrow,
   isChallenge,
   isCircle,
   isEntry,
   isExperiment,
+  isLog,
   isMood,
   isStringList,
 } from './validate';
@@ -62,6 +71,8 @@ export const RECORD_TYPES = {
   experiments: list<Experiment>('experiment:', byId, isExperiment, true),
   /** Missing in backups made before the downward arrow existed. */
   arrows: list<DownwardArrow>('arrow:', byId, isArrow, true),
+  /** Missing in backups made before the positive data log existed. */
+  logs: list<PositiveLog>('log:', byId, isLog, true),
   tags: single<string[]>('tags', isStringList, false),
   /** Missing in backups made before behaviour labels were editable. */
   behaviourTags: single<string[]>('behaviourTags', isStringList, true),
@@ -107,6 +118,7 @@ export function emptyRecordData(): RecordData {
     moods: [],
     experiments: [],
     arrows: [],
+    logs: [],
     tags: [],
     behaviourTags: [],
   };

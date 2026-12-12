@@ -23,6 +23,7 @@ describe('record types', () => {
       'mood:',
       'experiment:',
       'arrow:',
+      'log:',
       'tags',
       'behaviourTags',
     ]);

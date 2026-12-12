@@ -1,0 +1,125 @@
+<div class="page">
+  <div class="page-head">
+    <a [routerLink]="backLink()" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+    @if (log(); as l) {
+      <div>
+        <p class="eyebrow">{{ 'log.since' | transloco: { date: day(l.createdAt) } }}</p>
+        <h1 tabindex="-1">{{ l.newBelief }}</h1>
+        <p class="instead">
+          <span class="muted">{{ 'log.insteadOf' | transloco }}</span> {{ l.oldBelief }}
+        </p>
+      </div>
+    } @else {
+      <h1 tabindex="-1">{{ 'log.title' | transloco }}</h1>
+    }
+  </div>
+
+  @if (log(); as l) {
+    @if (l.closedAt) {
+      <p class="notice small">{{ 'log.closed' | transloco: { date: day(l.closedAt) } }}</p>
+    }
+
+    <section class="card" aria-labelledby="chart-title">
+      <h2 id="chart-title" class="small-title">{{ 'log.chart.title' | transloco }}</h2>
+      <app-log-chart [ratings]="l.ratings" />
+    </section>
+
+    @if (!l.closedAt) {
+      <p class="rated">
+        <span class="muted small">{{
+          'log.lastRated' | transloco: { date: day(l.ratings.at(-1)!.at) }
+        }}</span>
+        <a [routerLink]="['/log', l.id, 'rate']">{{ 'log.rate.again' | transloco }}</a>
+      </p>
+      <a [routerLink]="['/log', l.id, 'write']" class="btn primary block">
+        <app-icon name="log" />{{ 'log.write.button' | transloco }}
+      </a>
+    }
+
+    <section aria-labelledby="written-title">
+      <h2 id="written-title" class="section-title">{{ 'log.written' | transloco }}</h2>
+      @if (days().length) {
+        <ul class="days">
+          @for (d of shownDays(); track d.date) {
+            <li>
+              <p class="muted small date">{{ dayOf(d.date) }}</p>
+              @if (d.texts.length) {
+                <ul class="texts">
+                  @for (t of d.texts; track $index) {
+                    <li>{{ t }}</li>
+                  }
+                </ul>
+              }
+              @if (d.rating; as r) {
+                <p class="muted small">
+                  {{ 'log.rerated' | transloco: { old: r.old, new: r.new } }}
+                </p>
+              }
+            </li>
+          }
+        </ul>
+        @if (!showAll() && days().length > shownDays().length) {
+          <button type="button" class="btn ghost" (click)="showAll.set(true)">
+            {{ 'log.older' | transloco }}
+          </button>
+        }
+      } @else {
+        <p class="muted">{{ 'log.nothingYet' | transloco }}</p>
+      }
+    </section>
+
+    @if (arrows().length) {
+      <section aria-labelledby="came-up-title">
+        <h2 id="came-up-title" class="section-title">{{ 'log.cameUp' | transloco }}</h2>
+        <ul class="links">
+          @for (a of arrows(); track a.id) {
+            <li>
+              <a [routerLink]="['/thoughts', a.entryId, a.thoughtId]">
+                <span>
+                  <span class="link-title">{{ a.thought }}</span>
+                  <span class="muted small">{{ day(a.createdAt) }}</span>
+                </span>
+                <app-icon name="next" />
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (earlier().length) {
+      <section aria-labelledby="earlier-title">
+        <h2 id="earlier-title" class="section-title">{{ 'log.earlierLogs' | transloco }}</h2>
+        <ul class="links">
+          @for (e of earlier(); track e.id) {
+            <li>
+              <a [routerLink]="['/log', e.id]">
+                <span>
+                  <span class="link-title">{{ e.newBelief }}</span>
+                  <span class="muted small">{{ 'log.earlierLine' | transloco: span(e) }}</span>
+                </span>
+                <app-icon name="next" />
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="row actions">
+      <button type="button" class="btn ghost danger" (click)="remove()">
+        <app-icon name="trash" />{{ 'common.delete' | transloco }}
+      </button>
+      @if (!l.closedAt) {
+        <button type="button" class="btn ghost" (click)="close()">
+          {{ 'log.close' | transloco }}
+        </button>
+      }
+    </div>
+  } @else if (loaded()) {
+    <p class="muted">{{ 'common.missing' | transloco }}</p>
+  }
+  <app-confirm-dialog />
+</div>

@@ -50,4 +50,10 @@ describe('delete warning for a 5G record', () => {
       'Dit schema verwijderen? Dit kan niet ongedaan worden gemaakt. 1 experiment en 1 cirkel blijven bewaard, los van dit schema.',
     );
   });
+
+  it('counts logs made from its arrows as kept', () => {
+    expect(deleteMessage({ ...none, arrows: 1, logs: 1 }, translator(nl))).toBe(
+      'Dit schema verwijderen? Dan verdwijnt ook: 1 pijltjestechniek. Dit kan niet ongedaan worden gemaakt. 1 logboek blijft bewaard, los van dit schema.',
+    );
+  });
 });

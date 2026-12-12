@@ -289,3 +289,38 @@ export interface DownwardArrow {
   doneAt: string | null;
   incomplete: boolean;
 }
+
+/** One rating of both beliefs in a positive data log, 0-100 each. */
+export interface LogRating {
+  at: string;
+  old: number;
+  new: number;
+}
+
+/** Something small the user noticed that fits the new belief, on a local day (YYYY-MM-DD). */
+export interface LogEntry {
+  id: string;
+  date: string;
+  text: string;
+}
+
+/**
+ * Positief logboek (positive data log): a new, realistic belief next to an old core belief, with
+ * small things the user noticed that fit it, and both beliefs re-rated now and then. One runs at
+ * a time; closed ones stay readable. No streaks, counts or reminders.
+ */
+export interface PositiveLog {
+  id: string;
+  /** The core belief it stands next to (copied from the downward arrow). */
+  oldBelief: string;
+  newBelief: string;
+  /** Downward arrows that reached this core belief; links go when an arrow is deleted. */
+  arrowIds: string[];
+  /** Oldest first; the first is the rating at the start. */
+  ratings: LogRating[];
+  entries: LogEntry[];
+  createdAt: string;
+  updatedAt: string;
+  /** Set when the user closes it. */
+  closedAt: string | null;
+}

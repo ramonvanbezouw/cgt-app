@@ -328,6 +328,63 @@ describe('EntriesStore challenges', () => {
     expect(store.getArrow(a.id)?.id).toBe(a.id);
     expect(store.unreadable()).toEqual([recordKeyOf('entries', e.id)]);
   });
+  it('runs one log at a time: starting another closes the running one', async () => {
+    const first = await store.startLog({
+      oldBelief: 'Ik ben niet goed genoeg',
+      newBelief: ' Ik ben op veel punten best oké ',
+      arrowIds: [],
+      old: 85,
+      new: 20,
+    });
+    expect(store.openLog()?.newBelief).toBe('Ik ben op veel punten best oké');
+    const second = await store.startLog({
+      oldBelief: 'Anderen laten me vallen',
+      newBelief: 'Sommige mensen blijven',
+      arrowIds: [],
+      old: 70,
+      new: 30,
+    });
+    expect(store.openLog()?.id).toBe(second.id);
+    expect(store.getLog(first.id)?.closedAt).not.toBeNull();
+  });
+
+  it('keeps at most three things per day and replaces that day when written again', async () => {
+    const l = await store.startLog({
+      oldBelief: 'a',
+      newBelief: 'b',
+      arrowIds: [],
+      old: 50,
+      new: 10,
+    });
+    await store.setLogDay(l.id, '2026-12-11', ['een', ' ', 'twee', 'drie', 'vier']);
+    expect(store.getLog(l.id)!.entries.map((e) => e.text)).toEqual(['een', 'twee', 'drie']);
+    await store.setLogDay(l.id, '2026-12-11', ['alleen dit']);
+    await store.setLogDay(l.id, '2026-12-12', ['morgen']);
+    expect(store.getLog(l.id)!.entries.map((e) => e.text)).toEqual(['alleen dit', 'morgen']);
+    await store.rateLog(l.id, 40, 35);
+    expect(store.getLog(l.id)!.ratings.map((r) => r.new)).toEqual([10, 35]);
+  });
+
+  it('keeps a log when its arrow or the whole record is deleted, without the link', async () => {
+    const e = await entryWithThought();
+    const a = { ...store.createArrow(e, e.thoughts[0]), core: 'Ik faal', incomplete: false };
+    await store.saveArrow(a);
+    const b = { ...store.createArrow(e, e.thoughts[0]), core: 'Ik faal', incomplete: false };
+    await store.saveArrow(b);
+    const l = await store.startLog({
+      oldBelief: 'Ik faal',
+      newBelief: 'Soms lukt het',
+      arrowIds: [a.id, b.id],
+      old: 80,
+      new: 20,
+    });
+    expect(store.logOfArrow(a.id)?.id).toBe(l.id);
+    await store.deleteArrow(a.id);
+    expect(store.getLog(l.id)?.arrowIds).toEqual([b.id]);
+    await store.delete(e.id);
+    expect(store.getLog(l.id)?.arrowIds).toEqual([]);
+    expect(store.getLog(l.id)?.newBelief).toBe('Soms lukt het');
+  });
 });
 
 describe('EntriesStore circles', () => {
