@@ -9,13 +9,16 @@ import {
 } from '../../core/models';
 
 export type TrailStep = 'fiveG' | 'challenge' | 'arrow' | 'experiment' | 'outcome';
-/** The steps in the order the Spoor shows them: the downward arrow sits after the challenge. */
+/**
+ * The step row on a card: the chain that tests the thought itself, then the downward arrow as a
+ * side branch (it goes down to a core belief; it is no stage before the experiment).
+ */
 export const TRAIL_STEPS: readonly TrailStep[] = [
   'fiveG',
   'challenge',
-  'arrow',
   'experiment',
   'outcome',
+  'arrow',
 ];
 
 /**

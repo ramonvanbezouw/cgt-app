@@ -316,9 +316,9 @@ describe('the downward arrow step', () => {
   const on = { challenge: true, experiment: true, core: true };
   const off = { challenge: true, experiment: true, core: false };
 
-  it('sits after the challenge and counts only a finished arrow as done', () => {
+  it('comes last, apart from the chain, and counts only a finished arrow as done', () => {
     const t = buildTrail({ entry, challenge, experiments: [] });
-    expect(visibleSteps(t, on)).toEqual(['fiveG', 'challenge', 'arrow', 'experiment', 'outcome']);
+    expect(visibleSteps(t, on)).toEqual(['fiveG', 'challenge', 'experiment', 'outcome', 'arrow']);
     expect(t.done.arrow).toBe(false);
     const started = buildTrail({
       entry,
