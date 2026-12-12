@@ -1142,6 +1142,8 @@ test('makes a backup, encrypted once a pincode is set, and restores it only with
   // Start over on this device, with other data, then restore the encrypted backup.
   await page.getByRole('button', { name: 'Delete all data' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete all data' }).click();
+  // Wait for the wipe to finish; leaving the page halfway would cut it short.
+  await expect(page.getByRole('heading', { name: 'Welcome to Cogito' })).toBeVisible();
   await startApp(page);
   await page.getByRole('link', { name: 'Settings' }).click();
   await pickBackup(page, backupWith('Bus stop', 'I will miss the bus'));
@@ -1203,6 +1205,8 @@ test('deleting all data leaves nothing behind, also after a reload', async ({ pa
   await openSettings(page);
   await page.getByRole('button', { name: 'Delete all data' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete all data' }).click();
+  // Wait for the wipe to finish; leaving the page halfway would cut it short.
+  await expect(page.getByRole('heading', { name: 'Welcome to Cogito' })).toBeVisible();
   await page.reload();
   await startApp(page);
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
