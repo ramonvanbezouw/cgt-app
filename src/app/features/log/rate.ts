@@ -77,10 +77,10 @@ import { Icon } from '../../shared/icon';
             (input)="now.set(+$any($event.target).value)"
           />
         </label>
-        <p class="small muted help-line">
-          {{ 'log.helpLine' | transloco }}
-          <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
-        </p>
+        <p class="small muted help-line">{{ 'log.helpLine' | transloco }}</p>
+        <a routerLink="/help" class="btn"
+          ><app-icon name="helpNeeded" />{{ 'fiveG.detail.helpLink' | transloco }}</a
+        >
         <div class="foot">
           <button
             type="button"

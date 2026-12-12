@@ -165,7 +165,9 @@
       <button type="button" class="btn ghost danger" (click)="remove()">
         <app-icon name="trash" />{{ 'common.delete' | transloco }}
       </button>
-      <a routerLink="/help" class="btn ghost">{{ 'fiveG.detail.helpLink' | transloco }}</a>
+      <a routerLink="/help" class="btn"
+        ><app-icon name="helpNeeded" />{{ 'fiveG.detail.helpLink' | transloco }}</a
+      >
     </div>
   } @else if (loaded()) {
     <p class="muted">{{ 'common.missing' | transloco }}</p>
