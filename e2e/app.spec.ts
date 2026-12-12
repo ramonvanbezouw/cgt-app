@@ -379,7 +379,7 @@ test('session overview shows the period one item per screen', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Session overview' })).toBeVisible();
   await expect(page.getByText('1 item in this period')).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole('button', { name: 'Last 30 days' }).click();
+  await page.getByRole('button', { name: '30 days', exact: true }).click();
   await page.getByRole('button', { name: 'Show' }).click();
 
   await expect(page.getByRole('listitem').filter({ hasText: 'thought record' })).toHaveText(
