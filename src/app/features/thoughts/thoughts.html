@@ -77,11 +77,11 @@
         <li class="card" [class.with-marks]="hasCircle(c) || arrowOf(c)">
           @if (hasCircle(c) || arrowOf(c)) {
             <span class="marks" aria-hidden="true">
-              @if (arrowOf(c); as a) {
-                <app-icon name="arrow" [class.faded]="a === 'open'" />
-              }
               @if (hasCircle(c)) {
                 <app-icon name="circle" />
+              }
+              @if (arrowOf(c); as a) {
+                <app-icon name="arrow" [class.faded]="a === 'open'" />
               }
             </span>
           }
