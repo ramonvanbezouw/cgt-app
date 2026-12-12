@@ -101,7 +101,7 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await page.getByLabel('New pincode or password').fill('2468');
   await page.getByLabel('Repeat').fill('2468');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+  await expect(page.getByText('This app is protected with a pincode.')).toBeVisible();
 
   // A refresh within the auto-lock time stays unlocked.
   await page.reload();
@@ -127,7 +127,7 @@ test('settings, help page and pincode lock', async ({ page }) => {
     sessionStorage.setItem('cogito.updated', '1');
   });
   await page.reload();
-  await expect(page.getByText('Cogito has just been updated.', { exact: false })).toBeVisible();
+  await expect(page.getByText('This app has just been updated.', { exact: false })).toBeVisible();
   await expectAccessible(page);
 });
 
@@ -513,7 +513,7 @@ test('locking right after typing keeps the last words of a draft', async ({ page
   await page.getByLabel('New pincode or password').fill('2468');
   await page.getByLabel('Repeat').fill('2468');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+  await expect(page.getByText('This app is protected with a pincode.')).toBeVisible();
   await page.getByRole('button', { name: 'Immediately' }).click();
   await page.goto('./#/');
 
@@ -541,7 +541,7 @@ test('locking right after typing keeps the last words of an experiment draft', a
   await page.getByLabel('New pincode or password').fill('2468');
   await page.getByLabel('Repeat').fill('2468');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+  await expect(page.getByText('This app is protected with a pincode.')).toBeVisible();
   await page.getByRole('button', { name: 'Immediately' }).click();
   await page.goto('./#/');
 
@@ -1032,7 +1032,7 @@ test('says so when setting a pincode fails, and nothing changes', async ({ page 
   });
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText("That didn't work; nothing has changed.")).toBeVisible();
-  await expect(page.getByText('Cogito is protected with a pincode.')).toHaveCount(0);
+  await expect(page.getByText('This app is protected with a pincode.')).toHaveCount(0);
   await expectAccessible(page);
 });
 
@@ -1133,7 +1133,7 @@ test('makes a backup, encrypted once a pincode is set, and restores it only with
   await page.getByLabel('New pincode or password').fill('2468');
   await page.getByLabel('Repeat').fill('2468');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Cogito is protected with a pincode.')).toBeVisible();
+  await expect(page.getByText('This app is protected with a pincode.')).toBeVisible();
   const sealed = await makeBackup(page);
   expect(JSON.parse(sealed.text.toString()).encrypted).toBe(true);
   expect(sealed.text.toString()).not.toContain('Nobody listens');
@@ -1184,7 +1184,7 @@ test('refuses a file that is not a backup, and keeps the data as it was', async 
     mimeType: 'application/json',
     buffer: Buffer.from('{"hello": "world"}'),
   });
-  await expect(page.getByText('This is not a valid Cogito backup.')).toBeVisible();
+  await expect(page.getByText('This is not a valid backup of this app.')).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toBeVisible();
