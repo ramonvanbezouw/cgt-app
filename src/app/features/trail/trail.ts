@@ -216,9 +216,12 @@ export class TrailPage {
   protected logOf(arrowId: string) {
     return this.store.logOfArrow(arrowId);
   }
-  /** The downward arrow starts from a thought in a record, when core beliefs are in My steps. */
+  /**
+   * The downward arrow starts from a thought in a record, when core beliefs are in My steps.
+   * Once per thought, as in CGT practice: an existing arrow is opened from its own card.
+   */
   protected canArrow(t: Trail): boolean {
-    return !!t.entry && !!t.thought && this.settings.coreOn();
+    return !!t.entry && !!t.thought && !t.arrows.length && this.settings.coreOn();
   }
 
   /** Where "test this thought" starts: from the challenge when there is a finished one. */

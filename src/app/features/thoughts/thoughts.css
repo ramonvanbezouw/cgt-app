@@ -90,6 +90,10 @@ a.stretch:focus-visible::after {
   gap: 0.3rem;
   --icon-size: 18px;
 }
+/* The downward arrow is a side branch, not a link in the chain: a gap instead of a chevron. */
+.step-icons .branch {
+  width: 0.6rem;
+}
 .step-icons .faded {
   opacity: 0.35;
 }

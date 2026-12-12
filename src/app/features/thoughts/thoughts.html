@@ -101,11 +101,13 @@
                 {{ span(c.trail) }}
               </p>
               <p class="soft step-icons">
-                @for (s of stepsOf(c.trail); track s; let last = $last) {
-                  <app-icon [name]="s" [class.faded]="!c.trail.done[s]" />
-                  @if (!last) {
+                @for (s of stepsOf(c.trail); track s; let first = $first) {
+                  @if (s === 'arrow') {
+                    <span class="branch" aria-hidden="true"></span>
+                  } @else if (!first) {
                     <span aria-hidden="true">›</span>
                   }
+                  <app-icon [name]="s" [class.faded]="!c.trail.done[s]" />
                 }
                 <span class="visually-hidden">{{ stepsText(c.trail) }}</span>
               </p>

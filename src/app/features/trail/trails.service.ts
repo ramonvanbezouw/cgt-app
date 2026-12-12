@@ -27,5 +27,6 @@ export class TrailsService {
   readonly tools = computed<Tools>(() => ({
     challenge: this.settings.challengeOn(),
     experiment: this.settings.experimentOn(),
+    core: this.settings.coreOn(),
   }));
 }
