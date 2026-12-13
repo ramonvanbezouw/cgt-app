@@ -14,7 +14,6 @@ import { EntriesStore } from '../../core/entries.store';
 import { DownwardArrow } from '../../core/models';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
-import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
 import { ToolInfo } from '../../shared/tool-info';
 import { focusInMain } from '../../shared/dom';
@@ -51,7 +50,7 @@ export function splitAtCore(
  */
 @Component({
   selector: 'app-arrow-wizard',
-  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, HelpToggle, ToolIntro],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, HelpToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './wizard.html',
   styleUrls: ['../challenge/wizard.css', './chain.css'],
@@ -92,9 +91,6 @@ export function splitAtCore(
       gap: 0.4rem;
       margin-top: 0.75rem;
       --icon-size: 20px;
-    }
-    .intro-help {
-      margin-top: 2rem;
     }
   `,
 })

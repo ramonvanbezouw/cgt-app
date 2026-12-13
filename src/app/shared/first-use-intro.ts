@@ -2,9 +2,10 @@ import { Signal, inject, signal } from '@angular/core';
 import { SettingsService } from '../core/settings.service';
 
 /**
- * The short explanation a tool shows the first time it is used (see ToolIntro). Tools offer it
- * only when starting new work: continuing or editing should pick up where you left off, and the
- * info button covers a refresher.
+ * Whether a tool's info sheet (ToolInfo) should open by itself, because this is the first time the
+ * tool is used. Tools offer it only when starting new work: continuing or editing should pick up
+ * where you left off, and the info button covers a refresher. Stored under `seenIntro`, so whoever
+ * already saw the older intro screens isn't shown it again.
  */
 export interface FirstUseIntro {
   readonly show: Signal<boolean>;
