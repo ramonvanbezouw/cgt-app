@@ -2,7 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -189,14 +192,16 @@ export class ToolInfo {
   /** The first-use sheet was closed, by its button, the cross, Escape or the backdrop. */
   readonly seen = output<void>();
   protected readonly first = signal(false);
+  private readonly injector = inject(Injector);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
 
   constructor() {
     effect(() => {
       const dialog = this.sheet().nativeElement;
-      if (this.firstUse() && !dialog.open) {
+      if (this.firstUse() && !dialog.open && !this.first()) {
         this.first.set(true);
-        dialog.showModal();
+        // Open once the "Beginnen" button is rendered, so it gets the focus.
+        afterNextRender(() => dialog.showModal(), { injector: this.injector });
       }
     });
   }
