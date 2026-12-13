@@ -23,6 +23,12 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - New unit tests for the shared helpers and the store's linking and pin logic; new end-to-end tests for delete confirms with related work (arrow with a log, circle item with a step, thought with work, a whole record) and for stepping back through a wizard.
 
+## [0.1.1] - 2026-12-12
+
+### Changed
+
+- Dependencies updated to their latest patch and minor versions: Angular 22.3.3 (CLI and build 22.3.1), Transloco 8.4.1, Playwright 1.66.0, jsdom 31.2.0 and Lucide 1.91.0. No security issues found by `npm audit`.
+
 ## [0.1.0] - 2026-12-12
 
 First versioned release. Everything built so far:
