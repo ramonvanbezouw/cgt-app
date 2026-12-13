@@ -9,13 +9,25 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
-## [0.1.4] - 2026-12-13
+## [0.1.5] - 2026-12-13
 
 ### Changed
 
 - The separate first-time intro screens are gone. The first time you start something new with a tool, its info sheet opens by itself instead, over the first step, with a "Beginnen" button and a line saying you can always find it again under the i. Whoever already saw a tool's intro doesn't get the sheet again.
 - The circle of influence editor now has the info button too, like the other tools.
 - The downward arrow's info sheet always ends with "Komt het te dichtbij?" and a link to the help page, which used to show only under its intro. Its "Zo werkt het hier" text now also says that what you wrote is kept, and that a thought is not a fact, even when it runs deep.
+
+## [0.1.4] - 2026-12-13
+
+### Fixed
+
+- An end-to-end test that failed now and then in CI ("the backup card says when unreadable items are left out") is stable again. It reloaded the page and then looked for the link to Settings, but whether the page was still on the overview or already on Settings depended on timing. It now waits for the Settings page itself. No change in the app.
+- Tests that reload the page now first wait until everything the app was saving is stored, the way the app's own writes are ordered in the browser, instead of hoping it was quick enough.
+
+### Tests
+
+- Backups are now tested end to end for every use case: making one (file name, content, the last backup date, also after a reload), encrypted with a pincode, restoring with the right or wrong pincode or calling it off, refusing a file from elsewhere, a cut-off file or a backup with one broken item (nothing half restored), saying no when asked, undoing a restore once (also after a reload, and not after setting a pincode), leaving unreadable items out of the file while keeping them stored, and a full round trip of every kind of work (records, challenges, experiments, downward arrows, positive logs, circles, mood days and labels).
+- New unit tests: a backup holds every kind of record the app stores (so a new kind can't be forgotten), unreadable items stay out of it, a plain backup restored on a device with a pincode is stored encrypted, an encrypted backup restores with its own pincode after the pincode changed, and a changed encrypted backup is refused.
 
 ## [0.1.3] - 2026-12-13
 
