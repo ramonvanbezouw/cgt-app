@@ -115,7 +115,7 @@ export class ArrowWizard {
   protected readonly index = signal(0);
   protected readonly step = signal<Step>('layer');
   /** Only for a new chain, not when coming back to one. */
-  protected readonly intro = firstUseIntro('arrow', { atStart: false });
+  protected readonly intro = firstUseIntro('arrow');
 
   protected readonly above = computed(() => this.layers().slice(0, this.index()));
   protected readonly current = computed(() => this.layers()[this.index()] ?? '');

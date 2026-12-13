@@ -100,6 +100,7 @@ export class CircleEditor {
         return;
       }
       this.circle.set(this.store.createCircle(entry));
+      this.intro.offer();
     });
   }
 

@@ -141,8 +141,13 @@ export class Wizard {
         void this.router.navigate(['/thoughts'], { replaceUrl: true });
         return;
       }
-      this.entry.set(existing ? structuredClone(existing) : this.store.create());
-      if (existing) this.nav.index.set(firstOpenStep(existing));
+      if (existing) {
+        this.entry.set(structuredClone(existing));
+        this.nav.index.set(firstOpenStep(existing));
+      } else {
+        this.entry.set(this.store.create());
+        this.intro.offer();
+      }
     });
   }
 
