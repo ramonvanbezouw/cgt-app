@@ -175,54 +175,43 @@
                     }
                   </div>
                 </div>
-              </section>
-            </li>
-            @if (x.stage !== 'draft') {
-              <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
-              <li>
-                <section
-                  class="card step"
-                  [class.faded]="x.stage !== 'done'"
-                  [attr.aria-labelledby]="'t-o-' + x.id"
-                >
-                  <div class="head">
-                    <app-icon name="outcome" />
-                    <div class="titles">
-                      @if (x.stage === 'done') {
-                        <h2 [id]="'t-o-' + x.id">
-                          <a class="stretch" [routerLink]="['/challenge/experiment', x.id]">{{
-                            'trail.steps.outcome' | transloco
-                          }}</a>
-                        </h2>
-                        <p class="meta">
-                          {{ day(x.doneAt) }}
-                          @if (x.result) {
-                            · {{ 'trail.result' | transloco }}
-                            {{ 'experiment.results.' + x.result | transloco | lowercase }}
+                <!-- The outcome sits in the same card: the prediction and what happened side by side. -->
+                @if (x.stage !== 'draft') {
+                  <div class="outcome" [class.open]="x.stage !== 'done'">
+                    <div class="head">
+                      <app-icon name="outcome" />
+                      <div class="titles">
+                        <h3>{{ 'trail.steps.outcome' | transloco }}</h3>
+                        @if (x.stage === 'done') {
+                          <p class="meta">
+                            {{ day(x.doneAt) }}
+                            @if (x.result) {
+                              · {{ 'trail.result' | transloco }}
+                              {{ 'experiment.results.' + x.result | transloco | lowercase }}
+                            }
+                          </p>
+                          @if (x.outcome) {
+                            <p class="detail">{{ x.outcome }}</p>
                           }
-                        </p>
-                        @if (x.outcome) {
-                          <p class="detail">{{ x.outcome }}</p>
+                          <p class="belief">
+                            {{ 'trail.belief' | transloco: { value: x.beliefAfter } }}
+                          </p>
+                        } @else {
+                          <p class="meta">{{ 'trail.notYet' | transloco }}</p>
+                          @if (settings.experimentOn()) {
+                            <a
+                              class="btn next"
+                              [routerLink]="['/challenge/experiment', x.id, 'outcome']"
+                              >{{ 'experiment.fillOutcome' | transloco }}</a
+                            >
+                          }
                         }
-                        <p class="belief">
-                          {{ 'trail.belief' | transloco: { value: x.beliefAfter } }}
-                        </p>
-                      } @else {
-                        <h2 [id]="'t-o-' + x.id">{{ 'trail.steps.outcome' | transloco }}</h2>
-                        <p class="meta">{{ 'trail.notYet' | transloco }}</p>
-                        @if (settings.experimentOn()) {
-                          <a
-                            class="btn next"
-                            [routerLink]="['/challenge/experiment', x.id, 'outcome']"
-                            >{{ 'experiment.fillOutcome' | transloco }}</a
-                          >
-                        }
-                      }
+                      </div>
                     </div>
                   </div>
-                </section>
-              </li>
-            }
+                }
+              </section>
+            </li>
           }
         </ol>
       </section>

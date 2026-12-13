@@ -15,6 +15,10 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - The trail of a thought splits into two lanes once you have looked at what lies underneath it: on the left the thought itself (record, challenge, experiments), on the right the downward arrow and the positive data log. Thoughts where the same core belief came up are linked under "Also came up under". Without a downward arrow the trail stays one line, as before.
 
+### Changed
+
+- On the trail, each experiment and its outcome share one card, so the prediction and what really happened sit together.
+
 ## [0.1.4] - 2026-12-13
 
 ### Fixed

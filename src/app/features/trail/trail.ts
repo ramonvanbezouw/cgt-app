@@ -150,6 +150,28 @@ import { TrailsService } from './trails.service';
       padding: 0.3rem 0;
       --icon-size: 20px;
     }
+    /* The outcome part of an experiment card, under a thin line like the circle row. */
+    .outcome {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--line);
+    }
+    .outcome h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .outcome.open h3 {
+      color: var(--soft);
+    }
+    .two .outcome {
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+    }
+    .two .titles > h3 {
+      grid-row: 1;
+      grid-column: 2 / -1;
+      font-size: 0.95rem;
+    }
     .circles {
       margin-top: 0.75rem;
       border-top: 1px solid var(--line);
