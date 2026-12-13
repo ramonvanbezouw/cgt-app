@@ -44,12 +44,14 @@
                   </div>
                   <app-mini-petal [scores]="e.emotions" [size]="deep ? 44 : 56" />
                 </div>
-                <app-circle-links
-                  class="circles"
-                  [entryId]="e.id"
-                  [compact]="deep"
-                  [chevron]="false"
-                />
+                <!-- A circle is about the situation, not this thought: only a mark, the circle is on the record page. -->
+                @if (hasCircle(e.id)) {
+                  <span class="mark"
+                    ><app-icon name="circle" /><span class="visually-hidden">{{
+                      'circle.title' | transloco
+                    }}</span></span
+                  >
+                }
               </section>
             </li>
           }

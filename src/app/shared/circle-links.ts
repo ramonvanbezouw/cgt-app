@@ -16,45 +16,31 @@ import { Icon } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (c of circles(); track c.id) {
-      <a class="row-link" [class.compact]="compact()" [routerLink]="['/circle', c.id]">
-        <app-mini-rings [size]="compact() ? 28 : 40" [items]="c.items" />
+      <a class="row-link" [routerLink]="['/circle', c.id]">
+        <app-mini-rings [size]="40" [items]="c.items" />
         <span class="text">
           <span class="name">{{ 'circle.title' | transloco }}</span>
-          @if (!compact()) {
-            <span class="meta">
-              {{ 'circle.counts' | transloco: counts(c) }} ·
-              @if (c.incomplete) {
-                {{ 'circle.inProgress' | transloco }}
-              } @else if (c.steps.length) {
-                {{
-                  'circle.steps.count' | transloco: { done: doneCount(c), total: c.steps.length }
-                }}
-              } @else {
-                {{ 'circle.steps.noSteps' | transloco }}
-              }
-            </span>
-          }
+          <span class="meta">
+            {{ 'circle.counts' | transloco: counts(c) }} ·
+            @if (c.incomplete) {
+              {{ 'circle.inProgress' | transloco }}
+            } @else if (c.steps.length) {
+              {{ 'circle.steps.count' | transloco: { done: doneCount(c), total: c.steps.length } }}
+            } @else {
+              {{ 'circle.steps.noSteps' | transloco }}
+            }
+          </span>
         </span>
-        @if (chevron()) {
-          <app-icon name="next" class="chev" />
-        }
+        <app-icon name="next" class="chev" />
       </a>
     } @empty {
-      <a
-        class="row-link make"
-        [class.compact]="compact()"
-        [routerLink]="['/circle/new', entryId()]"
-      >
-        <app-mini-rings [size]="compact() ? 28 : 40" />
+      <a class="row-link make" [routerLink]="['/circle/new', entryId()]">
+        <app-mini-rings [size]="40" />
         <span class="text">
           <span class="name">{{ 'circle.make' | transloco }}</span>
-          @if (!compact()) {
-            <span class="meta">{{ 'circle.makeHint' | transloco }}</span>
-          }
+          <span class="meta">{{ 'circle.makeHint' | transloco }}</span>
         </span>
-        @if (chevron()) {
-          <app-icon name="next" class="chev" />
-        }
+        <app-icon name="next" class="chev" />
       </a>
     }
   `,
@@ -88,9 +74,6 @@ import { Icon } from './icon';
       display: block;
       font-weight: 600;
     }
-    .compact {
-      gap: 0.5rem;
-    }
     .make .name {
       color: var(--acc);
     }
@@ -107,10 +90,6 @@ import { Icon } from './icon';
 export class CircleLinks {
   private readonly store = inject(EntriesStore);
   readonly entryId = input.required<string>();
-  /** Narrow cards (the two-lane trail): smaller rings, no hint line. */
-  readonly compact = input(false);
-  /** Off on the trail, where a right chevron would read as a step sideways. */
-  readonly chevron = input(true);
   protected readonly circles = computed(() => this.store.circlesFor(this.entryId()));
 
   protected counts(c: Circle) {

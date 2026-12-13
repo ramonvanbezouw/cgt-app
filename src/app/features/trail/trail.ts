@@ -5,7 +5,6 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { SettingsService } from '../../core/settings.service';
 import { BeliefLine } from '../../shared/belief-line';
-import { CircleLinks } from '../../shared/circle-links';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
@@ -20,16 +19,7 @@ import { TrailsService } from './trails.service';
  */
 @Component({
   selector: 'app-trail',
-  imports: [
-    ToolInfo,
-    RouterLink,
-    TranslocoPipe,
-    LowerCasePipe,
-    Icon,
-    MiniPetal,
-    CircleLinks,
-    BeliefLine,
-  ],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, BeliefLine],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trail.html',
   styles: `
@@ -135,9 +125,14 @@ import { TrailsService } from './trails.service';
       grid-column: 2 / -1;
       font-size: 0.95rem;
     }
-    .circles {
-      margin-top: 0.75rem;
-      border-top: 1px solid var(--line);
+    /* Same corner mark as on the Gedachten cards. */
+    .mark {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      color: var(--soft);
+      --icon-size: 14px;
+      pointer-events: none;
     }
     .open-record {
       display: block;
@@ -310,6 +305,10 @@ export class TrailPage {
   /** Two lanes only when there is something on both sides: the thought's steps and an arrow. */
   protected twoLanes(t: Trail): boolean {
     return t.arrows.length > 0 && (!!t.entry || !!t.challenge || t.experiments.length > 0);
+  }
+
+  protected hasCircle(entryId: string): boolean {
+    return this.store.circlesFor(entryId).length > 0;
   }
 
   protected logOf(arrowId: string) {
