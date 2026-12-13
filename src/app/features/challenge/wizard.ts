@@ -98,8 +98,10 @@ export class ChallengeWizard {
         return;
       }
       const from = this.store.thoughtOf(this.entryId(), this.thoughtId());
-      if (from) this.challenge.set(this.store.createChallenge(from.entry, from.thought));
-      else void this.router.navigate(['/thoughts'], { replaceUrl: true });
+      if (from) {
+        this.challenge.set(this.store.createChallenge(from.entry, from.thought));
+        this.intro.offer();
+      } else void this.router.navigate(['/thoughts'], { replaceUrl: true });
     });
   }
 
