@@ -15,6 +15,12 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - The trail of a thought splits into two lanes once you have looked at what lies underneath it: on the left the thought itself (record, challenge, experiments), on the right the downward arrow and the positive data log. Thoughts where the same core belief came up are linked under "Also came up under". Without a downward arrow the trail stays one line, as before.
 
+## [0.1.3] - 2026-12-13
+
+### Changed
+
+- The short first-time explanation of the thought record, challenging a thought and the circle of influence now only shows when you start something new, like the downward arrow and the experiment already did. Continuing a draft or editing earlier work opens right where you left off; the info button still explains the tool any time.
+
 ## [0.1.2] - 2026-12-13
 
 ### Changed

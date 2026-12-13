@@ -1344,7 +1344,6 @@ test('deleting asks first and names related work only when there is some', async
 
   // A circle item with a step says the step goes too; one without a step doesn't.
   await page.goto('./#/circle/k1/edit');
-  await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'Move: What I say' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   const confirm = page.getByRole('dialog').filter({ hasText: 'Delete this item from the circle?' });
@@ -1404,4 +1403,86 @@ test('a wizard steps back to the previous screen, and closes from the first one'
   );
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/#\/$/);
+});
+
+test('the first-time explanation shows only when starting new work', async ({ page }) => {
+  const at = '2026-12-01T09:00:00.000Z';
+  const none = { ashamed: 0, afraid: 0, sad: 0, angry: 0, happy: 0 };
+  // A draft record, a challenge draft and a circle, restored on a device that has never seen
+  // any explanation (for example a new phone).
+  const data = {
+    entries: [
+      {
+        id: 'e1',
+        occurredAt: at,
+        createdAt: at,
+        updatedAt: at,
+        event: 'Missed the train',
+        situationTags: [],
+        thoughts: [{ id: 't1', text: 'I ruin everything', belief: 70 }],
+        emotions: { ...none, sad: 6 },
+        behaviour: '',
+        behaviourTags: [],
+        consequenceShort: '',
+        consequenceLong: '',
+        incomplete: true,
+        scoresLocked: false,
+      },
+    ],
+    challenges: [
+      {
+        id: 'c1',
+        entryId: 'e1',
+        thoughtId: 't1',
+        thoughtText: 'I ruin everything',
+        beliefBefore: 70,
+        emotionsBefore: { ...none, sad: 6 },
+        answers: [],
+        distortions: [],
+        helpfulThought: '',
+        beliefAfter: 70,
+        helpfulBelief: 50,
+        emotionsAfter: { ...none, sad: 6 },
+        pinnedAt: null,
+        createdAt: at,
+        updatedAt: at,
+        incomplete: true,
+      },
+    ],
+    circles: [
+      {
+        id: 'k1',
+        topic: 'Being late for work',
+        entryId: null,
+        items: [{ id: 'i1', text: 'Leave earlier', ring: 'control' }],
+        steps: [],
+        createdAt: at,
+        updatedAt: at,
+        incomplete: false,
+      },
+    ],
+    tags: [],
+  };
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, { app: 'cogito', format: 1, exportedAt: at, encrypted: false, data });
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  // Continuing or editing picks up where you left off, without the explanation first.
+  const skip = page.getByRole('button', { name: 'Skip' });
+  for (const [url, text] of [
+    ['./#/5g/e1/complete', 'What did you do?'],
+    ['./#/challenge/c1/continue', 'I ruin everything'],
+    ['./#/circle/k1/edit', 'Leave earlier'],
+  ]) {
+    await page.goto(url);
+    await expect(page.getByText(text).first()).toBeVisible();
+    await expect(skip).toHaveCount(0);
+  }
+
+  // Starting something new still explains the tool the first time.
+  for (const url of ['./#/5g/new', './#/challenge/new/e1/t1', './#/circle/new']) {
+    await page.goto(url);
+    await expect(skip).toBeVisible();
+  }
 });

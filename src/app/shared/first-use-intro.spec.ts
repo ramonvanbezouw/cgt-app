@@ -4,35 +4,33 @@ import { SettingsService } from '../core/settings.service';
 import { firstUseIntro } from './first-use-intro';
 
 describe('firstUseIntro', () => {
-  const make = (tool: string, atStart?: boolean) => {
+  const make = (tool: string) => {
     const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
-    return injector.runInContext(() =>
-      firstUseIntro(tool, atStart === undefined ? undefined : { atStart }),
-    );
+    return injector.runInContext(() => firstUseIntro(tool));
   };
 
   beforeEach(async () => {
     await TestBed.inject(SettingsService).update({ seenIntro: {} });
   });
 
-  it('shows right away the first time, and not again once closed', async () => {
+  it('stays hidden until new work offers it', () => {
     const intro = make('fiveG');
-    expect(intro.show()).toBe(true);
-    await intro.close();
-    expect(intro.show()).toBe(false);
-    expect(make('fiveG').show()).toBe(false);
-    // Other tools keep their own intro.
-    expect(make('challenge').show()).toBe(true);
-  });
-
-  it('waits for offer() when it is only for new work, and only offers it once', async () => {
-    const intro = make('arrow', false);
     expect(intro.show()).toBe(false);
     intro.offer();
     expect(intro.show()).toBe(true);
+  });
+
+  it('is offered once per tool', async () => {
+    const intro = make('arrow');
+    intro.offer();
     await intro.close();
-    const again = make('arrow', false);
+    expect(intro.show()).toBe(false);
+    const again = make('arrow');
     again.offer();
     expect(again.show()).toBe(false);
+    // Other tools keep their own intro.
+    const other = make('challenge');
+    other.offer();
+    expect(other.show()).toBe(true);
   });
 });
