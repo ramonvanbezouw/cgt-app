@@ -15,6 +15,46 @@ async function startApp(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Welcome to Cogito' })).toBeVisible();
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Start' }).click();
+  // The welcome screen goes away before "started" is stored; a reload right after must not
+  // bring it back.
+  await writesStored(page);
+}
+
+/**
+ * Waits until every write the app has started is stored. IndexedDB runs read-write
+ * transactions on the same stores one after another, in the order they were created, so once
+ * this empty one completes, all earlier ones have too. The app updates the screen before its
+ * write is done, so a check on screen alone doesn't say the data is stored yet.
+ */
+async function writesStored(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('cogito');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction(['kv', 'records'], 'readwrite');
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onabort = () => {
+            db.close();
+            reject(tx.error);
+          };
+        };
+      }),
+  );
+}
+
+/**
+ * Reloads once the app's writes are stored. A reload cuts short any write still under way, as
+ * closing the app would, which made tests fail now and then on a slow machine.
+ */
+async function reloadWhenStored(page: Page): Promise<void> {
+  await writesStored(page);
+  await page.reload();
 }
 
 test.use({ locale: 'en-GB' });
@@ -78,7 +118,7 @@ test('finishing later ends up under "To finish" and survives a reload', async ({
   await page.getByRole('button', { name: 'Finish later' }).click();
   await expect(page.getByText(/This record isn.t finished yet/)).toBeVisible();
 
-  await page.reload();
+  await reloadWhenStored(page);
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Argument at dinner' })).toBeVisible();
 });
@@ -104,12 +144,12 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await expect(page.getByText('This app is protected with a pincode.')).toBeVisible();
 
   // A refresh within the auto-lock time stays unlocked.
-  await page.reload();
+  await reloadWhenStored(page);
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
   // A new tab (no sessionStorage) starts locked.
   await page.evaluate(() => sessionStorage.clear());
-  await page.reload();
+  await reloadWhenStored(page);
   await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
   await expectAccessible(page);
   await page.getByLabel('Pincode or password').fill('0000');
@@ -118,7 +158,7 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await page.getByLabel('Pincode or password').fill('2468');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-  await page.reload();
+  await reloadWhenStored(page);
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
   // After an update that still locks (auto-lock time passed), the lock screen says so.
@@ -126,7 +166,7 @@ test('settings, help page and pincode lock', async ({ page }) => {
     sessionStorage.removeItem('cogito.keptPad');
     sessionStorage.setItem('cogito.updated', '1');
   });
-  await page.reload();
+  await reloadWhenStored(page);
   await expect(page.getByText('This app has just been updated.', { exact: false })).toBeVisible();
   await expectAccessible(page);
 });
@@ -527,7 +567,7 @@ test('locking right after typing keeps the last words of a draft', async ({ page
   });
   await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
 
-  await page.reload();
+  await reloadWhenStored(page);
   await page.getByLabel('Pincode or password').fill('2468');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await page.goto('./#/5g');
@@ -555,7 +595,7 @@ test('locking right after typing keeps the last words of an experiment draft', a
   });
   await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
 
-  await page.reload();
+  await reloadWhenStored(page);
   await page.getByLabel('Pincode or password').fill('2468');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await page.goto('./#/thoughts');
@@ -597,7 +637,8 @@ test('lets go of the data, draft saved, when a newer version opens in another ta
   ).toBeVisible();
   await expectAccessible(page);
 
-  // This copy is now older than the data, so it says so instead of starting.
+  // This copy is now older than the data, so it says so instead of starting. It let go of the
+  // database already, so it has no writes left to wait for.
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Your data is from a newer version' }),
@@ -621,7 +662,7 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
 
   await hint.getByRole('button', { name: "Don't show again" }).click();
   await expect(hint).toBeHidden();
-  await page.reload();
+  await reloadWhenStored(page);
   await expect(page.getByRole('link', { name: 'New thought record', exact: true })).toBeVisible();
   await expect(hint).toBeHidden();
 
@@ -992,9 +1033,13 @@ test('starts a positive data log from a core belief, writes in it and closes it'
   await page.getByRole('button', { name: 'Cancel' }).click();
 });
 
-test('the backup card says when unreadable items are left out of a backup', async ({ page }) => {
+test('the backup card says when unreadable items are left out of a backup, and leaves them out', async ({
+  page,
+}) => {
   await startApp(page);
   await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, backupWith('Book club', 'Nobody listens to me'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
   await expect(page.getByText('They are not in a backup.')).toHaveCount(0);
   // A damaged record, as an older or broken copy could leave behind.
   await page.evaluate(
@@ -1012,12 +1057,23 @@ test('the backup card says when unreadable items are left out of a backup', asyn
         };
       }),
   );
-  await page.reload();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await reloadWhenStored(page);
+  // A reload stays on the page it was on. (Waiting for a link to Settings here failed now and
+  // then: it depended on whether the address had changed to Settings before the reload.)
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   const notice = page.getByText('They are not in a backup.');
   await expect(notice).toBeVisible();
   await expect(notice).toContainText('1 item(s) skipped');
   await expectAccessible(page);
+
+  // The backup has everything else, and not the damaged record.
+  const made = await makeBackup(page);
+  expect(made.text.toString()).not.toContain('broken');
+  const data = JSON.parse(made.text.toString()).data;
+  expect(data.entries.map((e: { id: string }) => e.id)).toEqual(['e1']);
+  expect(data.entries[0].thoughts[0].text).toBe('Nobody listens to me');
+  // The damaged record is still kept as it is, and still named.
+  await expect(notice).toContainText('1 item(s) skipped');
 });
 
 test('says so when setting a pincode fails, and nothing changes', async ({ page }) => {
@@ -1084,6 +1140,132 @@ function backupWith(event: string, thought: string): object {
   };
 }
 
+/** A backup with one of every kind of record this app keeps. */
+function backupWithEverything(): { data: Record<string, unknown> } & Record<string, unknown> {
+  const at = '2026-12-01T09:00:00.000Z';
+  const emotions = { ashamed: 0, afraid: 6, sad: 0, angry: 0, happy: 0 };
+  const base = backupWith('Book club', 'Nobody listens to me') as {
+    data: Record<string, unknown>;
+  };
+  return {
+    ...base,
+    data: {
+      ...base.data,
+      behaviourTags: ['Stayed quiet', 'Left early'],
+      challenges: [
+        {
+          id: 'c1',
+          entryId: 'e1',
+          thoughtId: 't1',
+          thoughtText: 'Nobody listens to me',
+          beliefBefore: 70,
+          emotionsBefore: emotions,
+          answers: [{ question: 'evidenceFor', answer: 'They talked over me' }],
+          distortions: [],
+          helpfulThought: 'Some people listen',
+          beliefAfter: 40,
+          helpfulBelief: 60,
+          emotionsAfter: emotions,
+          pinnedAt: null,
+          createdAt: at,
+          updatedAt: at,
+          incomplete: false,
+        },
+      ],
+      arrows: [
+        {
+          id: 'a1',
+          entryId: 'e1',
+          thoughtId: 't1',
+          thought: 'Nobody listens to me',
+          layers: ['They find me boring'],
+          core: 'I do not matter',
+          coreBelief: 70,
+          createdAt: at,
+          updatedAt: at,
+          doneAt: at,
+          incomplete: false,
+        },
+      ],
+      logs: [
+        {
+          id: 'l1',
+          oldBelief: 'I do not matter',
+          newBelief: 'I matter to some people',
+          arrowIds: ['a1'],
+          ratings: [{ at, old: 70, new: 30 }],
+          entries: [],
+          createdAt: at,
+          updatedAt: at,
+          closedAt: null,
+        },
+      ],
+      logDraft: null,
+      circles: [
+        {
+          id: 'k1',
+          topic: 'Book club',
+          entryId: 'e1',
+          items: [{ id: 'i1', text: 'What I say', ring: 'control' }],
+          steps: [{ id: 's1', itemId: 'i1', text: 'Ask one question', done: false }],
+          createdAt: at,
+          updatedAt: at,
+          incomplete: false,
+        },
+      ],
+      experiments: [
+        {
+          id: 'x1',
+          entryId: 'e1',
+          thoughtId: 't1',
+          challengeId: 'c1',
+          thought: 'Nobody listens to me',
+          beliefBefore: 80,
+          prediction: 'Nobody reacts',
+          notice: 'I watch their faces',
+          predictionBelief: 70,
+          plan: 'Tell one story at the book club',
+          safetyBehaviour: '',
+          obstacles: '',
+          alternative: '',
+          outcome: 'Two people asked questions',
+          result: 'no',
+          lesson: 'People are more interested than I think',
+          beliefAfter: 40,
+          savedAsHelpful: false,
+          pinnedAt: null,
+          stage: 'done',
+          createdAt: at,
+          updatedAt: at,
+          doneAt: at,
+        },
+      ],
+      moods: [
+        {
+          date: '2026-12-01',
+          score: 7,
+          areas: { work: 6 },
+          note: 'A calm day',
+          updatedAt: at,
+        },
+      ],
+    },
+  };
+}
+
+/** Backup data with every list in a fixed order, to compare two backups. */
+function sortedData(data: Record<string, unknown>): Record<string, unknown> {
+  const key = (x: { id?: string; date?: string }) => x.id ?? x.date ?? '';
+  return Object.fromEntries(
+    Object.entries(data).map(([k, v]) => [
+      k,
+      Array.isArray(v) && v.every((x) => typeof x === 'object' && x !== null)
+        ? [...v].sort((a, b) => key(a).localeCompare(key(b)))
+        : v,
+    ]),
+  );
+}
+
 /** Goes to settings from anywhere, through the overview. */
 async function openSettings(page: Page): Promise<void> {
   await page.getByRole('link', { name: 'Overview' }).click();
@@ -1125,8 +1307,16 @@ test('makes a backup, encrypted once a pincode is set, and restores it only with
   const plainFile = JSON.parse(plain.text.toString());
   expect(plainFile.encrypted).toBe(false);
   expect(plainFile.data.entries[0].thoughts[0].text).toBe('Nobody listens to me');
-  await expect(page.getByText(/Last backup:/)).toBeVisible();
+  // The day the backup was made, as the app writes dates: in its language (English), local time.
+  const today = await page.evaluate(
+    (at) => new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(new Date(at)),
+    plainFile.exportedAt,
+  );
+  await expect(page.getByText(`Last backup: ${today}`)).toBeVisible();
   await expect(page.getByText('No backup made yet.')).toHaveCount(0);
+  await reloadWhenStored(page);
+  await expect(page.getByText(`Last backup: ${today}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo restore' })).toBeVisible();
 
   // With a pincode, nothing in the file can be read without it.
   await page.getByRole('button', { name: 'Set pincode' }).click();
@@ -1134,6 +1324,8 @@ test('makes a backup, encrypted once a pincode is set, and restores it only with
   await page.getByLabel('Repeat').fill('2468');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('This app is protected with a pincode.')).toBeVisible();
+  // The copy from before the restore was stored without the pincode, so it is not kept.
+  await expect(page.getByRole('button', { name: 'Undo restore' })).toHaveCount(0);
   const sealed = await makeBackup(page);
   expect(JSON.parse(sealed.text.toString()).encrypted).toBe(true);
   expect(sealed.text.toString()).not.toContain('Nobody listens');
@@ -1149,8 +1341,15 @@ test('makes a backup, encrypted once a pincode is set, and restores it only with
   await pickBackup(page, backupWith('Bus stop', 'I will miss the bus'));
   await expect(page.getByText('Backup restored.')).toBeVisible();
 
-  await pickBackup(page, sealed.text);
+  // Asked for the pincode, the restore can still be called off.
   const secret = page.getByLabel('This backup is encrypted. Enter the pincode you used back then.');
+  await pickBackup(page, sealed.text);
+  await secret.fill('2468');
+  await page.locator('form').getByRole('button', { name: 'Cancel' }).click();
+  await expect(secret).toBeHidden();
+  await expect(page.getByText('Backup restored.')).toHaveCount(0);
+
+  await pickBackup(page, sealed.text);
   await secret.fill('0000');
   await page.locator('form').getByRole('button', { name: 'Restore backup' }).click();
   await expect(page.getByText("That pincode doesn't match this backup.")).toBeVisible();
@@ -1178,16 +1377,122 @@ test('refuses a file that is not a backup, and keeps the data as it was', async 
   await page.getByRole('link', { name: 'Settings' }).click();
   await pickBackup(page, backupWith('Book club', 'Nobody listens to me'));
   await expect(page.getByText('Backup restored.')).toBeVisible();
+  const input = page.locator('input[type=file]');
+  const invalid = page.getByText('This is not a valid backup of this app.');
 
-  await page.locator('input[type=file]').setInputFiles({
+  // A JSON file from somewhere else.
+  await input.setInputFiles({
     name: 'notes.json',
     mimeType: 'application/json',
     buffer: Buffer.from('{"hello": "world"}'),
   });
-  await expect(page.getByText('This is not a valid backup of this app.')).toBeVisible();
+  await expect(invalid).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();
+
+  // A file that isn't JSON at all, or is cut off.
+  await input.setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backupWith('Bus stop', 'I will miss the bus')).slice(0, 80)),
+  });
+  await expect(invalid).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  // A backup with one broken item is refused as a whole, nothing half restored.
+  const good = backupWith('Bus stop', 'I will miss the bus') as { data: { entries: unknown[] } };
+  await pickBackup(page, {
+    ...good,
+    data: { ...good.data, entries: [...good.data.entries, { id: 'x' }] },
+  });
+  await expect(invalid).toBeVisible();
+
+  // Saying no when asked keeps everything as it was.
+  await input.setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(good)),
+  });
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('Backup restored.')).toHaveCount(0);
+  await expectAccessible(page);
+
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /I will miss the bus/ })).toHaveCount(0);
+});
+
+test('a restore can be undone once, also after a reload', async ({ page }) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByRole('button', { name: 'Undo restore' })).toHaveCount(0);
+  await pickBackup(page, backupWith('Book club', 'Nobody listens to me'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+  await pickBackup(page, backupWith('Bus stop', 'I will miss the bus'));
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  // The copy from before the restore is stored, not only remembered by this page.
+  await reloadWhenStored(page);
+  const undo = page.getByRole('button', { name: 'Undo restore' });
+  await expect(
+    page.getByText(/Backup restored on .*The data from before is still kept\./),
+  ).toBeVisible();
+
+  // Saying no keeps the restored data.
+  await undo.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(undo).toBeVisible();
+
+  await undo.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Undo restore' }).click();
+  await expect(page.getByText('Data from before the restore is back.')).toBeVisible();
+  await expect(undo).toHaveCount(0);
+  await reloadWhenStored(page);
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(undo).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /I will miss the bus/ })).toHaveCount(0);
+});
+
+test('a backup holds every kind of work, and restoring it brings all of it back', async ({
+  page,
+}) => {
+  const file = backupWithEverything();
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, file);
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+
+  const first = JSON.parse((await makeBackup(page)).text.toString());
+  expect(first).toEqual(expect.objectContaining({ app: 'cogito', format: 1, encrypted: false }));
+  expect(sortedData(first.data)).toEqual(sortedData(file.data));
+
+  // On a fresh start, the backup this app made brings back exactly the same.
+  await page.getByRole('button', { name: 'Delete all data' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete all data' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome to Cogito' })).toBeVisible();
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, first);
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+  const second = JSON.parse((await makeBackup(page)).text.toString());
+  expect(sortedData(second.data)).toEqual(sortedData(file.data));
+
+  // And it shows: the record, the challenge, the arrow and the log, the circle, the mood.
+  await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
+  await page.getByRole('link', { name: 'Trail: Nobody listens to me' }).click();
+  await expect(page.getByText('Some people listen').first()).toBeVisible();
+  await expect(page.getByText('I do not matter')).toBeVisible();
+  await page.goto('./#/log/l1');
+  await expect(page.getByText('I matter to some people').first()).toBeVisible();
+  await page.goto('./#/circle/k1');
+  await expect(page.getByText('Ask one question')).toBeVisible();
+  await page.goto('./#/challenge/experiment/x1');
+  await expect(page.getByText('Two people asked questions')).toBeVisible();
+  await page.goto('./#/day/2026-12-01');
+  await expect(page.getByText('A calm day')).toBeVisible();
 });
 
 test('deleting all data leaves nothing behind, also after a reload', async ({ page }) => {
@@ -1207,7 +1512,7 @@ test('deleting all data leaves nothing behind, also after a reload', async ({ pa
   await page.getByRole('dialog').getByRole('button', { name: 'Delete all data' }).click();
   // Wait for the wipe to finish; leaving the page halfway would cut it short.
   await expect(page.getByRole('heading', { name: 'Welcome to Cogito' })).toBeVisible();
-  await page.reload();
+  await reloadWhenStored(page);
   await startApp(page);
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toHaveCount(0);
@@ -1237,7 +1542,7 @@ test('edits a saved record, and the change survives a reload', async ({ page }) 
   await expect(page).toHaveURL(/#\/5g\/e1$/);
   await expect(page.getByText('Book club at Anna’s')).toBeVisible();
 
-  await page.reload();
+  await reloadWhenStored(page);
   await expect(page.getByText('Book club at Anna’s')).toBeVisible();
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Trail: Nobody listens when I talk' })).toBeVisible();
