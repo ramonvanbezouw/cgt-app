@@ -35,7 +35,9 @@ import { Icon } from './icon';
             </span>
           }
         </span>
-        <app-icon name="next" class="chev" />
+        @if (chevron()) {
+          <app-icon name="next" class="chev" />
+        }
       </a>
     } @empty {
       <a
@@ -50,7 +52,9 @@ import { Icon } from './icon';
             <span class="meta">{{ 'circle.makeHint' | transloco }}</span>
           }
         </span>
-        <app-icon name="next" class="chev" />
+        @if (chevron()) {
+          <app-icon name="next" class="chev" />
+        }
       </a>
     }
   `,
@@ -105,6 +109,8 @@ export class CircleLinks {
   readonly entryId = input.required<string>();
   /** Narrow cards (the two-lane trail): smaller rings, no hint line. */
   readonly compact = input(false);
+  /** Off on the trail, where a right chevron would read as a step sideways. */
+  readonly chevron = input(true);
   protected readonly circles = computed(() => this.store.circlesFor(this.entryId()));
 
   protected counts(c: Circle) {

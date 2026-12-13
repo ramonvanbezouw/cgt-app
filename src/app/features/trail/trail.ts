@@ -126,7 +126,7 @@ import { TrailsService } from './trails.service';
       transition: transform 0.15s;
     }
     .toggle[aria-expanded='true'] .chev {
-      transform: rotate(90deg);
+      transform: rotate(180deg);
     }
     dl {
       margin: 0.75rem 0 0;
@@ -257,7 +257,6 @@ import { TrailsService } from './trails.service';
       top: 0.7rem;
       right: 0.5rem;
     }
-    .two .head:has(> .chev) .titles > h2,
     .two .toggle .titles > h2 {
       padding-right: 1.1rem;
     }
@@ -288,25 +287,15 @@ import { TrailsService } from './trails.service';
       margin: 0;
       padding: 0;
     }
+    /* Plain text links on the page background: ink and underlined (accent fails contrast). */
     .also a {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.3rem;
-      min-height: 44px;
-      padding: 0 0.2rem;
+      display: block;
+      padding: 0.55rem 0.2rem;
       color: var(--ink);
       font-size: 0.95rem;
       font-weight: 600;
-      text-decoration: none;
-      --icon-size: 18px;
-    }
-    .also li + li {
-      border-top: 1px solid var(--line);
-    }
-    .also a app-icon {
-      color: var(--soft);
-      flex: none;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
     }
   `,
 })
