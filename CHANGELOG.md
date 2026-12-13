@@ -15,6 +15,18 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - The trail of a thought splits into two lanes once you have looked at what lies underneath it: on the left the thought itself (record, challenge, experiments), on the right the downward arrow and the positive data log. Thoughts where the same core belief came up are linked under "Also came up under". Without a downward arrow the trail stays one line, as before.
 
+## [0.1.4] - 2026-12-13
+
+### Fixed
+
+- An end-to-end test that failed now and then in CI ("the backup card says when unreadable items are left out") is stable again. It reloaded the page and then looked for the link to Settings, but whether the page was still on the overview or already on Settings depended on timing. It now waits for the Settings page itself. No change in the app.
+- Tests that reload the page now first wait until everything the app was saving is stored, the way the app's own writes are ordered in the browser, instead of hoping it was quick enough.
+
+### Tests
+
+- Backups are now tested end to end for every use case: making one (file name, content, the last backup date, also after a reload), encrypted with a pincode, restoring with the right or wrong pincode or calling it off, refusing a file from elsewhere, a cut-off file or a backup with one broken item (nothing half restored), saying no when asked, undoing a restore once (also after a reload, and not after setting a pincode), leaving unreadable items out of the file while keeping them stored, and a full round trip of every kind of work (records, challenges, experiments, downward arrows, positive logs, circles, mood days and labels).
+- New unit tests: a backup holds every kind of record the app stores (so a new kind can't be forgotten), unreadable items stay out of it, a plain backup restored on a device with a pincode is stored encrypted, an encrypted backup restores with its own pincode after the pincode changed, and a changed encrypted backup is refused.
+
 ## [0.1.3] - 2026-12-13
 
 ### Changed

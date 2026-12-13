@@ -1,8 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { BackupError, BackupService, backupFileName } from './backup.service';
 import { EntriesStore } from './entries.store';
-import { idbClearAll } from './storage/idb';
+import { RECORD_FIELDS } from './record-types';
+import { SettingsService } from './settings.service';
+import { isSealed } from './storage/crypto';
+import { idbClearAll, idbEntries, idbGet, idbPut } from './storage/idb';
 import { VaultService } from './storage/vault.service';
+
+/** Lets the store pick up a change in the vault (its effects run on a tick). */
+async function until(done: () => boolean): Promise<void> {
+  for (let i = 0; i < 50 && !done(); i++) {
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
 
 async function settle(store: EntriesStore): Promise<void> {
   for (let i = 0; i < 50 && !store.loaded(); i++) {
@@ -102,8 +113,98 @@ describe('BackupService', () => {
 
   it('rejects files that are not a Cogito backup', () => {
     expect(() => backup.parse('nope')).toThrow(BackupError);
+    expect(() => backup.parse('')).toThrow(BackupError);
+    expect(() => backup.parse('null')).toThrow(BackupError);
+    expect(() => backup.parse('[]')).toThrow(BackupError);
     expect(() => backup.parse('{"app":"other"}')).toThrow(BackupError);
+    // A format this version doesn't know, as a much newer app might make.
+    expect(() => backup.parse('{"app":"cogito","format":2}')).toThrow(BackupError);
   });
+
+  it('holds every kind of record, so a new kind cannot be left out of backups', async () => {
+    const data = await backup.decrypt(await backup.buildFile());
+    expect(Object.keys(data).sort()).toEqual([...RECORD_FIELDS].sort());
+  });
+
+  it('notes when the last backup was made', async () => {
+    const settings = TestBed.inject(SettingsService);
+    await settings.reset();
+    await settings.load();
+    const created = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    const revoked = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    try {
+      await backup.download();
+      const at = settings.settings().lastBackupAt;
+      expect(at).toEqual(expect.any(String));
+      expect(click).toHaveBeenCalledTimes(1);
+      // Stored, so it is still known after a reload.
+      expect(await idbGet<{ lastBackupAt: string }>('kv', 'settings')).toEqual(
+        expect.objectContaining({ lastBackupAt: at }),
+      );
+    } finally {
+      created.mockRestore();
+      revoked.mockRestore();
+      click.mockRestore();
+    }
+  });
+
+  it('leaves out what it cannot read, and keeps that stored as it is', async () => {
+    await store.save(store.create({ event: 'Leesbaar', incomplete: false }));
+    await idbPut('records', 'entry:broken', { id: 'broken' });
+    await vault.init();
+    await until(() => store.unreadable().length > 0);
+    expect(store.unreadable()).toEqual(['entry:broken']);
+
+    const file = await backup.buildFile();
+    expect(JSON.stringify(file)).not.toContain('broken');
+    const data = await backup.decrypt(file);
+    expect(data.entries.map((e) => e.event)).toEqual(['Leesbaar']);
+    expect(await idbGet('records', 'entry:broken')).toEqual({ id: 'broken' });
+  });
+
+  it('stores a plain backup encrypted when restored on a device with a pincode', async () => {
+    await vault.setPin('2468');
+    await backup.restore({
+      entries: [{ ...store.create({ event: 'Uit de backup' }), incomplete: false }],
+      tags: ['werk'],
+    });
+    const records = await idbEntries<unknown>('records');
+    expect(records.length).toBeGreaterThan(0);
+    expect(records.every(([, v]) => isSealed(v))).toBe(true);
+    expect(JSON.stringify(records)).not.toContain('Uit de backup');
+    await until(() => store.entries().length > 0);
+    expect(store.entries().map((e) => e.event)).toEqual(['Uit de backup']);
+  }, 30_000);
+
+  it('restores an encrypted backup with the pincode it was made with, also after a new one', async () => {
+    await store.save(store.create({ event: 'Oude pincode', incomplete: false }));
+    await vault.setPin('1111');
+    const file = await backup.buildFile();
+    await vault.setPin('2222');
+
+    await expect(backup.decrypt(file, '2222')).rejects.toEqual(new BackupError('wrongSecret'));
+    await backup.restore(await backup.decrypt(file, '1111'));
+    // Stored with the pincode of this device now, not the one of the backup.
+    vault.lock('start');
+    expect(await vault.unlock('1111')).toBe(false);
+    expect(await vault.unlock('2222')).toBe(true);
+    await until(() => store.entries().length > 0);
+    expect(store.entries().map((e) => e.event)).toEqual(['Oude pincode']);
+  }, 60_000);
+
+  it('refuses an encrypted backup that was changed after it was made', async () => {
+    await store.save(store.create({ event: 'Geheim' }));
+    await vault.setPin('1357');
+    const file = await backup.buildFile();
+    if (!file.encrypted) throw new Error('expected an encrypted backup');
+    const ct = file.sealed.ct;
+    const flipped = (ct[0] === 'A' ? 'B' : 'A') + ct.slice(1);
+    const tampered = { ...file, sealed: { ...file.sealed, ct: flipped } };
+    await expect(backup.decrypt(tampered, '1357')).rejects.toEqual(new BackupError('wrongSecret'));
+  }, 30_000);
 
   it('includes experiments', async () => {
     const x = {
