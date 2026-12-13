@@ -719,6 +719,14 @@ test('goes down a thought layer by layer to what lies underneath', async ({ page
   await page.getByRole('link', { name: 'Back' }).click();
   await expect(page.getByRole('link', { name: 'Downward arrow' })).toBeVisible();
   await expect(page.getByText('I am not good enough')).toBeVisible();
+  // With an arrow, the trail splits into two lanes: the thought, and what lies under it.
+  await expect(page.getByRole('region', { name: 'The thought' })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'What lies underneath' }).getByRole('link', {
+      name: 'Downward arrow',
+    }),
+  ).toBeVisible();
+  await expectAccessible(page);
   // Core beliefs are the last of My steps: one step back hides the start, not what was made.
   await page.getByRole('link', { name: 'Overview' }).click();
   await page.getByRole('link', { name: 'Settings' }).click();

@@ -698,7 +698,9 @@
     "missing": "This trail no longer exists.",
     "arrowStart": "Look at what lies underneath",
     "layers": "{{count}} layers",
-    "layersOne": "1 layer"
+    "layersOne": "1 layer",
+    "laneThought": "The thought",
+    "alsoUnder": "Also came up under"
   },
   "thoughts": {
     "title": "Thoughts",

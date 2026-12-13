@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- The trail of a thought splits into two lanes once you have looked at what lies underneath it: on the left the thought itself (record, challenge, experiments), on the right the downward arrow and the positive data log. Thoughts where the same core belief came up are linked under "Also came up under". Without a downward arrow the trail stays one line, as before.
+
 ## [0.1.2] - 2026-12-13
 
 ### Changed

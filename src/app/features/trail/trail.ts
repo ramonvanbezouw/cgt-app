@@ -175,6 +175,117 @@ import { TrailsService } from './trails.service';
       color: var(--soft);
       font-size: 0.85rem;
     }
+    /*
+     * Two lanes: the thought on the left, what lies under it on the right. Cards get compact: the
+     * icon sits beside the title and the text below it uses the full card width.
+     */
+    .lanes.two {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1.25rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .lane-h {
+      margin: 0 0 0.4rem 0.2rem;
+      color: var(--soft);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .across {
+      display: flex;
+      justify-content: center;
+      color: var(--soft);
+      /* Level with the first card's title, under the lane headings. */
+      margin-top: 2.6rem;
+      --icon-size: 18px;
+    }
+    .two .step {
+      padding: 0.7rem;
+      border-radius: 0.9rem;
+    }
+    .two .head,
+    .two .toggle {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-auto-flow: row dense;
+      gap: 0 0.4rem;
+      align-items: center;
+      --icon-size: 18px;
+    }
+    .two .titles {
+      display: contents;
+    }
+    .two .titles > * {
+      grid-column: 1 / -1;
+    }
+    .two .head > app-icon,
+    .two .toggle > app-icon:first-child {
+      grid-row: 1;
+      grid-column: 1;
+      margin: 0;
+    }
+    .two .titles > h2 {
+      grid-row: 1;
+      grid-column: 2 / -1;
+      font-size: 0.95rem;
+      hyphens: auto;
+    }
+    /* The chevron sits in the corner, so the petal column doesn't squeeze the title. */
+    .two .chev {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.5rem;
+    }
+    .two .head:has(> .chev) .titles > h2,
+    .two .toggle .titles > h2 {
+      padding-right: 1.1rem;
+    }
+    .two .titles > .meta {
+      font-size: 0.8rem;
+    }
+    .two .titles > .detail {
+      font-size: 0.9rem;
+    }
+    .two .titles > .belief {
+      grid-column: 1 / 3;
+      font-size: 0.95rem;
+    }
+    .two app-mini-petal {
+      grid-column: 3;
+      align-self: end;
+    }
+    .two .next.btn {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+    .also {
+      margin-top: 0.9rem;
+    }
+    .also ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .also a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 44px;
+      padding: 0 0.2rem;
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      --icon-size: 18px;
+    }
+    .also li + li {
+      border-top: 1px solid var(--line);
+    }
+    .also a app-icon {
+      color: var(--soft);
+      flex: none;
+    }
   `,
 })
 export class TrailPage {
@@ -212,6 +323,33 @@ export class TrailPage {
   protected readonly logs = computed(() => {
     return this.store.logsOfArrows(this.trail()?.arrows.map((a) => a.id) ?? []);
   });
+  /**
+   * Other thoughts whose arrows feed the same log: the same core belief came up under them too.
+   * Seeing that across situations is the point of the core-belief lane.
+   */
+  protected readonly alsoUnder = computed(() => {
+    const own = new Set(this.trail()?.arrows.map((a) => a.id) ?? []);
+    const key = this.trail()?.key;
+    const seen = new Map<
+      string,
+      { key: string; entryId: string; thoughtId: string; text: string }
+    >();
+    for (const l of this.logs()) {
+      for (const id of l.arrowIds) {
+        const a = own.has(id) ? undefined : this.store.getArrow(id);
+        const k = a && `${a.entryId}:${a.thoughtId}`;
+        if (!a || !k || k === key || seen.has(k)) continue;
+        seen.set(k, { key: k, entryId: a.entryId, thoughtId: a.thoughtId, text: a.thought });
+      }
+    }
+    return [...seen.values()];
+  });
+
+  /** Two lanes only when there is something on both sides: the thought's steps and an arrow. */
+  protected twoLanes(t: Trail): boolean {
+    return t.arrows.length > 0 && (!!t.entry || !!t.challenge || t.experiments.length > 0);
+  }
+
   protected logOf(arrowId: string) {
     return this.store.logOfArrow(arrowId);
   }

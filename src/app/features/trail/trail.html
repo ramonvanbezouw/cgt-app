@@ -12,286 +12,336 @@
       <app-tool-info tool="trail" icon="trail" />
     </div>
 
-    <ol class="steps">
-      @if (t.entry; as e) {
-        <li>
-          <section class="card step" aria-labelledby="t-record">
-            <button
-              type="button"
-              class="toggle"
-              [attr.aria-expanded]="open()"
-              aria-controls="t-record-body"
-              (click)="open.set(!open())"
-            >
-              <app-icon name="fiveG" />
-              <span class="titles">
-                <h2 id="t-record">{{ 'trail.steps.fiveG' | transloco }}</h2>
-                <p class="meta">
-                  {{ day(e.occurredAt) }} · {{ e.event }}
+    <!--
+      Two lanes once something lies under the thought: down is the order things happened, right is
+      deeper (the thought, then the core belief under it). Without an arrow it stays one line.
+    -->
+    @let deep = twoLanes(t);
+    <div class="lanes" [class.two]="deep">
+      <section class="lane" [attr.aria-labelledby]="deep ? 'lane-thought' : null">
+        @if (deep) {
+          <p class="lane-h" id="lane-thought">{{ 'trail.laneThought' | transloco }}</p>
+        }
+        <ol class="steps">
+          @if (t.entry; as e) {
+            <li>
+              <section class="card step" aria-labelledby="t-record">
+                <button
+                  type="button"
+                  class="toggle"
+                  [attr.aria-expanded]="open()"
+                  aria-controls="t-record-body"
+                  (click)="open.set(!open())"
+                >
+                  <app-icon name="fiveG" />
+                  <span class="titles">
+                    <h2 id="t-record">{{ 'trail.steps.fiveG' | transloco }}</h2>
+                    <p class="meta">
+                      {{ day(e.occurredAt) }} · {{ e.event }}
+                      @if (e.incomplete) {
+                        · {{ 'fiveG.incomplete' | transloco }}
+                      }
+                    </p>
+                    <p class="belief">{{ 'trail.belief' | transloco: { value: t.beliefStart } }}</p>
+                  </span>
+                  <app-mini-petal [scores]="e.emotions" [size]="deep ? 44 : 56" />
+                  <app-icon name="next" class="chev" />
+                </button>
+                <div id="t-record-body" [hidden]="!open()">
+                  <dl>
+                    <dt>{{ 'fiveG.steps.event.title' | transloco }}</dt>
+                    <dd>{{ e.event }}</dd>
+                    <dt>{{ 'trail.thought' | transloco }}</dt>
+                    <dd>{{ t.thoughtText }} ({{ t.beliefStart }}%)</dd>
+                    <dt>{{ 'fiveG.steps.feelings.title' | transloco }}</dt>
+                    <dd>{{ feltText(e.emotions) }}</dd>
+                    <dt>{{ 'fiveG.steps.behaviour.title' | transloco }}</dt>
+                    <dd>{{ e.behaviour || '–' }}</dd>
+                    <dt>{{ 'fiveG.steps.consequences.title' | transloco }}</dt>
+                    <dd>{{ e.consequenceShort || '–' }}</dd>
+                    @if (e.consequenceLong) {
+                      <dd>{{ e.consequenceLong }}</dd>
+                    }
+                  </dl>
                   @if (e.incomplete) {
-                    · {{ 'fiveG.incomplete' | transloco }}
-                  }
-                </p>
-                <p class="belief">{{ 'trail.belief' | transloco: { value: t.beliefStart } }}</p>
-              </span>
-              <app-mini-petal [scores]="e.emotions" [size]="56" />
-              <app-icon name="next" class="chev" />
-            </button>
-            <div id="t-record-body" [hidden]="!open()">
-              <dl>
-                <dt>{{ 'fiveG.steps.event.title' | transloco }}</dt>
-                <dd>{{ e.event }}</dd>
-                <dt>{{ 'trail.thought' | transloco }}</dt>
-                <dd>{{ t.thoughtText }} ({{ t.beliefStart }}%)</dd>
-                <dt>{{ 'fiveG.steps.feelings.title' | transloco }}</dt>
-                <dd>{{ feltText(e.emotions) }}</dd>
-                <dt>{{ 'fiveG.steps.behaviour.title' | transloco }}</dt>
-                <dd>{{ e.behaviour || '–' }}</dd>
-                <dt>{{ 'fiveG.steps.consequences.title' | transloco }}</dt>
-                <dd>{{ e.consequenceShort || '–' }}</dd>
-                @if (e.consequenceLong) {
-                  <dd>{{ e.consequenceLong }}</dd>
-                }
-              </dl>
-              @if (e.incomplete) {
-                <a class="open-record small" [routerLink]="['/5g', e.id, 'complete']">{{
-                  'trail.finishRecord' | transloco
-                }}</a>
-              } @else {
-                <a class="open-record small" [routerLink]="['/5g', e.id]">{{
-                  'trail.openRecord' | transloco
-                }}</a>
-              }
-            </div>
-            <app-circle-links class="circles" [entryId]="e.id" />
-          </section>
-        </li>
-      }
-
-      @if (t.challenge; as c) {
-        @if (t.entry) {
-          <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
-        }
-        <li>
-          <section class="card step" aria-labelledby="t-challenge">
-            <div class="head">
-              <app-icon name="challenge" />
-              <div class="titles">
-                <h2 id="t-challenge">
-                  <a class="stretch" [routerLink]="['/challenge', c.id]">{{
-                    'trail.steps.challenge' | transloco
-                  }}</a>
-                </h2>
-                <p class="meta">
-                  {{ day(c.createdAt) }}
-                  @if (c.incomplete) {
-                    · {{ 'challenge.inProgress' | transloco }}
-                  } @else if (c.distortions.length) {
-                    · {{ 'trail.distortions' | transloco: { count: c.distortions.length } }}
-                  }
-                </p>
-                @if (c.helpfulThought) {
-                  <p class="detail">{{ c.helpfulThought }}</p>
-                }
-                @if (!c.incomplete) {
-                  <p class="belief">{{ 'trail.belief' | transloco: { value: c.beliefAfter } }}</p>
-                }
-              </div>
-              @if (!c.incomplete) {
-                <app-mini-petal
-                  [scores]="c.emotionsAfter"
-                  [before]="c.emotionsBefore"
-                  [size]="56"
-                />
-              }
-            </div>
-          </section>
-        </li>
-      } @else if (t.entry && t.thought && settings.challengeOn()) {
-        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
-        <li>
-          <section class="card step faded" aria-labelledby="t-challenge">
-            <div class="head">
-              <app-icon name="challenge" />
-              <div class="titles">
-                <h2 id="t-challenge">{{ 'trail.steps.challenge' | transloco }}</h2>
-                <p class="meta">{{ 'trail.challengeHint' | transloco }}</p>
-                <a class="btn next" [routerLink]="['/challenge/new', t.entry.id, t.thought.id]">{{
-                  'trail.challengeIt' | transloco
-                }}</a>
-              </div>
-            </div>
-          </section>
-        </li>
-      }
-
-      @for (a of t.arrows; track a.id; let first = $first) {
-        @if (!first || t.entry || t.challenge || (t.thought && settings.challengeOn())) {
-          <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
-        }
-        <li>
-          <section
-            class="card step"
-            [class.faded]="a.incomplete"
-            [attr.aria-labelledby]="'t-a-' + a.id"
-          >
-            <div class="head">
-              <app-icon name="arrow" />
-              <div class="titles">
-                <h2 [id]="'t-a-' + a.id">
-                  <a class="stretch" [routerLink]="['/arrow', a.id]">{{
-                    'trail.steps.arrow' | transloco
-                  }}</a>
-                </h2>
-                <p class="meta">
-                  {{ day(a.doneAt ?? a.createdAt) }} ·
-                  @if (a.incomplete) {
-                    {{ 'arrow.inProgress' | transloco }}
-                  } @else if (a.layers.length) {
-                    {{ 'trail.layers' | transloco: { count: a.layers.length + 1 } }}
+                    <a class="open-record small" [routerLink]="['/5g', e.id, 'complete']">{{
+                      'trail.finishRecord' | transloco
+                    }}</a>
                   } @else {
-                    {{ 'trail.layersOne' | transloco }}
-                  }
-                </p>
-                @if (a.incomplete) {
-                  @if (settings.coreOn()) {
-                    <a class="btn next" [routerLink]="['/arrow', a.id, 'continue']">{{
-                      'arrow.continue' | transloco
+                    <a class="open-record small" [routerLink]="['/5g', e.id]">{{
+                      'trail.openRecord' | transloco
                     }}</a>
                   }
-                } @else {
-                  <p class="detail">
-                    <span class="detail-label">{{ 'arrow.underneath' | transloco }}</span>{{
-                      a.core
-                    }}
-                  </p>
-                  <p class="belief">{{ 'trail.belief' | transloco: { value: a.coreBelief } }}</p>
-                  @if (settings.coreOn() && !logOf(a.id)) {
-                    <a class="open-record small next" [routerLink]="['/log/new', a.id]">{{
-                      'log.start' | transloco
-                    }}</a>
-                  }
-                }
-              </div>
-            </div>
-          </section>
-        </li>
-      }
+                </div>
+                <app-circle-links class="circles" [entryId]="e.id" [compact]="deep" />
+              </section>
+            </li>
+          }
 
-      @for (l of logs(); track l.id) {
-        <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
-        <li>
-          <section class="card step" [attr.aria-labelledby]="'t-l-' + l.id">
-            <div class="head">
-              <app-icon name="log" />
-              <div class="titles">
-                <h2 [id]="'t-l-' + l.id">
-                  <a class="stretch" [routerLink]="['/log', l.id]">{{ 'log.title' | transloco }}</a>
-                </h2>
-                <p class="meta">
-                  {{
-                    'log.stepMeta'
-                      | transloco
-                        : {
-                            date: day(l.createdAt),
-                            state: (l.closedAt ? 'log.closedShort' : 'log.running') | transloco,
-                          }
-                  }}
-                </p>
-                <p class="detail">
-                  <span class="detail-label">{{ 'log.newBelief' | transloco }}</span>{{
-                    l.newBelief
-                  }}
-                </p>
-              </div>
-              <app-icon name="next" class="chev" />
-            </div>
-          </section>
-        </li>
-      }
-
-      @for (x of t.experiments; track x.id; let first = $first) {
-        @if (!first || t.entry || t.challenge || t.arrows.length) {
-          <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
-        }
-        <li>
-          <section
-            class="card step"
-            [class.faded]="x.stage === 'draft'"
-            [attr.aria-labelledby]="'t-x-' + x.id"
-          >
-            <div class="head">
-              <app-icon name="experiment" />
-              <div class="titles">
-                <h2 [id]="'t-x-' + x.id">
-                  <a class="stretch" [routerLink]="['/challenge/experiment', x.id]">{{
-                    'trail.steps.experiment' | transloco
-                  }}</a>
-                </h2>
-                <p class="meta">
-                  {{ day(x.createdAt) }}
-                  @if (x.stage === 'draft') {
-                    · {{ 'experiment.draft' | transloco }}
-                  } @else if (x.plan) {
-                    · {{ x.plan }}
-                  }
-                </p>
-                @if (x.prediction) {
-                  <p class="detail">{{ predictionText(x.prediction) }}</p>
-                }
-                @if (!t.entry && !t.challenge) {
-                  <p class="belief">{{ 'trail.belief' | transloco: { value: x.beliefBefore } }}</p>
-                }
-              </div>
-            </div>
-          </section>
-        </li>
-        @if (x.stage !== 'draft') {
-          <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
-          <li>
-            <section
-              class="card step"
-              [class.faded]="x.stage !== 'done'"
-              [attr.aria-labelledby]="'t-o-' + x.id"
-            >
-              <div class="head">
-                <app-icon name="outcome" />
-                <div class="titles">
-                  @if (x.stage === 'done') {
-                    <h2 [id]="'t-o-' + x.id">
-                      <a class="stretch" [routerLink]="['/challenge/experiment', x.id]">{{
-                        'trail.steps.outcome' | transloco
+          @if (t.challenge; as c) {
+            @if (t.entry) {
+              <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+            }
+            <li>
+              <section class="card step" aria-labelledby="t-challenge">
+                <div class="head">
+                  <app-icon name="challenge" />
+                  <div class="titles">
+                    <h2 id="t-challenge">
+                      <a class="stretch" [routerLink]="['/challenge', c.id]">{{
+                        'trail.steps.challenge' | transloco
                       }}</a>
                     </h2>
                     <p class="meta">
-                      {{ day(x.doneAt) }}
-                      @if (x.result) {
-                        · {{ 'trail.result' | transloco }}
-                        {{ 'experiment.results.' + x.result | transloco | lowercase }}
+                      {{ day(c.createdAt) }}
+                      @if (c.incomplete) {
+                        · {{ 'challenge.inProgress' | transloco }}
+                      } @else if (c.distortions.length) {
+                        · {{ 'trail.distortions' | transloco: { count: c.distortions.length } }}
                       }
                     </p>
-                    @if (x.outcome) {
-                      <p class="detail">{{ x.outcome }}</p>
+                    @if (c.helpfulThought) {
+                      <p class="detail">{{ c.helpfulThought }}</p>
                     }
-                    <p class="belief">{{ 'trail.belief' | transloco: { value: x.beliefAfter } }}</p>
-                  } @else {
-                    <h2 [id]="'t-o-' + x.id">{{ 'trail.steps.outcome' | transloco }}</h2>
-                    <p class="meta">{{ 'trail.notYet' | transloco }}</p>
-                    @if (settings.experimentOn()) {
-                      <a
-                        class="btn next"
-                        [routerLink]="['/challenge/experiment', x.id, 'outcome']"
-                        >{{ 'experiment.fillOutcome' | transloco }}</a
-                      >
+                    @if (!c.incomplete) {
+                      <p class="belief">
+                        {{ 'trail.belief' | transloco: { value: c.beliefAfter } }}
+                      </p>
                     }
+                  </div>
+                  @if (!c.incomplete) {
+                    <app-mini-petal
+                      [scores]="c.emotionsAfter"
+                      [before]="c.emotionsBefore"
+                      [size]="deep ? 44 : 56"
+                    />
                   }
                 </div>
-              </div>
-            </section>
-          </li>
-        }
+              </section>
+            </li>
+          } @else if (t.entry && t.thought && settings.challengeOn()) {
+            <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+            <li>
+              <section class="card step faded" aria-labelledby="t-challenge">
+                <div class="head">
+                  <app-icon name="challenge" />
+                  <div class="titles">
+                    <h2 id="t-challenge">{{ 'trail.steps.challenge' | transloco }}</h2>
+                    <p class="meta">{{ 'trail.challengeHint' | transloco }}</p>
+                    <a
+                      class="btn next"
+                      [routerLink]="['/challenge/new', t.entry.id, t.thought.id]"
+                      >{{ 'trail.challengeIt' | transloco }}</a
+                    >
+                  </div>
+                </div>
+              </section>
+            </li>
+          }
+
+          @for (x of t.experiments; track x.id; let first = $first) {
+            @if (!first || t.entry || t.challenge) {
+              <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+            }
+            <li>
+              <section
+                class="card step"
+                [class.faded]="x.stage === 'draft'"
+                [attr.aria-labelledby]="'t-x-' + x.id"
+              >
+                <div class="head">
+                  <app-icon name="experiment" />
+                  <div class="titles">
+                    <h2 [id]="'t-x-' + x.id">
+                      <a class="stretch" [routerLink]="['/challenge/experiment', x.id]">{{
+                        'trail.steps.experiment' | transloco
+                      }}</a>
+                    </h2>
+                    <p class="meta">
+                      {{ day(x.createdAt) }}
+                      @if (x.stage === 'draft') {
+                        · {{ 'experiment.draft' | transloco }}
+                      } @else if (x.plan) {
+                        · {{ x.plan }}
+                      }
+                    </p>
+                    @if (x.prediction) {
+                      <p class="detail">{{ predictionText(x.prediction) }}</p>
+                    }
+                    @if (!t.entry && !t.challenge) {
+                      <p class="belief">
+                        {{ 'trail.belief' | transloco: { value: x.beliefBefore } }}
+                      </p>
+                    }
+                  </div>
+                </div>
+              </section>
+            </li>
+            @if (x.stage !== 'draft') {
+              <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+              <li>
+                <section
+                  class="card step"
+                  [class.faded]="x.stage !== 'done'"
+                  [attr.aria-labelledby]="'t-o-' + x.id"
+                >
+                  <div class="head">
+                    <app-icon name="outcome" />
+                    <div class="titles">
+                      @if (x.stage === 'done') {
+                        <h2 [id]="'t-o-' + x.id">
+                          <a class="stretch" [routerLink]="['/challenge/experiment', x.id]">{{
+                            'trail.steps.outcome' | transloco
+                          }}</a>
+                        </h2>
+                        <p class="meta">
+                          {{ day(x.doneAt) }}
+                          @if (x.result) {
+                            · {{ 'trail.result' | transloco }}
+                            {{ 'experiment.results.' + x.result | transloco | lowercase }}
+                          }
+                        </p>
+                        @if (x.outcome) {
+                          <p class="detail">{{ x.outcome }}</p>
+                        }
+                        <p class="belief">
+                          {{ 'trail.belief' | transloco: { value: x.beliefAfter } }}
+                        </p>
+                      } @else {
+                        <h2 [id]="'t-o-' + x.id">{{ 'trail.steps.outcome' | transloco }}</h2>
+                        <p class="meta">{{ 'trail.notYet' | transloco }}</p>
+                        @if (settings.experimentOn()) {
+                          <a
+                            class="btn next"
+                            [routerLink]="['/challenge/experiment', x.id, 'outcome']"
+                            >{{ 'experiment.fillOutcome' | transloco }}</a
+                          >
+                        }
+                      }
+                    </div>
+                  </div>
+                </section>
+              </li>
+            }
+          }
+        </ol>
+      </section>
+      @if (deep) {
+        <div class="across" aria-hidden="true"><app-icon name="next" /></div>
       }
-    </ol>
+      @if (t.arrows.length) {
+        <section class="lane" [attr.aria-labelledby]="deep ? 'lane-under' : null">
+          @if (deep) {
+            <p class="lane-h" id="lane-under">{{ 'arrow.underneath' | transloco }}</p>
+          }
+          <ol class="steps">
+            @for (a of t.arrows; track a.id; let first = $first) {
+              @if (!first) {
+                <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+              }
+              <li>
+                <section
+                  class="card step"
+                  [class.faded]="a.incomplete"
+                  [attr.aria-labelledby]="'t-a-' + a.id"
+                >
+                  <div class="head">
+                    <app-icon name="arrow" />
+                    <div class="titles">
+                      <h2 [id]="'t-a-' + a.id">
+                        <a class="stretch" [routerLink]="['/arrow', a.id]">{{
+                          'trail.steps.arrow' | transloco
+                        }}</a>
+                      </h2>
+                      <p class="meta">
+                        {{ day(a.doneAt ?? a.createdAt) }} ·
+                        @if (a.incomplete) {
+                          {{ 'arrow.inProgress' | transloco }}
+                        } @else if (a.layers.length) {
+                          {{ 'trail.layers' | transloco: { count: a.layers.length + 1 } }}
+                        } @else {
+                          {{ 'trail.layersOne' | transloco }}
+                        }
+                      </p>
+                      @if (a.incomplete) {
+                        @if (settings.coreOn()) {
+                          <a class="btn next" [routerLink]="['/arrow', a.id, 'continue']">{{
+                            'arrow.continue' | transloco
+                          }}</a>
+                        }
+                      } @else {
+                        <p class="detail">
+                          <span class="detail-label">{{ 'arrow.underneath' | transloco }}</span>{{
+                            a.core
+                          }}
+                        </p>
+                        <p class="belief">
+                          {{ 'trail.belief' | transloco: { value: a.coreBelief } }}
+                        </p>
+                        @if (settings.coreOn() && !logOf(a.id)) {
+                          <a class="open-record small next" [routerLink]="['/log/new', a.id]">{{
+                            'log.start' | transloco
+                          }}</a>
+                        }
+                      }
+                    </div>
+                  </div>
+                </section>
+              </li>
+            }
+
+            @for (l of logs(); track l.id) {
+              <li class="arrow" aria-hidden="true"><app-icon name="down" /></li>
+              <li>
+                <section class="card step" [attr.aria-labelledby]="'t-l-' + l.id">
+                  <div class="head">
+                    <app-icon name="log" />
+                    <div class="titles">
+                      <h2 [id]="'t-l-' + l.id">
+                        <a class="stretch" [routerLink]="['/log', l.id]">{{
+                          'log.title' | transloco
+                        }}</a>
+                      </h2>
+                      <p class="meta">
+                        {{
+                          'log.stepMeta'
+                            | transloco
+                              : {
+                                  date: day(l.createdAt),
+                                  state:
+                                    (l.closedAt ? 'log.closedShort' : 'log.running') | transloco,
+                                }
+                        }}
+                      </p>
+                      <p class="detail">
+                        <span class="detail-label">{{ 'log.newBelief' | transloco }}</span>{{
+                          l.newBelief
+                        }}
+                      </p>
+                    </div>
+                    <app-icon name="next" class="chev" />
+                  </div>
+                </section>
+              </li>
+            }
+          </ol>
+          @if (alsoUnder().length) {
+            <div class="also">
+              <p class="lane-h">{{ 'trail.alsoUnder' | transloco }}</p>
+              <ul>
+                @for (o of alsoUnder(); track o.key) {
+                  <li>
+                    <a [routerLink]="['/thoughts', o.entryId, o.thoughtId]"
+                      >{{ o.text }}<app-icon name="next"
+                    /></a>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+      }
+    </div>
 
     @if (((t.entry || t.challenge) && settings.experimentOn()) || canArrow(t)) {
       <div class="actions">

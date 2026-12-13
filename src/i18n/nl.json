@@ -698,7 +698,9 @@
     "missing": "Dit spoor bestaat niet meer.",
     "arrowStart": "Kijk wat eronder zit",
     "layers": "{{count}} lagen",
-    "layersOne": "1 laag"
+    "layersOne": "1 laag",
+    "laneThought": "De gedachte",
+    "alsoUnder": "Kwam ook naar boven bij"
   },
   "thoughts": {
     "title": "Gedachten",
