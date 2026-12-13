@@ -99,7 +99,7 @@ export class ExperimentWizard {
   protected readonly nav = stepper(computed(() => STEPS[this.phase()]));
   protected readonly step = this.nav.step;
   /** Only for a new experiment, not when coming back to one. */
-  protected readonly intro = firstUseIntro('experiment', { atStart: false });
+  protected readonly intro = firstUseIntro('experiment');
   protected readonly challenge = computed(() => {
     const x = this.experiment();
     return x?.challengeId ? this.store.getChallenge(x.challengeId) : undefined;
