@@ -19,10 +19,10 @@ import { CircleRings } from '../../shared/circle-rings';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
-import { ToolIntro } from '../../shared/tool-intro';
 import { formatDateTime } from '../dates';
 import { autosave } from '../../shared/autosave';
 import { focusInMain } from '../../shared/dom';
+import { ToolInfo } from '../../shared/tool-info';
 import { firstUseIntro } from '../../shared/first-use-intro';
 
 export function circleHasContent(c: Circle): boolean {
@@ -35,7 +35,7 @@ export function circleHasContent(c: Circle): boolean {
  */
 @Component({
   selector: 'app-circle-editor',
-  imports: [TranslocoPipe, Icon, HelpToggle, ToolIntro, CircleRings, ConfirmDialog],
+  imports: [ToolInfo, TranslocoPipe, Icon, HelpToggle, CircleRings, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor.html',
   styleUrl: './editor.css',

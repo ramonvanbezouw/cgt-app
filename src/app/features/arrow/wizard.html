@@ -1,11 +1,5 @@
 <div class="page">
-  @if (intro.show()) {
-    <app-tool-intro ns="arrow.intro" (done)="intro.close()" />
-    <p class="notice small intro-help">
-      {{ 'arrow.helpLine' | transloco }}
-      <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>
-    </p>
-  } @else if (arrow(); as a) {
+  @if (arrow(); as a) {
     <div class="page-head">
       <button
         type="button"
@@ -20,7 +14,13 @@
           ? ('arrow.core.step' | transloco)
           : ('arrow.layer' | transloco: { n: index() + 1 })
       }}</span>
-      <app-tool-info tool="arrow" icon="arrow" />
+      <app-tool-info
+        tool="arrow"
+        icon="arrow"
+        [care]="true"
+        [firstUse]="intro.show()"
+        (seen)="intro.close()"
+      />
     </div>
 
     @if (step() === 'layer') {

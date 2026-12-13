@@ -1,7 +1,5 @@
 <div class="page">
-  @if (intro.show()) {
-    <app-tool-intro ns="circle.intro" (done)="intro.close()" />
-  } @else if (circle(); as c) {
+  @if (circle(); as c) {
     <div class="page-head">
       <button
         type="button"
@@ -11,12 +9,13 @@
       >
         <app-icon name="close" />
       </button>
-      <span class="muted small"
+      <span class="muted small grow"
         >{{ 'fiveG.stepOf' | transloco: { step: stage() === 'place' ? 1 : 2, total: 2 } }}
         @if (stage() === 'steps') {
           · {{ 'common.optional' | transloco }}
         }
       </span>
+      <app-tool-info tool="circle" icon="circle" [firstUse]="intro.show()" (seen)="intro.close()" />
     </div>
     <div class="progress" aria-hidden="true">
       <span [style.width.%]="stage() === 'place' ? 50 : 100"></span>

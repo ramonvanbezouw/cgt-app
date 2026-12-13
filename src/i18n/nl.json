@@ -138,12 +138,6 @@
       "helpLine": "Sterke gevoelens? Praat met iemand die je vertrouwt.",
       "helpLink": "Hulp nodig?",
       "challenge": "Uitdagen"
-    },
-    "intro": {
-      "title": "Het 5G-schema",
-      "p1": "Met een 5G-schema ontrafel je een moment dat je bezighield, in vijf stappen: gebeurtenis, gedachten, gevoelens, gedrag en gevolgen.",
-      "p2": "Het idee: niet de gebeurtenis zelf, maar je gedachten erover bepalen grotendeels hoe je je voelt en wat je doet.",
-      "p3": "Vul het zo snel mogelijk na het moment in. Kort mag, en fijne momenten tellen ook."
     }
   },
   "help": {
@@ -346,12 +340,6 @@
       "answers": "Je antwoorden",
       "distortions": "Denkfouten"
     },
-    "intro": {
-      "title": "Een gedachte uitdagen",
-      "p1": "Gedachten zijn geen feiten. Een gedachte die op het moment heel waar voelt, blijkt soms minder zeker als je er beter naar kijkt.",
-      "p2": "In een paar stappen bekijk je één gedachte uit een schema: je beantwoordt een paar vragen, kijkt naar denkfouten en zoekt een helpende gedachte.",
-      "p3": "Daarna scoor je de gedachte en je gevoelens opnieuw. Het is prima als de verandering klein is."
-    },
     "questions": {
       "evidenceFor": "Welke feiten ondersteunen deze gedachte?",
       "evidenceAgainst": "Welke feiten spreken deze gedachte tegen?",
@@ -476,12 +464,6 @@
       "count": "{{done}} van {{total}} stappen gedaan",
       "noSteps": "Geen stappen"
     },
-    "intro": {
-      "title": "De cirkel van invloed",
-      "p1": "Als iets je bezighoudt, kan het voelen alsof alles even zwaar weegt. De cirkel helpt je dat te ordenen.",
-      "p2": "Je schrijft op wat er meespeelt en zet elk ding in een ring: wat je zelf in de hand hebt, waar je invloed op hebt, en wat buiten jou ligt.",
-      "p3": "Daarna kun je één of twee stappen kiezen. Dat is optioneel."
-    },
     "confirmRemoveItem": "Dit punt uit de cirkel verwijderen?",
     "stepGoesToo": "De stap die je erbij schreef verdwijnt ook."
   },
@@ -577,12 +559,6 @@
     "savePlan": "Plan opslaan",
     "confirmDelete": "Dit experiment verwijderen? Dit kan niet ongedaan worden gemaakt.",
     "openChallenge": "Open uitdaging",
-    "intro": {
-      "title": "Een gedragsexperiment",
-      "p1": "Met een experiment test je een gedachte in het echt, in plaats van alleen op papier. Je kijkt wat er echt gebeurt.",
-      "p2": "Eerst schrijf je op wat je verwacht en wat je gaat doen. Laat als het lukt je veiligheidsgedrag weg, dan zie je het duidelijkst wat er gebeurt.",
-      "p3": "Daarna vul je de uitkomst in en vergelijk je die met je voorspelling. Ook een uitkomst die tegenvalt, leert je iets."
-    },
     "steps": {
       "thought": {
         "title": "Welke gedachte test je?",
@@ -717,13 +693,6 @@
   },
   "arrow": {
     "title": "Pijltjestechniek",
-    "intro": {
-      "title": "De pijltjestechniek",
-      "p1": "Onder een gedachte zit soms iets diepers: een overtuiging over jezelf, over anderen of over de wereld. Zo'n overtuiging kleurt vaak veel andere gedachten.",
-      "p2": "Je neemt één gedachte en vraagt steeds opnieuw: stel dat dat waar is, wat zou dat dan betekenen? Zo ga je laag voor laag naar beneden, tot je voelt dat je bij de kern bent.",
-      "p3": "Dit kan dichtbij komen. Neem de tijd, en stop wanneer je wilt: wat je schreef blijft bewaard. Een gedachte is geen feit, ook niet als ze diep zit."
-    },
-    "helpLine": "Komt het te dichtbij? Je hoeft het niet alleen te doen.",
     "layer": "Laag {{n}}",
     "question": "Stel dat dat waar is, wat zou dat betekenen?",
     "hint": "Wat zegt het over jou, over anderen of over de wereld?",
@@ -859,7 +828,7 @@
       "title": "De pijltjestechniek",
       "what": "Je volgt één gedachte naar beneden met de vraag: stel dat het waar is, wat zou dat dan over mij betekenen? Zo kom je bij de overtuiging die eronder zit.",
       "why": "Onder losse gedachten liggen vaak een paar diepere overtuigingen over jezelf, anderen of de wereld. Die zijn meestal lang geleden ontstaan, in een tijd waarin ze begrijpelijk waren. Ze werken als een bril waardoor je veel situaties ziet. Als je ze kent, snap je beter waarom sommige momenten zo hard binnenkomen.",
-      "how": "Schrijf laag voor laag een antwoord, tot het kort en algemeen wordt, zoals 'Ik ben…'. Jij bepaalt wanneer je bij de kern bent. Dit kan dichtbij komen. Neem de tijd, stop wanneer je wilt, en bespreek het als dat kan met je behandelaar."
+      "how": "Schrijf laag voor laag een antwoord, tot het kort en algemeen wordt, zoals 'Ik ben…'. Jij bepaalt wanneer je bij de kern bent. Dit kan dichtbij komen. Neem de tijd en stop wanneer je wilt; wat je schreef blijft bewaard. Een gedachte is geen feit, ook niet als ze diep zit. Bespreek het als dat kan met je behandelaar."
     },
     "log": {
       "title": "Het positief logboek",
@@ -878,6 +847,8 @@
       "what": "Je geeft elke dag je stemming een cijfer van 0 tot 10. Als je wilt, scoor je ook een paar gebieden van je leven en schrijf je een korte notitie.",
       "why": "Stemming verandert vaak geleidelijk, en achteraf onthoud je vooral de zware dagen. Een score per dag laat zien hoe het echt ging. Zo zie je ook wat samengaat met betere of zwaardere dagen, zoals wat je deed of met wie je was.",
       "how": "Eén keer per dag is genoeg, het liefst rond hetzelfde moment, zodat de dagen te vergelijken zijn. Een lage score is geen slechte score; het is informatie. Een dag vergeten is niet erg: je kunt een eerdere dag nog invullen."
-    }
+    },
+    "care": "Komt het te dichtbij? Je hoeft het niet alleen te doen.",
+    "findAgain": "Deze uitleg vind je altijd terug onder de i bovenaan."
   }
 }

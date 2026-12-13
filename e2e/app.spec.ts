@@ -24,7 +24,7 @@ test('writes a thought record step by step', async ({ page }) => {
   await expectAccessible(page);
 
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
 
   await expect(page.getByRole('heading', { name: 'Situation' })).toBeVisible();
   await page
@@ -70,7 +70,7 @@ test('writes a thought record step by step', async ({ page }) => {
 test('finishing later ends up under "To finish" and survives a reload', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Argument at dinner');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
@@ -134,7 +134,7 @@ test('settings, help page and pincode lock', async ({ page }) => {
 test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation at work');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Add thought' }).click();
@@ -153,7 +153,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await page.getByRole('link', { name: 'Challenge: Everyone will see I am incompetent' }).click();
   await expect(page.getByRole('heading', { name: 'Challenging a thought' })).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
 
   await expect(page.getByText('Back then you believed it 90%.')).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).click();
@@ -210,7 +210,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await page.getByRole('link', { name: 'Trail: Everyone will see I am incompetent' }).click();
   await page.getByRole('link', { name: 'Test this thought' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await expect(page.getByText('Everyone will see I am incompetent')).toBeVisible();
   // Belief starts where the challenge left it.
   await expect(page.getByRole('slider', { name: /How strongly/ })).toHaveValue('40');
@@ -248,7 +248,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
 test('makes a circle of influence from a record, with a step to tick off', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation at work');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Finish later' }).click();
@@ -256,7 +256,7 @@ test('makes a circle of influence from a record, with a step to tick off', async
   await page.getByRole('link', { name: 'Make a circle' }).click();
   await expect(page.getByRole('heading', { name: 'The circle of influence' })).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
 
   await expect(page.getByRole('heading', { name: 'Presentation at work' })).toBeVisible();
   const item = page.getByRole('textbox', { name: 'What plays a part?' });
@@ -312,7 +312,7 @@ test('makes a circle of influence from a record, with a step to tick off', async
 test('record filters only offer labels that are in use', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Call with my sister');
   await page.getByRole('button', { name: 'family', exact: true }).click();
   await page.getByRole('button', { name: 'Next' }).click();
@@ -352,7 +352,7 @@ test('behaviour labels can be renamed and added', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Overview' }).click();
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Evening at home');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
   await page.getByPlaceholder('New behaviour').fill('calling a friend');
@@ -369,7 +369,7 @@ test('behaviour labels can be renamed and added', async ({ page }) => {
 test('session overview shows the period one item per screen', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Meeting ran late');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Finish later' }).click();
@@ -421,7 +421,7 @@ test('scores the mood of today, with an area and a note', async ({ page }) => {
 test('a day in the week strip opens that day', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page
     .getByRole('textbox', { name: 'Situation', exact: true })
     .fill('Lunch with a colleague');
@@ -445,7 +445,7 @@ test('plans an experiment, fills in the outcome and keeps the lesson', async ({ 
 
   await expect(page.getByRole('heading', { name: 'A behavioural experiment' })).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
 
   await expect(page.getByRole('heading', { name: 'Which thought are you testing?' })).toBeVisible();
   await page
@@ -518,7 +518,7 @@ test('locking right after typing keeps the last words of a draft', async ({ page
   await page.goto('./#/');
 
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Typed just before');
   // Switch away at once, before the autosave delay has passed.
   await page.evaluate(() => {
@@ -547,7 +547,7 @@ test('locking right after typing keeps the last words of an experiment draft', a
 
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await page.getByRole('link', { name: 'An experiment without a record' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Thought' }).fill('Typed just before locking');
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
@@ -568,7 +568,7 @@ test('lets go of the data, draft saved, when a newer version opens in another ta
 }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page
     .getByRole('textbox', { name: 'Situation', exact: true })
     .fill('Typed before the upgrade');
@@ -636,7 +636,7 @@ test('offers a dismissible hint to add the app to the home screen', async ({ pag
 test('my steps: recording only offers no challenge or experiment', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Meeting');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Add thought' }).click();
@@ -665,7 +665,7 @@ test('my steps: recording only offers no challenge or experiment', async ({ page
 test('goes down a thought layer by layer to what lies underneath', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Presentation');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Add thought' }).click();
@@ -679,7 +679,7 @@ test('goes down a thought layer by layer to what lies underneath', async ({ page
   await expect(page.getByRole('heading', { name: 'The downward arrow' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Need help?' })).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
 
   await expect(page.getByText('Layer 1', { exact: true })).toBeVisible();
   const another = page.getByRole('button', { name: 'Another layer' });
@@ -1039,7 +1039,7 @@ test('says so when setting a pincode fails, and nothing changes', async ({ page 
 test('the info button explains a tool and closes again', async ({ page }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
 
   await page.getByRole('button', { name: 'About The thought record' }).click();
   const sheet = page.getByRole('dialog', { name: 'The thought record' });
@@ -1380,7 +1380,7 @@ test('a wizard steps back to the previous screen, and closes from the first one'
 }) => {
   await startApp(page);
   await page.getByRole('link', { name: 'New thought record', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
   const heading = page.getByRole('heading', { level: 1 });
   await expect(page.getByText('Step 1 of 5')).toBeVisible();
   await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Train was late');
@@ -1460,8 +1460,8 @@ test('the first-time explanation shows only when starting new work', async ({ pa
   await pickBackup(page, { app: 'cogito', format: 1, exportedAt: at, encrypted: false, data });
   await expect(page.getByText('Backup restored.')).toBeVisible();
 
-  // Continuing or editing picks up where you left off, without the explanation first.
-  const skip = page.getByRole('button', { name: 'Skip' });
+  // Continuing or editing picks up where you left off, without the explanation opening first.
+  const skip = page.getByRole('dialog').getByRole('button', { name: 'Start' });
   for (const [url, text] of [
     ['./#/5g/e1/complete', 'What did you do?'],
     ['./#/challenge/c1/continue', 'I ruin everything'],
@@ -1472,9 +1472,38 @@ test('the first-time explanation shows only when starting new work', async ({ pa
     await expect(skip).toHaveCount(0);
   }
 
-  // Starting something new still explains the tool the first time.
+  // Starting something new still opens the tool's explanation the first time.
   for (const url of ['./#/5g/new', './#/challenge/new/e1/t1', './#/circle/new']) {
     await page.goto(url);
     await expect(skip).toBeVisible();
   }
+
+  // Once closed, it stays closed the next time, and is still there under the info button.
+  await skip.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Wait until it is stored, so a reload can't come first.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const open = indexedDB.open('cogito');
+            open.onsuccess = () => {
+              const get = open.result.transaction('kv').objectStore('kv').get('settings');
+              get.onsuccess = () => {
+                resolve(get.result?.seenIntro?.circle ?? false);
+                open.result.close();
+              };
+            };
+          }),
+      ),
+    )
+    .toBe(true);
+  await page.goto('./#/circle');
+  await page.goto('./#/circle/new');
+  await expect(page.getByRole('heading', { name: 'Circle of influence' })).toBeVisible();
+  await expect(skip).toHaveCount(0);
+  await page.getByRole('button', { name: 'About The circle of influence' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Why does it help?');
+  await expect(skip).toHaveCount(0);
 });

@@ -23,7 +23,6 @@ import {
   hasContent,
   isComplete,
 } from './fields';
-import { ToolIntro } from '../../shared/tool-intro';
 import { autosave } from '../../shared/autosave';
 import { ToolInfo } from '../../shared/tool-info';
 import { firstUseIntro } from '../../shared/first-use-intro';
@@ -52,7 +51,6 @@ function firstOpenStep(e: FiveGEntry): number {
     TranslocoPipe,
     Icon,
     HelpToggle,
-    ToolIntro,
     EventFields,
     ThoughtsFields,
     FeelingsFields,

@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from './icon';
 
@@ -6,10 +16,14 @@ import { Icon } from './icon';
  * Psycho-education on demand: an "i" button that opens a sheet with what a tool is, why it helps
  * in CGT, and how it works in Cogito. Different from the per-step "?" help, which explains one step.
  * Texts live under `info.<tool>`; no external links.
+ *
+ * The first time someone starts new work with a tool, the tool sets `firstUse` and the sheet opens
+ * by itself, once, with a "Beginnen" button and a line saying where to find it again. This
+ * replaces the separate intro screens: psycho-education once, then no friction on return.
  */
 @Component({
   selector: 'app-tool-info',
-  imports: [Icon, TranslocoPipe],
+  imports: [Icon, RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
@@ -18,11 +32,11 @@ import { Icon } from './icon';
       [attr.aria-label]="
         'info.open' | transloco: { tool: ('info.' + tool() + '.title' | transloco) }
       "
-      (click)="sheet.showModal()"
+      (click)="open()"
     >
       <app-icon name="info" />
     </button>
-    <dialog #sheet [attr.aria-labelledby]="id" (click)="backdrop($event, sheet)">
+    <dialog #sheet [attr.aria-labelledby]="id" (click)="backdrop($event, sheet)" (close)="closed()">
       <div class="sheet">
         <div class="head">
           <div class="top">
@@ -47,6 +61,24 @@ import { Icon } from './icon';
             <h3>{{ 'info.labels.' + part | transloco }}</h3>
             <p>{{ 'info.' + tool() + '.' + part | transloco }}</p>
           </section>
+        }
+        @if (care()) {
+          <div class="care">
+            <p class="small muted">{{ 'info.care' | transloco }}</p>
+            <a routerLink="/help" class="btn" (click)="sheet.close()"
+              ><app-icon name="helpNeeded" />{{ 'fiveG.detail.helpLink' | transloco }}</a
+            >
+          </div>
+        }
+        @if (first()) {
+          <div class="first">
+            <p class="small muted with-icon">
+              <app-icon name="info" />{{ 'info.findAgain' | transloco }}
+            </p>
+            <button type="button" class="btn primary" autofocus (click)="sheet.close()">
+              {{ 'welcome.start' | transloco }}
+            </button>
+          </div>
         }
       </div>
     </dialog>
@@ -118,6 +150,28 @@ import { Icon } from './icon';
       margin: 0;
       line-height: 1.5;
     }
+    .care {
+      margin-top: 1.25rem;
+      display: grid;
+      justify-items: start;
+      gap: 0.5rem;
+    }
+    /* The first-use button stays in view, so a long text never hides the way into the tool. */
+    .first {
+      position: sticky;
+      bottom: 0;
+      margin: 1.25rem -1.25rem calc(-1.5rem - env(safe-area-inset-bottom));
+      padding: 0.75rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 0.6rem;
+      --icon-size: 16px;
+    }
+    .first .btn {
+      width: 100%;
+      justify-content: center;
+    }
   `,
 })
 export class ToolInfo {
@@ -128,6 +182,35 @@ export class ToolInfo {
   readonly icon = input.required<string>();
   protected readonly parts = ['what', 'why', 'how'];
   protected readonly id = `info-${++ToolInfo.seq}`;
+  /** Opens the sheet by itself, as the tool's first-use explanation. */
+  readonly firstUse = input(false);
+  /** Adds a line pointing to the help page, for tools that can come close (the arrow). */
+  readonly care = input(false);
+  /** The first-use sheet was closed, by its button, the cross, Escape or the backdrop. */
+  readonly seen = output<void>();
+  protected readonly first = signal(false);
+  private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
+
+  constructor() {
+    effect(() => {
+      const dialog = this.sheet().nativeElement;
+      if (this.firstUse() && !dialog.open) {
+        this.first.set(true);
+        dialog.showModal();
+      }
+    });
+  }
+
+  protected open(): void {
+    this.first.set(false);
+    this.sheet().nativeElement.showModal();
+  }
+
+  protected closed(): void {
+    if (!this.first()) return;
+    this.first.set(false);
+    this.seen.emit();
+  }
 
   /** A tap on the dimmed area around the sheet closes it. */
   protected backdrop(e: MouseEvent, sheet: HTMLDialogElement): void {
