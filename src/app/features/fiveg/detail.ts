@@ -120,24 +120,18 @@ export class Detail {
   }
 
   protected async remove(): Promise<void> {
-    const id = this.id();
+    const r = this.store.relatedTo(this.id());
     const message = deleteMessage(
       {
-        challenges: this.store.challengesFor(id).length,
-        arrows: this.store.arrowsFor(id).length,
-        experiments: this.store.experimentsFor(id).length,
-        circles: this.store.circlesFor(id).length,
-        logs: new Set(
-          this.store
-            .arrowsFor(id)
-            .map((a) => this.store.logOfArrow(a.id)?.id)
-            .filter(Boolean),
-        ).size,
+        challenges: r.challenges.length,
+        arrows: r.arrows.length,
+        experiments: r.experiments.length,
+        circles: r.circles.length,
+        logs: r.logs.length,
       },
       (k, p) => this.i18n.translate(k, p),
     );
-    const t = (k: string) => this.i18n.translate(k);
-    if (!(await this.confirm().ask(message, t('common.delete'), true))) return;
+    if (!(await this.confirm().ask(message, this.i18n.translate('common.delete'), true))) return;
     await this.store.delete(this.id());
     await this.router.navigate(['/thoughts'], { replaceUrl: true });
   }

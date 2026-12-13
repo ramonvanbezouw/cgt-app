@@ -1,6 +1,6 @@
 <div class="page">
-  @if (showIntro()) {
-    <app-tool-intro ns="arrow.intro" (done)="closeIntro()" />
+  @if (intro.show()) {
+    <app-tool-intro ns="arrow.intro" (done)="intro.close()" />
     <p class="notice small intro-help">
       {{ 'arrow.helpLine' | transloco }}
       <a routerLink="/help">{{ 'fiveG.detail.helpLink' | transloco }}</a>

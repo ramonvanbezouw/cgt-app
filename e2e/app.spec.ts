@@ -1243,3 +1243,157 @@ test('edits a saved record, and the change survives a reload', async ({ page }) 
   await expect(page.getByRole('link', { name: 'Trail: Nobody listens when I talk' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Nobody listens to me/ })).toHaveCount(0);
 });
+
+test('deleting asks first and names related work only when there is some', async ({ page }) => {
+  const at = '2026-12-01T09:00:00.000Z';
+  const emotions = { ashamed: 0, afraid: 6, sad: 0, angry: 0, happy: 0 };
+  const base = backupWith('Book club', 'Nobody listens to me') as {
+    data: Record<string, unknown>;
+  };
+  const arrow = (id: string, layer: string) => ({
+    id,
+    entryId: 'e1',
+    thoughtId: 't1',
+    thought: 'Nobody listens to me',
+    layers: [layer],
+    core: 'I do not matter',
+    coreBelief: 70,
+    createdAt: at,
+    updatedAt: at,
+    doneAt: at,
+    incomplete: false,
+  });
+  const file = {
+    ...base,
+    data: {
+      ...base.data,
+      challenges: [
+        {
+          id: 'c1',
+          entryId: 'e1',
+          thoughtId: 't1',
+          thoughtText: 'Nobody listens to me',
+          beliefBefore: 70,
+          emotionsBefore: emotions,
+          answers: [{ question: 'evidenceFor', answer: 'They talked over me' }],
+          distortions: [],
+          helpfulThought: 'Some people listen',
+          beliefAfter: 40,
+          helpfulBelief: 60,
+          emotionsAfter: emotions,
+          pinnedAt: null,
+          createdAt: at,
+          updatedAt: at,
+          incomplete: false,
+        },
+      ],
+      // Two arrows from the same thought that reached the same core: one log for both.
+      arrows: [arrow('a1', 'They find me boring'), arrow('a2', 'I am in the way')],
+      logs: [
+        {
+          id: 'l1',
+          oldBelief: 'I do not matter',
+          newBelief: 'I matter to some people',
+          arrowIds: ['a1', 'a2'],
+          ratings: [{ at, old: 70, new: 30 }],
+          entries: [],
+          createdAt: at,
+          updatedAt: at,
+          closedAt: null,
+        },
+      ],
+      circles: [
+        {
+          id: 'k1',
+          topic: 'Book club',
+          entryId: 'e1',
+          items: [
+            { id: 'i1', text: 'What I say', ring: 'control' },
+            { id: 'i2', text: 'The weather', ring: 'none' },
+          ],
+          steps: [{ id: 's1', itemId: 'i1', text: 'Ask one question', done: false }],
+          createdAt: at,
+          updatedAt: at,
+          incomplete: false,
+        },
+      ],
+    },
+  };
+
+  await startApp(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await pickBackup(page, file);
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+
+  // A downward arrow with a log: the log stays.
+  await page.goto('./#/arrow/a1');
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(dialog).toContainText(
+    "Delete this downward arrow? This can't be undone. The log you started from it is kept.",
+  );
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  // A circle item with a step says the step goes too; one without a step doesn't.
+  await page.goto('./#/circle/k1/edit');
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('button', { name: 'Move: What I say' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  const confirm = page.getByRole('dialog').filter({ hasText: 'Delete this item from the circle?' });
+  await expect(confirm).toContainText('The step you wrote for it goes too.');
+  await confirm.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Move: The weather' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  const plain = page.getByRole('dialog').filter({ hasText: 'Delete this item from the circle?' });
+  await expect(plain).not.toContainText('goes too');
+  await plain.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('button', { name: 'Move: The weather' })).toHaveCount(0);
+
+  // A thought with work on it: the work stays.
+  await page.goto('./#/5g/e1/edit');
+  await page.getByRole('button', { name: 'Remove 1' }).click();
+  await expect(dialog).toContainText(
+    'Remove this thought from the record? What you did with it is kept and still shows under Thoughts.',
+  );
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  // The record: the challenge and both arrows go; the circle and the one shared log stay.
+  await page.goto('./#/5g/e1');
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(dialog).toContainText(
+    'Delete this record? This also deletes: 1 challenge and 2 downward arrows. This cannot be undone. 1 circle and 1 log are kept, apart from this record.',
+  );
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await expect(page).toHaveURL(/#\/thoughts$/);
+
+  await page.goto('./#/challenge/c1');
+  await expect(page.getByText('This no longer exists.')).toBeVisible();
+  await page.goto('./#/log/l1');
+  await expect(page.getByText('I matter to some people')).toBeVisible();
+  await page.goto('./#/circle/k1');
+  await expect(page.getByText('Ask one question')).toBeVisible();
+});
+
+test('a wizard steps back to the previous screen, and closes from the first one', async ({
+  page,
+}) => {
+  await startApp(page);
+  await page.getByRole('link', { name: 'New thought record', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Situation', exact: true }).fill('Train was late');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Step 2 of 5')).toBeVisible();
+  await expect(heading).toBeFocused();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
+  await expect(heading).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Situation', exact: true })).toHaveValue(
+    'Train was late',
+  );
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/#\/$/);
+});

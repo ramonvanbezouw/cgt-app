@@ -1,6 +1,6 @@
 <div class="page">
-  @if (showIntro()) {
-    <app-tool-intro ns="circle.intro" (done)="closeIntro()" />
+  @if (intro.show()) {
+    <app-tool-intro ns="circle.intro" (done)="intro.close()" />
   } @else if (circle(); as c) {
     <div class="page-head">
       <button

@@ -8,17 +8,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
 import { EmotionScores, FiveGEntry, newId } from '../../core/models';
 import { EmotionSliders } from '../../shared/emotion-sliders';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
+import { toggled } from '../../shared/lists';
 import { fromLocalInput, toLocalInput } from '../dates';
-
-function toggle<T>(list: T[], item: T): T[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
-}
 
 /** Gebeurtenis: what happened, when, and in which kind of situation. */
 @Component({
@@ -53,7 +50,7 @@ function toggle<T>(list: T[], item: T): T[] {
               type="button"
               class="chip"
               [attr.aria-pressed]="entry().situationTags.includes(t)"
-              (click)="patch({ situationTags: toggle(entry().situationTags, t) })"
+              (click)="patch({ situationTags: toggled(entry().situationTags, t) })"
             >
               {{ t }}
             </button>
@@ -103,7 +100,7 @@ export class EventFields {
   readonly entry = model.required<FiveGEntry>();
   protected readonly newTag = signal('');
   protected readonly when = computed(() => toLocalInput(this.entry().occurredAt));
-  protected readonly toggle = toggle;
+  protected readonly toggled = toggled;
 
   protected patch(p: Partial<FiveGEntry>): void {
     this.entry.update((e) => ({ ...e, ...p }));
@@ -206,7 +203,6 @@ export class EventFields {
 })
 export class ThoughtsFields {
   private readonly store = inject(EntriesStore);
-  private readonly i18n = inject(TranslocoService);
   private readonly confirm = viewChild.required(ConfirmDialog);
   readonly entry = model.required<FiveGEntry>();
   /** Thought ids whose original belief is locked (after challenging). */
@@ -238,17 +234,12 @@ export class ThoughtsFields {
     const e = this.entry();
     const thought = e.thoughts.find((t) => t.id === id);
     if (thought?.text.trim()) {
-      const on = (x: { entryId: string | null; thoughtId: string | null }) =>
-        x.entryId === e.id && x.thoughtId === id;
-      const hasWork =
-        this.store.challenges().some(on) ||
-        this.store.experiments().some(on) ||
-        this.store.arrows().some(on);
-      const t = (k: string) => this.i18n.translate(k);
-      const message =
-        t('fiveG.steps.thoughts.confirmRemove') +
-        (hasWork ? ' ' + t('fiveG.steps.thoughts.workKept') : '');
-      if (!(await this.confirm().ask(message, t('common.remove'), true))) return;
+      const hasWork = Object.values(this.store.workOn(e.id, id)).some((l) => l.length > 0);
+      const lines = [
+        'fiveG.steps.thoughts.confirmRemove',
+        hasWork && 'fiveG.steps.thoughts.workKept',
+      ];
+      if (!(await this.confirm().askDelete(lines, 'common.remove'))) return;
     }
     this.entry.update((x) => ({ ...x, thoughts: x.thoughts.filter((t) => t.id !== id) }));
   }
@@ -355,7 +346,7 @@ export class BehaviourFields {
   ]);
 
   protected toggleTag(t: string): void {
-    this.entry.update((e) => ({ ...e, behaviourTags: toggle(e.behaviourTags, t) }));
+    this.entry.update((e) => ({ ...e, behaviourTags: toggled(e.behaviourTags, t) }));
   }
 
   protected readonly newTag = signal('');

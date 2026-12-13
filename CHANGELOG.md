@@ -9,6 +9,20 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.1.2] - 2026-12-13
+
+### Changed
+
+- Code review and refactor, no change in what you see: the wizards share one step helper and one first-use intro helper, every delete confirm is built the same way (a line about related items only when there are any), and finding the work on a thought or what hangs off a record lives in one place in the store.
+
+### Fixed
+
+- Going back a step while starting a positive data log now moves focus to the step's heading, like in the other wizards (helps screen readers).
+
+### Tests
+
+- New unit tests for the shared helpers and the store's linking and pin logic; new end-to-end tests for delete confirms with related work (arrow with a log, circle item with a step, thought with work, a whole record) and for stepping back through a wizard.
+
 ## [0.1.1] - 2026-12-12
 
 ### Changed

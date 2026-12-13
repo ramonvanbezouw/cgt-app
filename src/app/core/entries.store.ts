@@ -14,7 +14,9 @@ import {
   PositiveLog,
   Thought,
   emptyEmotions,
+  isOnThought,
   newId,
+  toggledStamp,
 } from './models';
 import { VaultService } from './storage/vault.service';
 import { SettingsService } from './settings.service';
@@ -37,6 +39,31 @@ const BEHAVIOURS_KEY = singleKey('behaviourTags');
 /** Sorts a copy of a list by an ISO timestamp, newest first. */
 const newestFirst = <T>(list: readonly T[], at: (x: T) => string): T[] =>
   [...list].sort((a, b) => at(b).localeCompare(at(a)));
+
+/** Id and timestamps for a record made now. */
+function stamps(): { id: string; createdAt: string; updatedAt: string } {
+  const now = new Date().toISOString();
+  return { id: newId(), createdAt: now, updatedAt: now };
+}
+
+/** What hangs off one 5G record (see `EntriesStore.relatedTo`). */
+export interface Related {
+  /** Deleted with the record. */
+  challenges: Challenge[];
+  arrows: DownwardArrow[];
+  /** Kept, without the link to the record. */
+  experiments: Experiment[];
+  circles: Circle[];
+  /** Positive data logs made from the record's downward arrows; kept, without that link. */
+  logs: PositiveLog[];
+}
+
+/** Work on one thought of a record (see `EntriesStore.workOn`). */
+export interface ThoughtWork {
+  challenges: Challenge[];
+  experiments: Experiment[];
+  arrows: DownwardArrow[];
+}
 
 const DEFAULT_TAGS = {
   nl: ['werk', 'thuis', 'relatie', 'familie', 'sociaal', 'gezondheid'],
@@ -163,13 +190,49 @@ export class EntriesStore {
     return this._entries().find((e) => e.id === id);
   }
 
-  create(partial: Partial<FiveGEntry> = {}): FiveGEntry {
-    const now = new Date().toISOString();
+  /** A record and one of its thoughts, or null when either is missing. */
+  thoughtOf(
+    entryId: string | null | undefined,
+    thoughtId: string | null | undefined,
+  ): { entry: FiveGEntry; thought: Thought } | null {
+    const entry = entryId ? this.get(entryId) : undefined;
+    const thought = entry?.thoughts.find((t) => t.id === thoughtId);
+    return entry && thought ? { entry, thought } : null;
+  }
+
+  /** The challenges, experiments and downward arrows made from one thought of a record. */
+  workOn(entryId: string, thoughtId: string): ThoughtWork {
+    const on = (x: { entryId: string | null; thoughtId: string | null }) =>
+      isOnThought(x, entryId, thoughtId);
     return {
-      id: newId(),
-      occurredAt: now,
-      createdAt: now,
-      updatedAt: now,
+      challenges: this.challenges().filter(on),
+      experiments: this.experiments().filter(on),
+      arrows: this.arrows().filter(on),
+    };
+  }
+
+  /** The downward arrow of a thought; there is at most one per thought. */
+  arrowOn(entryId: string, thoughtId: string): DownwardArrow | undefined {
+    return this.arrows().find((a) => isOnThought(a, entryId, thoughtId));
+  }
+
+  /** Everything that hangs off a record: what goes when it is deleted, and what stays. */
+  relatedTo(entryId: string): Related {
+    const arrows = this.arrowsFor(entryId);
+    return {
+      challenges: this.challengesFor(entryId),
+      arrows,
+      experiments: this.experimentsFor(entryId),
+      circles: this.circlesFor(entryId),
+      logs: this.logsOfArrows(arrows.map((a) => a.id)),
+    };
+  }
+
+  create(partial: Partial<FiveGEntry> = {}): FiveGEntry {
+    const s = stamps();
+    return {
+      ...s,
+      occurredAt: s.createdAt,
       event: '',
       situationTags: [],
       thoughts: [],
@@ -207,13 +270,13 @@ export class EntriesStore {
    * since they stand on their own; they just lose the link.
    */
   async delete(id: string): Promise<void> {
-    for (const c of this.circlesFor(id)) await this.saveCircle({ ...c, entryId: null });
-    for (const x of this.experimentsFor(id))
+    const r = this.relatedTo(id);
+    for (const c of r.circles) await this.saveCircle({ ...c, entryId: null });
+    for (const x of r.experiments)
       await this.saveExperiment({ ...x, entryId: null, thoughtId: null, challengeId: null });
-    for (const c of this.challengesFor(id)) await this.drop('challenges', c.id);
-    const arrows = this.arrowsFor(id);
-    for (const a of arrows) await this.drop('arrows', a.id);
-    await this.unlinkArrows(arrows.map((a) => a.id));
+    for (const c of r.challenges) await this.drop('challenges', c.id);
+    for (const a of r.arrows) await this.drop('arrows', a.id);
+    await this.unlinkArrows(r.arrows.map((a) => a.id));
     await this.drop('entries', id);
   }
 
@@ -226,15 +289,12 @@ export class EntriesStore {
   }
 
   createCircle(entry?: FiveGEntry): Circle {
-    const now = new Date().toISOString();
     return {
-      id: newId(),
+      ...stamps(),
       topic: entry?.event ?? '',
       entryId: entry?.id ?? null,
       items: [],
       steps: [],
-      createdAt: now,
-      updatedAt: now,
       incomplete: true,
     };
   }
@@ -268,9 +328,8 @@ export class EntriesStore {
   }
 
   createChallenge(entry: FiveGEntry, thought: Thought): Challenge {
-    const now = new Date().toISOString();
     return {
-      id: newId(),
+      ...stamps(),
       entryId: entry.id,
       thoughtId: thought.id,
       thoughtText: thought.text,
@@ -284,8 +343,6 @@ export class EntriesStore {
       helpfulBelief: 50,
       emotionsAfter: { ...entry.emotions },
       pinnedAt: null,
-      createdAt: now,
-      updatedAt: now,
       incomplete: true,
     };
   }
@@ -304,8 +361,7 @@ export class EntriesStore {
 
   async togglePin(id: string): Promise<void> {
     const c = this.getChallenge(id);
-    if (c)
-      await this.saveChallenge({ ...c, pinnedAt: c.pinnedAt ? null : new Date().toISOString() });
+    if (c) await this.saveChallenge({ ...c, pinnedAt: toggledStamp(c.pinnedAt) });
   }
 
   /** Deletes a challenge; when no finished challenge is left for the entry, its scores unlock again. */
@@ -347,11 +403,10 @@ export class EntriesStore {
     thought?: Thought;
     challenge?: Challenge;
   }): Experiment {
-    const now = new Date().toISOString();
     const c = from?.challenge;
     const belief = c ? c.beliefAfter : (from?.thought?.belief ?? 50);
     return {
-      id: newId(),
+      ...stamps(),
       entryId: c?.entryId ?? from?.entry?.id ?? null,
       thoughtId: c?.thoughtId ?? from?.thought?.id ?? null,
       challengeId: c?.id ?? null,
@@ -371,8 +426,6 @@ export class EntriesStore {
       savedAsHelpful: false,
       pinnedAt: null,
       stage: 'draft',
-      createdAt: now,
-      updatedAt: now,
       doneAt: null,
     };
   }
@@ -389,8 +442,7 @@ export class EntriesStore {
   async togglePinCard(card: Pick<HelpfulCard, 'kind' | 'id'>): Promise<void> {
     if (card.kind === 'challenge') return this.togglePin(card.id);
     const x = this.getExperiment(card.id);
-    if (x)
-      await this.saveExperiment({ ...x, pinnedAt: x.pinnedAt ? null : new Date().toISOString() });
+    if (x) await this.saveExperiment({ ...x, pinnedAt: toggledStamp(x.pinnedAt) });
   }
 
   getArrow(id: string): DownwardArrow | undefined {
@@ -402,17 +454,14 @@ export class EntriesStore {
   }
 
   createArrow(entry: FiveGEntry, thought: Thought): DownwardArrow {
-    const now = new Date().toISOString();
     return {
-      id: newId(),
+      ...stamps(),
       entryId: entry.id,
       thoughtId: thought.id,
       thought: thought.text,
       layers: [],
       core: '',
       coreBelief: 50,
-      createdAt: now,
-      updatedAt: now,
       doneAt: null,
       incomplete: true,
     };
@@ -449,6 +498,12 @@ export class EntriesStore {
   /** The log a downward arrow belongs to, if any. */
   logOfArrow(arrowId: string): PositiveLog | undefined {
     return this.logs().find((l) => l.arrowIds.includes(arrowId));
+  }
+
+  /** The logs made from any of these downward arrows, newest first, each once. */
+  logsOfArrows(arrowIds: readonly string[]): PositiveLog[] {
+    const ids = new Set(arrowIds);
+    return this.logs().filter((l) => l.arrowIds.some((a) => ids.has(a)));
   }
 
   /**
@@ -566,6 +621,15 @@ export class EntriesStore {
         [field]: [...new Set(e[field].map((t) => (t === from ? name : t)))],
       });
     }
+  }
+
+  /** Whether any record (or, for situations, any mood area) uses the label. */
+  labelInUse(tag: string, kind: LabelKind): boolean {
+    const field = kind === 'situation' ? 'situationTags' : 'behaviourTags';
+    return (
+      this._entries().some((e) => e[field].includes(tag)) ||
+      (kind === 'situation' && this._moods().some((m) => tag in m.areas))
+    );
   }
 
   /** Removes a label from the list; records that already use it keep it. */

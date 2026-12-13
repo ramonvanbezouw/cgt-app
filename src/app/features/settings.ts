@@ -199,14 +199,12 @@ export class SettingsPage {
   }
   /** Asks first; says records keep the label only when some actually use it. */
   protected async removeTag(tag: string, kind: LabelKind): Promise<void> {
-    const field = kind === 'situation' ? 'situationTags' : 'behaviourTags';
-    const used =
-      this.store.entries().some((e) => e[field].includes(tag)) ||
-      (kind === 'situation' && this.store.moods().some((m) => tag in m.areas));
-    const message =
-      this.i18n.translate('settings.confirmRemoveTag', { tag }) +
-      (used ? ' ' + this.t('settings.tagKept') : '');
-    if (!(await this.confirm().ask(message, this.t('common.remove'), true))) return;
+    const used = this.store.labelInUse(tag, kind);
+    const ask = this.confirm().askDelete(
+      [['settings.confirmRemoveTag', { tag }], used && 'settings.tagKept'],
+      'common.remove',
+    );
+    if (!(await ask)) return;
     await this.store.removeTag(tag, kind);
   }
 

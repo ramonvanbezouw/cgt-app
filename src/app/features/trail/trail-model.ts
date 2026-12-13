@@ -6,6 +6,7 @@ import {
   FiveGEntry,
   HIGH_BELIEF,
   Thought,
+  isOnThought,
 } from '../../core/models';
 
 export type TrailStep = 'fiveG' | 'challenge' | 'arrow' | 'experiment' | 'outcome';
@@ -60,10 +61,6 @@ export interface TrailParts {
   challenge?: Challenge | null;
   experiments: readonly Experiment[];
   arrows?: readonly DownwardArrow[];
-}
-
-export function onThought(x: Experiment, entryId: string, thoughtId: string): boolean {
-  return x.entryId === entryId && x.thoughtId === thoughtId;
 }
 
 export function buildTrail({
@@ -130,7 +127,7 @@ export interface TrailData {
 
 /** A finished challenge wins over a draft; otherwise the latest. */
 function challengeFor(cs: readonly Challenge[], entryId: string, thoughtId: string) {
-  const mine = cs.filter((c) => c.entryId === entryId && c.thoughtId === thoughtId);
+  const mine = cs.filter((c) => isOnThought(c, entryId, thoughtId));
   return mine.find((c) => !c.incomplete) ?? mine.at(-1) ?? null;
 }
 
@@ -143,9 +140,9 @@ export function trailForThought(d: TrailData, entryId: string, thoughtId: string
   const thought = entry?.thoughts.find((t) => t.id === thoughtId);
   const challenge = challengeFor(d.challenges, entryId, thoughtId);
   const experiments = d.experiments.filter(
-    (x) => onThought(x, entryId, thoughtId) || (!!challenge && x.challengeId === challenge.id),
+    (x) => isOnThought(x, entryId, thoughtId) || (!!challenge && x.challengeId === challenge.id),
   );
-  const arrows = (d.arrows ?? []).filter((a) => a.entryId === entryId && a.thoughtId === thoughtId);
+  const arrows = (d.arrows ?? []).filter((a) => isOnThought(a, entryId, thoughtId));
   if (!thought && !challenge && !experiments.length && !arrows.length) return null;
   return buildTrail({
     anchor: { entryId, thoughtId },

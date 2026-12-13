@@ -210,8 +210,7 @@ export class TrailPage {
 
   /** Positive data logs made from this thought's downward arrows (no %, see the log page). */
   protected readonly logs = computed(() => {
-    const ids = new Set(this.trail()?.arrows.map((a) => a.id) ?? []);
-    return this.store.logs().filter((l) => l.arrowIds.some((a) => ids.has(a)));
+    return this.store.logsOfArrows(this.trail()?.arrows.map((a) => a.id) ?? []);
   });
   protected logOf(arrowId: string) {
     return this.store.logOfArrow(arrowId);

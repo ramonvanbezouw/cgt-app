@@ -92,8 +92,7 @@ export class LogPage {
   }
 
   protected async remove(): Promise<void> {
-    const t = (k: string) => this.i18n.translate(k);
-    if (!(await this.confirm().ask(t('log.confirmDelete'), t('common.delete'), true))) return;
+    if (!(await this.confirm().askDelete(['log.confirmDelete']))) return;
     const back = this.backLink();
     await this.store.deleteLog(this.id());
     await this.router.navigate(back, { replaceUrl: true });
