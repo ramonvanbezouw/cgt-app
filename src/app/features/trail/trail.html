@@ -26,16 +26,14 @@
           @if (t.entry; as e) {
             <li>
               <section class="card step" aria-labelledby="t-record">
-                <button
-                  type="button"
-                  class="toggle"
-                  [attr.aria-expanded]="open()"
-                  aria-controls="t-record-body"
-                  (click)="open.set(!open())"
-                >
+                <div class="head">
                   <app-icon name="fiveG" />
-                  <span class="titles">
-                    <h2 id="t-record">{{ 'trail.steps.fiveG' | transloco }}</h2>
+                  <div class="titles">
+                    <h2 id="t-record">
+                      <a class="stretch" [routerLink]="['/5g', e.id]">{{
+                        'trail.steps.fiveG' | transloco
+                      }}</a>
+                    </h2>
                     <p class="meta">
                       {{ day(e.occurredAt) }} · {{ e.event }}
                       @if (e.incomplete) {
@@ -43,35 +41,8 @@
                       }
                     </p>
                     <p class="belief">{{ 'trail.belief' | transloco: { value: t.beliefStart } }}</p>
-                  </span>
+                  </div>
                   <app-mini-petal [scores]="e.emotions" [size]="deep ? 44 : 56" />
-                  <app-icon name="down" class="chev" />
-                </button>
-                <div id="t-record-body" [hidden]="!open()">
-                  <dl>
-                    <dt>{{ 'fiveG.steps.event.title' | transloco }}</dt>
-                    <dd>{{ e.event }}</dd>
-                    <dt>{{ 'trail.thought' | transloco }}</dt>
-                    <dd>{{ t.thoughtText }} ({{ t.beliefStart }}%)</dd>
-                    <dt>{{ 'fiveG.steps.feelings.title' | transloco }}</dt>
-                    <dd>{{ feltText(e.emotions) }}</dd>
-                    <dt>{{ 'fiveG.steps.behaviour.title' | transloco }}</dt>
-                    <dd>{{ e.behaviour || '–' }}</dd>
-                    <dt>{{ 'fiveG.steps.consequences.title' | transloco }}</dt>
-                    <dd>{{ e.consequenceShort || '–' }}</dd>
-                    @if (e.consequenceLong) {
-                      <dd>{{ e.consequenceLong }}</dd>
-                    }
-                  </dl>
-                  @if (e.incomplete) {
-                    <a class="open-record small" [routerLink]="['/5g', e.id, 'complete']">{{
-                      'trail.finishRecord' | transloco
-                    }}</a>
-                  } @else {
-                    <a class="open-record small" [routerLink]="['/5g', e.id]">{{
-                      'trail.openRecord' | transloco
-                    }}</a>
-                  }
                 </div>
                 <app-circle-links
                   class="circles"

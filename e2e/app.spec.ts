@@ -242,8 +242,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   // The original scores are now locked.
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await page.getByRole('link', { name: 'Trail: Everyone will see I am incompetent' }).click();
-  await page.getByRole('button', { name: /Thought record/ }).click();
-  await page.getByRole('link', { name: 'Open the record' }).click();
+  await page.getByRole('link', { name: 'Thought record' }).click();
   await expect(page.getByText('The original scores are locked')).toBeVisible();
 
   // The trail offers to test the old thought with an experiment.
@@ -279,10 +278,10 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText('Prediction: I lose my words')).toBeVisible();
   await expect(page.getByText('Not filled in yet')).toBeVisible();
-  await expect(page.getByText('Stayed up late preparing')).toBeHidden();
-  await page.getByRole('button', { name: /Thought record/ }).click();
-  await expect(page.getByText('Stayed up late preparing')).toBeVisible();
   await expectAccessible(page);
+  // The record card opens the record itself, like every other card on the trail.
+  await page.getByRole('link', { name: 'Thought record' }).click();
+  await expect(page.getByText('Stayed up late preparing')).toBeVisible();
 });
 
 test('makes a circle of influence from a record, with a step to tick off', async ({ page }) => {

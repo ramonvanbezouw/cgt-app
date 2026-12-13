@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { EMOTIONS, EmotionScores } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { BeliefLine } from '../../shared/belief-line';
 import { CircleLinks } from '../../shared/circle-links';
@@ -107,42 +106,6 @@ import { TrailsService } from './trails.service';
       outline: 2px solid var(--acc);
       outline-offset: 2px;
     }
-    .toggle {
-      all: unset;
-      box-sizing: border-box;
-      display: flex;
-      gap: 0.75rem;
-      align-items: flex-start;
-      width: 100%;
-      cursor: pointer;
-    }
-    .toggle:focus-visible {
-      outline: 2px solid var(--acc);
-      outline-offset: 4px;
-      border-radius: 8px;
-    }
-    .toggle .chev {
-      color: var(--soft);
-      transition: transform 0.15s;
-    }
-    .toggle[aria-expanded='true'] .chev {
-      transform: rotate(180deg);
-    }
-    dl {
-      margin: 0.75rem 0 0;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--line);
-    }
-    dt {
-      font-weight: 600;
-      margin-top: 0.5rem;
-      font-size: 0.9rem;
-      color: var(--soft);
-    }
-    dd {
-      margin: 0;
-      white-space: pre-wrap;
-    }
     .arrow {
       display: flex;
       justify-content: center;
@@ -224,8 +187,7 @@ import { TrailsService } from './trails.service';
       padding: 0.7rem;
       border-radius: 0.9rem;
     }
-    .two .head,
-    .two .toggle {
+    .two .head {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       grid-auto-flow: row dense;
@@ -239,8 +201,7 @@ import { TrailsService } from './trails.service';
     .two .titles > * {
       grid-column: 1 / -1;
     }
-    .two .head > app-icon,
-    .two .toggle > app-icon:first-child {
+    .two .head > app-icon {
       grid-row: 1;
       grid-column: 1;
       margin: 0;
@@ -250,15 +211,6 @@ import { TrailsService } from './trails.service';
       grid-column: 2 / -1;
       font-size: 0.95rem;
       hyphens: auto;
-    }
-    /* The chevron sits in the corner, so the petal column doesn't squeeze the title. */
-    .two .chev {
-      position: absolute;
-      top: 0.7rem;
-      right: 0.5rem;
-    }
-    .two .toggle .titles > h2 {
-      padding-right: 1.1rem;
     }
     .two .titles > .meta {
       font-size: 0.8rem;
@@ -311,7 +263,6 @@ export class TrailPage {
   readonly id = input<string>();
   readonly entryId = input<string>();
   readonly thoughtId = input<string>();
-  protected readonly open = signal(false);
 
   protected readonly ratings = computed(() => {
     const t = this.trail();
@@ -381,13 +332,6 @@ export class TrailPage {
 
   protected day(iso: string | null | undefined): string {
     return iso ? formatDay(iso, this.settings.language()) : '';
-  }
-
-  /** Felt feelings only, strongest first, for the opened record. */
-  protected feltText(scores: EmotionScores): string {
-    const felt = EMOTIONS.filter((e) => scores[e] > 0).sort((a, b) => scores[b] - scores[a]);
-    if (!felt.length) return '–';
-    return felt.map((e) => `${this.i18n.translate('emotions.' + e)} ${scores[e]}`).join(' · ');
   }
 
   protected predictionText(text: string): string {
