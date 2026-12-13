@@ -33,6 +33,14 @@
                       <a class="stretch" [routerLink]="['/5g', e.id]">{{
                         'trail.steps.fiveG' | transloco
                       }}</a>
+                      <!-- A circle is about the situation, not this thought: only a mark here. -->
+                      @if (hasCircle(e.id)) {
+                        <span class="mark"
+                          ><app-icon name="circle" /><span class="visually-hidden">{{
+                            'circle.title' | transloco
+                          }}</span></span
+                        >
+                      }
                     </h2>
                     <p class="meta">
                       {{ day(e.occurredAt) }} · {{ e.event }}
@@ -44,14 +52,6 @@
                   </div>
                   <app-mini-petal [scores]="e.emotions" [size]="deep ? 44 : 56" />
                 </div>
-                <!-- A circle is about the situation, not this thought: only a mark, the circle is on the record page. -->
-                @if (hasCircle(e.id)) {
-                  <span class="mark"
-                    ><app-icon name="circle" /><span class="visually-hidden">{{
-                      'circle.title' | transloco
-                    }}</span></span
-                  >
-                }
               </section>
             </li>
           }

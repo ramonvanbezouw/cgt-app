@@ -125,14 +125,17 @@ import { TrailsService } from './trails.service';
       grid-column: 2 / -1;
       font-size: 0.95rem;
     }
-    /* Same corner mark as on the Gedachten cards. */
+    /* Same mark as on the Gedachten cards, at the end of the title row (the petal owns the corner). */
+    h2:has(.mark) {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
     .mark {
-      position: absolute;
-      top: 0.6rem;
-      right: 0.6rem;
+      display: inline-flex;
+      margin-left: auto;
       color: var(--soft);
       --icon-size: 14px;
-      pointer-events: none;
     }
     .open-record {
       display: block;
