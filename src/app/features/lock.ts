@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  DOCUMENT,
   inject,
   signal,
   viewChild,
@@ -68,7 +70,9 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding-top: 15vh;
+      /* dvh: shrinks with the keyboard open, so the form stays in view. No room for tabs needed. */
+      padding-top: 15dvh;
+      padding-bottom: 1.5rem;
     }
     /* The app icon is a rounded square; on this screen it is shown as a circle. */
     .lock img {
@@ -125,6 +129,17 @@ export class LockScreen {
   private readonly confirm = viewChild.required(ConfirmDialog);
   protected readonly wrong = signal(false);
   protected readonly busy = signal(false);
+
+  constructor() {
+    // While locked, let the keyboard shrink the page (Android Chrome, Firefox) instead of
+    // laying over it: otherwise the page keeps the full screen height and the form can be
+    // scrolled out of view. Only here, so the tab bar elsewhere stays under the keyboard.
+    const meta = inject(DOCUMENT).querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    if (!meta) return;
+    const original = meta.content;
+    meta.content = `${original}, interactive-widget=resizes-content`;
+    inject(DestroyRef).onDestroy(() => (meta.content = original));
+  }
 
   protected async submit(secret: string): Promise<void> {
     if (!secret) return;

@@ -152,12 +152,16 @@ test('settings, help page and pincode lock', async ({ page }) => {
   await reloadWhenStored(page);
   await expect(page.getByRole('heading', { name: 'Cogito is locked' })).toBeVisible();
   await expectAccessible(page);
+  // Only the lock screen lets the keyboard shrink the page.
+  const viewport = page.locator('meta[name="viewport"]');
+  await expect(viewport).toHaveAttribute('content', /interactive-widget=resizes-content/);
   await page.getByLabel('Pincode or password').fill('0000');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByText("That's not right. Try again.")).toBeVisible();
   await page.getByLabel('Pincode or password').fill('2468');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(viewport).not.toHaveAttribute('content', /interactive-widget/);
   await reloadWhenStored(page);
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
