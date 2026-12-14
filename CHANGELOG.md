@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.1] - 2026-12-14
+
+### Changed
+
+- The lock screen has more space between "Pincode of wachtwoord" and its input field.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
