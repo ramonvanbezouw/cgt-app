@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.7] - 2026-12-14
+
+### Fixed
+
+- With the keyboard open on the lock screen, the page now shrinks to the space above the keyboard (Android), so it can no longer be scrolled out of view.
+
 ## [0.2.6] - 2026-12-14
 
 ### Changed
