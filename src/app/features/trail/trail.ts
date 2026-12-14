@@ -1,12 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { EMOTIONS, EmotionScores } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { BeliefLine } from '../../shared/belief-line';
-import { CircleLinks } from '../../shared/circle-links';
 import { Icon } from '../../shared/icon';
 import { MiniPetal } from '../../shared/mini-petal';
 import { formatDay } from '../dates';
@@ -21,16 +19,7 @@ import { TrailsService } from './trails.service';
  */
 @Component({
   selector: 'app-trail',
-  imports: [
-    ToolInfo,
-    RouterLink,
-    TranslocoPipe,
-    LowerCasePipe,
-    Icon,
-    MiniPetal,
-    CircleLinks,
-    BeliefLine,
-  ],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, LowerCasePipe, Icon, MiniPetal, BeliefLine],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trail.html',
   styles: `
@@ -67,6 +56,10 @@ import { TrailsService } from './trails.service';
       display: flex;
       gap: 0.75rem;
       align-items: flex-start;
+    }
+    /* The petal sits beside the belief at the bottom: belief and feelings as the step's result. */
+    .head > app-mini-petal {
+      align-self: flex-end;
     }
     .head > app-icon {
       color: var(--soft);
@@ -107,42 +100,6 @@ import { TrailsService } from './trails.service';
       outline: 2px solid var(--acc);
       outline-offset: 2px;
     }
-    .toggle {
-      all: unset;
-      box-sizing: border-box;
-      display: flex;
-      gap: 0.75rem;
-      align-items: flex-start;
-      width: 100%;
-      cursor: pointer;
-    }
-    .toggle:focus-visible {
-      outline: 2px solid var(--acc);
-      outline-offset: 4px;
-      border-radius: 8px;
-    }
-    .toggle .chev {
-      color: var(--soft);
-      transition: transform 0.15s;
-    }
-    .toggle[aria-expanded='true'] .chev {
-      transform: rotate(90deg);
-    }
-    dl {
-      margin: 0.75rem 0 0;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--line);
-    }
-    dt {
-      font-weight: 600;
-      margin-top: 0.5rem;
-      font-size: 0.9rem;
-      color: var(--soft);
-    }
-    dd {
-      margin: 0;
-      white-space: pre-wrap;
-    }
     .arrow {
       display: flex;
       justify-content: center;
@@ -150,9 +107,39 @@ import { TrailsService } from './trails.service';
       padding: 0.3rem 0;
       --icon-size: 20px;
     }
-    .circles {
+    /* The outcome part of an experiment card, under a thin line like the circle row. */
+    .outcome {
       margin-top: 0.75rem;
+      padding-top: 0.75rem;
       border-top: 1px solid var(--line);
+    }
+    .outcome h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .outcome.open h3 {
+      color: var(--soft);
+    }
+    .two .outcome {
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+    }
+    .two .titles > h3 {
+      grid-row: 1;
+      grid-column: 2 / -1;
+      font-size: 0.95rem;
+    }
+    /* Same mark as on the Gedachten cards, at the end of the title row (the petal owns the corner). */
+    h2:has(.mark) {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .mark {
+      display: inline-flex;
+      margin-left: auto;
+      color: var(--soft);
+      --icon-size: 14px;
     }
     .open-record {
       display: block;
@@ -175,6 +162,95 @@ import { TrailsService } from './trails.service';
       color: var(--soft);
       font-size: 0.85rem;
     }
+    /*
+     * Two lanes: the thought on the left, what lies under it on the right. Cards get compact: the
+     * icon sits beside the title and the text below it uses the full card width.
+     */
+    .lanes.two {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1.25rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .lane-h {
+      margin: 0 0 0.4rem 0.2rem;
+      color: var(--soft);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .across {
+      display: flex;
+      justify-content: center;
+      color: var(--soft);
+      /* Level with the first card's title, under the lane headings. */
+      margin-top: 2.6rem;
+      --icon-size: 18px;
+    }
+    .two .step {
+      padding: 0.7rem;
+      border-radius: 0.9rem;
+    }
+    .two .head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-auto-flow: row dense;
+      gap: 0 0.4rem;
+      align-items: center;
+      --icon-size: 18px;
+    }
+    .two .titles {
+      display: contents;
+    }
+    .two .titles > * {
+      grid-column: 1 / -1;
+    }
+    .two .head > app-icon {
+      grid-row: 1;
+      grid-column: 1;
+      margin: 0;
+    }
+    .two .titles > h2 {
+      grid-row: 1;
+      grid-column: 2 / -1;
+      font-size: 0.95rem;
+      hyphens: auto;
+    }
+    .two .titles > .meta {
+      font-size: 0.8rem;
+    }
+    .two .titles > .detail {
+      font-size: 0.9rem;
+    }
+    .two .titles > .belief {
+      grid-column: 1 / 3;
+      font-size: 0.95rem;
+    }
+    .two app-mini-petal {
+      grid-column: 3;
+      align-self: end;
+    }
+    .two .next.btn {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+    .also {
+      margin-top: 0.9rem;
+    }
+    .also ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    /* Plain text links on the page background: ink and underlined (accent fails contrast). */
+    .also a {
+      display: block;
+      padding: 0.55rem 0.2rem;
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
   `,
 })
 export class TrailPage {
@@ -189,7 +265,6 @@ export class TrailPage {
   readonly id = input<string>();
   readonly entryId = input<string>();
   readonly thoughtId = input<string>();
-  protected readonly open = signal(false);
 
   protected readonly ratings = computed(() => {
     const t = this.trail();
@@ -212,6 +287,37 @@ export class TrailPage {
   protected readonly logs = computed(() => {
     return this.store.logsOfArrows(this.trail()?.arrows.map((a) => a.id) ?? []);
   });
+  /**
+   * Other thoughts whose arrows feed the same log: the same core belief came up under them too.
+   * Seeing that across situations is the point of the core-belief lane.
+   */
+  protected readonly alsoUnder = computed(() => {
+    const own = new Set(this.trail()?.arrows.map((a) => a.id) ?? []);
+    const key = this.trail()?.key;
+    const seen = new Map<
+      string,
+      { key: string; entryId: string; thoughtId: string; text: string }
+    >();
+    for (const l of this.logs()) {
+      for (const id of l.arrowIds) {
+        const a = own.has(id) ? undefined : this.store.getArrow(id);
+        const k = a && `${a.entryId}:${a.thoughtId}`;
+        if (!a || !k || k === key || seen.has(k)) continue;
+        seen.set(k, { key: k, entryId: a.entryId, thoughtId: a.thoughtId, text: a.thought });
+      }
+    }
+    return [...seen.values()];
+  });
+
+  /** Two lanes only when there is something on both sides: the thought's steps and an arrow. */
+  protected twoLanes(t: Trail): boolean {
+    return t.arrows.length > 0 && (!!t.entry || !!t.challenge || t.experiments.length > 0);
+  }
+
+  protected hasCircle(entryId: string): boolean {
+    return this.store.circlesFor(entryId).length > 0;
+  }
+
   protected logOf(arrowId: string) {
     return this.store.logOfArrow(arrowId);
   }
@@ -232,13 +338,6 @@ export class TrailPage {
 
   protected day(iso: string | null | undefined): string {
     return iso ? formatDay(iso, this.settings.language()) : '';
-  }
-
-  /** Felt feelings only, strongest first, for the opened record. */
-  protected feltText(scores: EmotionScores): string {
-    const felt = EMOTIONS.filter((e) => scores[e] > 0).sort((a, b) => scores[b] - scores[a]);
-    if (!felt.length) return '–';
-    return felt.map((e) => `${this.i18n.translate('emotions.' + e)} ${scores[e]}`).join(' · ');
   }
 
   protected predictionText(text: string): string {

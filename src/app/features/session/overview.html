@@ -157,14 +157,6 @@
 
             <h3>{{ 'fiveG.steps.feelings.title' | transloco }}</h3>
             <app-petal-chart [scores]="e.emotions" />
-            <ul class="feelings" aria-hidden="true">
-              @for (x of emotions; track x) {
-                <li>
-                  <app-emotion-shape [emotion]="x" />{{ 'emotions.' + x | transloco }}
-                  <b>{{ e.emotions[x] }}</b>
-                </li>
-              }
-            </ul>
 
             @if (e.behaviour || e.behaviourTags.length) {
               <h3>{{ 'fiveG.steps.behaviour.title' | transloco }}</h3>

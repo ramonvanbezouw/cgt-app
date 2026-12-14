@@ -2,10 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntriesStore } from '../../core/entries.store';
-import { Circle, EMOTIONS, PositiveLog, RINGS, Ring } from '../../core/models';
+import { Circle, PositiveLog, RINGS, Ring } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { CircleRings, countByRing, MiniRings } from '../../shared/circle-rings';
-import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
 import { LogChart } from '../../shared/log-chart';
 import { MoodChart } from '../../shared/mood-chart';
@@ -25,7 +24,6 @@ import { focusInMain } from '../../shared/dom';
     TranslocoPipe,
     Icon,
     PetalChart,
-    EmotionShape,
     CircleRings,
     MiniRings,
     MoodChart,
@@ -40,7 +38,6 @@ export class SessionOverview {
   private readonly settings = inject(SettingsService);
 
   protected readonly presets = [7, 14, 30];
-  protected readonly emotions = EMOTIONS;
   protected readonly rings = RINGS;
   protected readonly today = localDayKey(new Date());
 

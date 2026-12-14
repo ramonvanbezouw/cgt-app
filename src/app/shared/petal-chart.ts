@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EMOTIONS, Emotion, EmotionScores } from '../core/models';
-import { EMOTION_SHAPES } from './emotion-shape';
 import { petalAngle, petalPath, petalReach, polar } from './petal-geometry';
 
 const CX = 160;
 const CY = 132;
 const R = 80;
-const MARK = 10;
 /** Distance between the name and score lines of a label. */
 const LINE = 15;
 const N = EMOTIONS.length;
@@ -17,14 +15,13 @@ interface Label {
   x: number;
   y: number;
   anchor: 'start' | 'middle' | 'end';
-  mark: string;
 }
 
 /**
  * The 5 B's as a petal (rose) chart: one leaf-shaped petal per feeling, its area in proportion to
  * its score. Petals stand apart, so no shape suggests that neighbouring feelings belong together.
- * Each feeling has its own colour and its own marker shape next to its label; a 0 has no petal
- * and its label says 0. With earlier scores, those are drawn as faint petals with a thin outline
+ * Each feeling has its own colour and a fixed position with its name beside it; a 0 has no
+ * petal and its label says 0. With earlier scores, those are drawn as faint petals with a thin outline
  * on top of the current ones, so a change shows as the strong petal growing past or falling
  * short of the faint one.
  */
@@ -48,11 +45,6 @@ interface Label {
         }
       }
       @for (l of labels; track l.e) {
-        <path
-          [attr.d]="shapes[l.e]"
-          [attr.transform]="l.mark"
-          [attr.fill]="'var(--emo-' + l.e + ')'"
-        />
         <text
           [attr.x]="l.x"
           [attr.y]="l.y"
@@ -167,7 +159,6 @@ export class PetalChart {
   readonly before = input<EmotionScores | null>(null);
 
   protected readonly emotions = EMOTIONS;
-  protected readonly shapes = EMOTION_SHAPES;
   protected readonly cx = CX;
   protected readonly cy = CY;
   protected readonly LINE = LINE;
@@ -177,7 +168,6 @@ export class PetalChart {
 
   protected readonly labels: Label[] = EMOTIONS.map((e, i) => {
     const a = petalAngle(i, N);
-    const [mx, my] = svg(polar(R + 9, a));
     const [x, y0] = svg(polar(R + 20, a));
     const s = Math.sin(a);
     const c = Math.cos(a);
@@ -187,7 +177,6 @@ export class PetalChart {
       // y of the name line; the score sits one line below. Grow away from the circle.
       y: c > 0.3 ? y0 - LINE : c < -0.3 ? y0 + 4 : y0 - LINE / 2,
       anchor: Math.abs(s) < 0.3 ? 'middle' : s > 0 ? 'start' : 'end',
-      mark: `translate(${(mx - MARK / 2).toFixed(1)} ${(my - MARK / 2).toFixed(1)}) scale(${MARK / 20})`,
     };
   });
 
