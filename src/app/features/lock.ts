@@ -78,6 +78,10 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
       width: 100%;
       max-width: 20rem;
     }
+    /* More air than the shared 0.25rem: label and input are the only content here. */
+    .lock .field > .label {
+      margin-bottom: 0.75rem;
+    }
     /* Centred like the rest of the screen; dots stay centred while typing. */
     .lock input {
       text-align: center;
