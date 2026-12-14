@@ -9,11 +9,17 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
-## [0.2.2] - 2026-12-14
+## [0.2.3] - 2026-12-14
 
 ### Changed
 
 - In a thought record, the belief slider under each thought now asks how strongly you believed it at that moment, in the situation itself, instead of how strongly you believe it now. That rating is the starting point that challenging the thought later compares with.
+
+## [0.2.2] - 2026-12-14
+
+### Changed
+
+- On the trail, the thought record card shows the event under a small "Event" label, so the belief below it clearly belongs to the thought, not to the event.
 
 ## [0.2.1] - 2026-12-14
 
