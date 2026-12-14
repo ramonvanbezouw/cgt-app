@@ -21,10 +21,11 @@ interface Label {
  * The 5 B's as a petal (rose) chart: one leaf-shaped petal per feeling, its area in proportion to
  * its score. Petals stand apart, so no shape suggests that neighbouring feelings belong together.
  * Each feeling has its own colour and a fixed position with its name beside it; a 0 has no
- * petal and its label says 0. With earlier scores, those are drawn as faint petals with a thin outline
- * on top of the current ones, so a change shows as the strong petal growing past or falling
- * short of the faint one. Where a feeling grew, the earlier petal lies inside the current one and
- * is drawn as a line in the card colour so it stays visible.
+ * petal and its label says 0. With earlier scores, those are drawn as faint petals behind the
+ * current ones, with their thin outline on top, so a change shows as the strong petal growing
+ * past or falling short of the faint one. Where a feeling grew, the earlier outline lies inside
+ * the current petal and is drawn in the card colour so it stays visible. Fills are solid, so the
+ * grid rings never show through a petal.
  */
 @Component({
   selector: 'app-petal-chart',
@@ -35,19 +36,21 @@ interface Label {
       @for (g of grid; track $index) {
         <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="g" class="grid" />
       }
+      <!-- Solid fills (colours pre-mixed with the card) so the grid rings never show through.
+           Earlier fills first, current fills over them, then the earlier outlines on top. -->
+      @for (p of petals(); track p.e) {
+        @if (p.before) {
+          <path [attr.d]="p.before" [style.fill]="mix(p.e, 25)" class="before" />
+        }
+      }
       @for (p of petals(); track p.e) {
         @if (p.now) {
-          <path [attr.d]="p.now" [attr.fill]="'var(--emo-' + p.e + ')'" class="now" />
+          <path [attr.d]="p.now" [style.fill]="mix(p.e, 85)" class="now" />
         }
       }
       @for (p of petals(); track p.e) {
         @if (p.before) {
-          <path
-            [attr.d]="p.before"
-            [attr.fill]="'var(--emo-' + p.e + ')'"
-            class="before"
-            [class.grown]="p.grown"
-          />
+          <path [attr.d]="p.before" class="outline" [class.grown]="p.grown" />
         }
       }
       @for (l of labels; track l.e) {
@@ -107,11 +110,8 @@ interface Label {
       stroke: var(--line);
       stroke-width: 1;
     }
-    .now {
-      fill-opacity: 0.85;
-    }
-    .before {
-      fill-opacity: 0.25;
+    .outline {
+      fill: none;
       stroke: var(--soft);
       stroke-opacity: 0.6;
       stroke-width: 0.8;
@@ -120,8 +120,7 @@ interface Label {
     /* A feeling that grew hides its earlier petal inside the current one, where a faint fill and
        grey line vanish against the petal's own colour. Cut the earlier shape out with a line in the
        card colour instead, like the gaps between petals. */
-    .before.grown {
-      fill-opacity: 0;
+    .outline.grown {
       stroke: var(--card);
       stroke-opacity: 1;
       stroke-width: 0.8;
@@ -194,6 +193,11 @@ export class PetalChart {
       anchor: Math.abs(s) < 0.3 ? 'middle' : s > 0 ? 'start' : 'end',
     };
   });
+
+  /** An emotion colour at a strength, mixed with the card colour into a solid fill. */
+  protected mix(e: Emotion, percent: number): string {
+    return `color-mix(in srgb, var(--emo-${e}) ${percent}%, var(--card))`;
+  }
 
   protected readonly petals = computed(() => {
     const b = this.before();
