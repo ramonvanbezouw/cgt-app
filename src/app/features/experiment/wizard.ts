@@ -15,7 +15,6 @@ import { Experiment, PREDICTION_RESULTS } from '../../core/models';
 import { HelpToggle } from '../../shared/help-toggle';
 import { Icon } from '../../shared/icon';
 import { autosave } from '../../shared/autosave';
-import { ToolIntro } from '../../shared/tool-intro';
 import { ToolInfo } from '../../shared/tool-info';
 import { firstUseIntro } from '../../shared/first-use-intro';
 import { stepper } from '../../shared/stepper';
@@ -44,7 +43,7 @@ export function experimentHasContent(x: Experiment): boolean {
  */
 @Component({
   selector: 'app-experiment-wizard',
-  imports: [ToolInfo, TranslocoPipe, Icon, HelpToggle, ToolIntro],
+  imports: [ToolInfo, TranslocoPipe, Icon, HelpToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './wizard.html',
   styleUrl: '../challenge/wizard.css',

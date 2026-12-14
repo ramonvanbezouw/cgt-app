@@ -19,6 +19,14 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - On the trail, each experiment and its outcome share one card, so the prediction and what really happened sit together.
 
+## [0.1.5] - 2026-12-13
+
+### Changed
+
+- The separate first-time intro screens are gone. The first time you start something new with a tool, its info sheet opens by itself instead, over the first step, with a "Beginnen" button and a line saying you can always find it again under the i. Whoever already saw a tool's intro doesn't get the sheet again.
+- The circle of influence editor now has the info button too, like the other tools.
+- The downward arrow's info sheet always ends with "Komt het te dichtbij?" and a link to the help page, which used to show only under its intro. Its "Zo werkt het hier" text now also says that what you wrote is kept, and that a thought is not a fact, even when it runs deep.
+
 ## [0.1.4] - 2026-12-13
 
 ### Fixed

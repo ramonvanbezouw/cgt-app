@@ -1,7 +1,5 @@
 <div class="page">
-  @if (intro.show()) {
-    <app-tool-intro ns="fiveG.intro" (done)="intro.close()" />
-  } @else if (entry(); as e) {
+  @if (entry(); as e) {
     <div class="page-head">
       <button
         type="button"
@@ -14,7 +12,7 @@
       <span class="muted small grow">{{
         'fiveG.stepOf' | transloco: { step: nav.index() + 1, total: nav.total() }
       }}</span>
-      <app-tool-info tool="fiveG" icon="fiveG" />
+      <app-tool-info tool="fiveG" icon="fiveG" [firstUse]="intro.show()" (seen)="intro.close()" />
     </div>
     <div class="progress" aria-hidden="true">
       <span [style.width.%]="((nav.index() + 1) / nav.total()) * 100"></span>
