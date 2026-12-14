@@ -14,6 +14,7 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 ### Changed
 
 - On the overview, the icons beside "Logboek" and "Helpende gedachte" are grey like their labels instead of teal.
+- Icons beside page and section headings (Gedachten, Cirkel, Dagboek, Instellingen, help and info sheets) have the same colour as the heading instead of grey.
 
 ## [0.2.1] - 2026-12-14
 
