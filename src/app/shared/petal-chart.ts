@@ -124,7 +124,7 @@ interface Label {
       fill-opacity: 0;
       stroke: var(--card);
       stroke-opacity: 1;
-      stroke-width: 1.6;
+      stroke-width: 0.8;
     }
     text {
       fill: var(--ink);
