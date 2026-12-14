@@ -13,7 +13,7 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 ### Changed
 
-- On the overview, the Logboek card's icon is grey like its label instead of teal.
+- On the overview, the icons beside "Logboek" and "Helpende gedachte" are grey like their labels instead of teal.
 
 ## [0.2.1] - 2026-12-14
 
