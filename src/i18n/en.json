@@ -87,7 +87,7 @@
         "help": "Thoughts are what you told yourself about the situation. For each one, rate how strongly you believed it at that moment, from 0 to 100%.",
         "placeholder": "For example: she thinks my work isn't good enough",
         "add": "Add thought",
-        "belief": "How strongly do you believe this?",
+        "belief": "How strongly did you believe this at that moment?",
         "none": "No thoughts yet.",
         "confirmRemove": "Remove this thought from the record?",
         "workKept": "What you did with it is kept and still shows under Thoughts."
