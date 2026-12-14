@@ -15,6 +15,8 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - On the trail, the thought record card shows the event under a small "Event" label, so the belief below it clearly belongs to the thought, not to the event.
 
+- The lock screen has more space between "Pincode of wachtwoord" and its input field.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
