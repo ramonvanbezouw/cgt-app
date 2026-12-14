@@ -16,7 +16,7 @@ const ARROW_SCALE = 8 / 14;
 const ARROW_W = 8;
 const ARROW_GAP = 5;
 /** Arrow centre relative to the score line's middle: optically centred on the figures. */
-const ARROW_DY = -1.3;
+const ARROW_DY = -0.94;
 
 interface Label {
   e: Emotion;
