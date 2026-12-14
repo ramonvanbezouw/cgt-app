@@ -208,6 +208,10 @@ a.stretch:focus-visible::after {
 .log-card p {
   margin: 0;
 }
+/* The log icon stays quiet like its label; teal is for meaning. */
+.log-card .pinned-label app-icon {
+  color: inherit;
+}
 .log-text {
   color: inherit;
   text-decoration: none;
