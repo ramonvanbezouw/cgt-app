@@ -45,7 +45,12 @@ interface Label {
       }
       @for (p of petals(); track p.e) {
         @if (p.now) {
-          <path [attr.d]="p.now" [style.fill]="mix(p.e, 85)" class="now" [style.stroke]="line(p.e)" />
+          <path
+            [attr.d]="p.now"
+            [style.fill]="mix(p.e, 85)"
+            class="now"
+            [style.stroke]="line(p.e)"
+          />
         }
       }
       @for (p of petals(); track p.e) {
