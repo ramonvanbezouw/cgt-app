@@ -1,19 +1,17 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EMOTIONS, Emotion, EmotionScores } from '../core/models';
-import { EmotionShape } from './emotion-shape';
 
 /** The 5 B's as sliders, 0-10. Optionally shows an earlier score beside each one. */
 @Component({
   selector: 'app-emotion-sliders',
-  imports: [TranslocoPipe, EmotionShape],
+  imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
       @for (e of emotions; track e) {
         <label class="field feeling">
           <span class="label">
-            <app-emotion-shape [emotion]="e" [size]="18" />
             {{ 'emotions.' + e | transloco }}
             @if (before(); as b) {
               <span class="muted small"

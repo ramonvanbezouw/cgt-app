@@ -13,7 +13,6 @@ import { EMOTIONS, HIGH_INTENSITY } from '../../core/models';
 import { SettingsService } from '../../core/settings.service';
 import { CircleLinks } from '../../shared/circle-links';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
-import { EmotionShape } from '../../shared/emotion-shape';
 import { Icon } from '../../shared/icon';
 import { PetalChart } from '../../shared/petal-chart';
 import { formatDateTime } from '../dates';
@@ -22,16 +21,7 @@ import { ToolInfo } from '../../shared/tool-info';
 
 @Component({
   selector: 'app-detail',
-  imports: [
-    ToolInfo,
-    RouterLink,
-    TranslocoPipe,
-    Icon,
-    PetalChart,
-    EmotionShape,
-    ConfirmDialog,
-    CircleLinks,
-  ],
+  imports: [ToolInfo, RouterLink, TranslocoPipe, Icon, PetalChart, ConfirmDialog, CircleLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styles: `
@@ -75,22 +65,6 @@ import { ToolInfo } from '../../shared/tool-info';
       font-size: 0.9rem;
       --icon-size: 18px;
     }
-    .feelings {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.25rem 0.75rem;
-    }
-    .feelings li {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-    .feelings b {
-      margin-left: auto;
-    }
     .actions {
       justify-content: space-between;
       margin-top: 1rem;
@@ -108,7 +82,6 @@ export class Detail {
 
   readonly id = input.required<string>();
   protected readonly entry = computed(() => this.store.get(this.id()));
-  protected readonly emotions = EMOTIONS;
   protected readonly when = computed(() => {
     const e = this.entry();
     return e ? formatDateTime(e.occurredAt, this.settings.language()) : '';

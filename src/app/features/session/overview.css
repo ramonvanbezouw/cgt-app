@@ -44,20 +44,6 @@ h3 {
 .steps li.done {
   color: var(--soft);
 }
-.feelings {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  font-size: 1rem;
-}
-.feelings li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
 .counts {
   list-style: none;
   padding: 0;

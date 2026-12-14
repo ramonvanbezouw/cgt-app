@@ -19,6 +19,7 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - On the trail, each experiment and its outcome share one card, so the prediction and what really happened sit together.
 - On the trail, the thought record card opens the record page like every other card, a circle of influence shows only as a small mark on that card, and feelings sit next to the belief at the bottom of a card.
+- The feelings chart no longer has marker shapes or a repeated list of scores below it: every petal already carries its name and score. Feelings sliders lose the shapes too; their colours stay.
 - The thought record page lists the experiments on a thought oldest first, like the trail, and the strong-feelings note has a little more room above it.
 
 ## [0.1.5] - 2026-12-13
