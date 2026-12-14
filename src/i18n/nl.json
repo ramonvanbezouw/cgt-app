@@ -87,7 +87,7 @@
         "help": "Gedachten zijn wat je tegen jezelf zei over de gebeurtenis. Geef bij elke gedachte aan hoe sterk je hem op dat moment geloofde, van 0 tot 100%.",
         "placeholder": "Bijvoorbeeld: ze vindt mijn werk niet goed genoeg",
         "add": "Gedachte toevoegen",
-        "belief": "Hoe sterk geloof je dit?",
+        "belief": "Hoe sterk geloofde je dit op dat moment?",
         "none": "Nog geen gedachten.",
         "confirmRemove": "Deze gedachte weghalen uit het schema?",
         "workKept": "Wat je ermee deed blijft bewaard en staat nog bij Gedachten."

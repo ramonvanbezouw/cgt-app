@@ -43,11 +43,19 @@
                       }
                     </h2>
                     <p class="meta">
-                      {{ day(e.occurredAt) }} · {{ e.event }}
+                      {{ day(e.occurredAt) }}
                       @if (e.incomplete) {
                         · {{ 'fiveG.incomplete' | transloco }}
                       }
                     </p>
+                    <!-- Labelled, so the belief below reads as belief in the thought, not the event. -->
+                    @if (e.event) {
+                      <p class="detail">
+                        <span class="detail-label">{{
+                          'fiveG.steps.event.title' | transloco
+                        }}</span>{{ e.event }}
+                      </p>
+                    }
                     <p class="belief">{{ 'trail.belief' | transloco: { value: t.beliefStart } }}</p>
                   </div>
                   <app-mini-petal [scores]="e.emotions" [size]="deep ? 44 : 56" />
