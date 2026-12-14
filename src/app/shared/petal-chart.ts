@@ -9,6 +9,14 @@ const R = 80;
 /** Distance between the name and score lines of a label. */
 const LINE = 15;
 const N = EMOTIONS.length;
+/** Width of one digit of a score (Nunito figures are 0.6em at 12px). */
+const DIGIT = 7.2;
+/** Lucide arrow-right (24 box, 14 wide) drawn 8 wide, with this much space on each side. */
+const ARROW_SCALE = 8 / 14;
+const ARROW_W = 8;
+const ARROW_GAP = 5;
+/** Arrow centre relative to the score line's middle: optically centred on the figures. */
+const ARROW_DY = -0.94;
 
 interface Label {
   e: Emotion;
@@ -21,9 +29,11 @@ interface Label {
  * The 5 B's as a petal (rose) chart: one leaf-shaped petal per feeling, its area in proportion to
  * its score. Petals stand apart, so no shape suggests that neighbouring feelings belong together.
  * Each feeling has its own colour and a fixed position with its name beside it; a 0 has no
- * petal and its label says 0. With earlier scores, those are drawn as faint petals with a thin outline
- * on top of the current ones, so a change shows as the strong petal growing past or falling
- * short of the faint one.
+ * petal and its label says 0. With earlier scores, those are drawn as faint petals behind the
+ * current ones, with their thin outline on top, so a change shows as the strong petal growing
+ * past or falling short of the faint one. Where a feeling grew, the earlier outline lies inside
+ * the current petal and is drawn in the card colour so it stays visible. Fills are solid, so the
+ * grid rings never show through a petal.
  */
 @Component({
   selector: 'app-petal-chart',
@@ -34,14 +44,26 @@ interface Label {
       @for (g of grid; track $index) {
         <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="g" class="grid" />
       }
+      <!-- Solid fills (colours pre-mixed with the card) so the grid rings never show through.
+           Earlier fills first, current fills over them, then the earlier outlines on top. -->
+      @for (p of petals(); track p.e) {
+        @if (p.before) {
+          <path [attr.d]="p.before" [style.fill]="mix(p.e, 25)" class="before" />
+        }
+      }
       @for (p of petals(); track p.e) {
         @if (p.now) {
-          <path [attr.d]="p.now" [attr.fill]="'var(--emo-' + p.e + ')'" class="now" />
+          <path
+            [attr.d]="p.now"
+            [style.fill]="mix(p.e, 85)"
+            class="now"
+            [style.stroke]="line(p.e)"
+          />
         }
       }
       @for (p of petals(); track p.e) {
         @if (p.before) {
-          <path [attr.d]="p.before" [attr.fill]="'var(--emo-' + p.e + ')'" class="before" />
+          <path [attr.d]="p.before" class="outline" [class.grown]="p.grown" />
         }
       }
       @for (l of labels; track l.e) {
@@ -53,19 +75,33 @@ interface Label {
         >
           {{ 'emotions.' + l.e | transloco }}
         </text>
-        <text
-          [attr.x]="l.x"
-          [attr.y]="l.y + LINE"
-          [attr.text-anchor]="l.anchor"
-          dominant-baseline="middle"
-          class="score"
-        >
-          @if (before(); as b) {
-            {{ b[l.e] }} → {{ scores()[l.e] }}
-          } @else {
+        @if (before(); as b) {
+          @let row = scoreRow(l, b[l.e], scores()[l.e]);
+          <text
+            [attr.x]="row.x"
+            [attr.y]="l.y + LINE"
+            text-anchor="start"
+            dominant-baseline="middle"
+            class="score"
+          >
+            <tspan>{{ b[l.e] }}</tspan>
+            <tspan [attr.x]="row.afterX" class="current">{{ scores()[l.e] }}</tspan>
+          </text>
+          <g class="arrow" [attr.transform]="row.arrow">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </g>
+        } @else {
+          <text
+            [attr.x]="l.x"
+            [attr.y]="l.y + LINE"
+            [attr.text-anchor]="l.anchor"
+            dominant-baseline="middle"
+            class="score"
+          >
             {{ scores()[l.e] }}
-          }
-        </text>
+          </text>
+        }
       }
     </svg>
     @if (before()) {
@@ -102,14 +138,23 @@ interface Label {
       stroke-width: 1;
     }
     .now {
-      fill-opacity: 0.85;
+      stroke-width: 0.8;
+      stroke-linejoin: round;
     }
-    .before {
-      fill-opacity: 0.25;
+    .outline {
+      fill: none;
       stroke: var(--soft);
       stroke-opacity: 0.6;
       stroke-width: 0.8;
       stroke-linejoin: round;
+    }
+    /* A feeling that grew hides its earlier petal inside the current one, where a faint fill and
+       grey line vanish against the petal's own colour. Cut the earlier shape out with a line in the
+       card colour instead, like the gaps between petals. */
+    .outline.grown {
+      stroke: var(--card);
+      stroke-opacity: 1;
+      stroke-width: 0.8;
     }
     text {
       fill: var(--ink);
@@ -121,6 +166,17 @@ interface Label {
       fill: var(--soft);
       font-weight: 700;
       font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .score .current {
+      fill: var(--ink);
+    }
+    .arrow {
+      fill: none;
+      stroke: var(--soft);
+      stroke-width: 2.19; /* 1.25 after the arrow is scaled down */
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .legend {
       display: flex;
@@ -180,12 +236,37 @@ export class PetalChart {
     };
   });
 
+  /** Places "5 → 7" as one group at the label's anchor, with a drawn arrow between the numbers. */
+  protected scoreRow(l: Label, before: number, after: number) {
+    const wb = String(before).length * DIGIT;
+    const width = wb + 2 * ARROW_GAP + ARROW_W + String(after).length * DIGIT;
+    const x = l.anchor === 'middle' ? l.x - width / 2 : l.anchor === 'end' ? l.x - width : l.x;
+    const cx = x + wb + ARROW_GAP + ARROW_W / 2;
+    const cy = l.y + LINE + ARROW_DY;
+    return {
+      x: +x.toFixed(1),
+      afterX: +(x + wb + 2 * ARROW_GAP + ARROW_W).toFixed(1),
+      arrow: `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${ARROW_SCALE.toFixed(3)}) translate(-12 -12)`,
+    };
+  }
+
+  /** An emotion colour at a strength, mixed with the card colour into a solid fill. */
+  protected mix(e: Emotion, percent: number): string {
+    return `color-mix(in srgb, var(--emo-${e}) ${percent}%, var(--card))`;
+  }
+
+  /** Outline of a current petal: its own colour, pulled toward the ink so the edge stays defined. */
+  protected line(e: Emotion): string {
+    return `color-mix(in srgb, var(--emo-${e}) 70%, var(--ink))`;
+  }
+
   protected readonly petals = computed(() => {
     const b = this.before();
     return EMOTIONS.map((e, i) => ({
       e,
       now: petalPath(i, N, this.scores()[e], CX, CY, R),
       before: b ? petalPath(i, N, b[e], CX, CY, R) : null,
+      grown: !!b && this.scores()[e] > b[e],
     }));
   });
 }
