@@ -105,9 +105,6 @@ app-mark {
   gap: 0.35rem;
   --icon-size: 14px;
 }
-.pinned-label app-icon {
-  color: var(--acc);
-}
 .pinned-text {
   display: block;
   font-size: 1.15rem;

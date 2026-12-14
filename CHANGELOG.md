@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.4] - 2026-12-14
+
+### Changed
+
+- On the overview, the icons beside "Logboek" and "Helpende gedachte" are grey like their labels instead of teal.
+- Icons beside page and section headings (Gedachten, Cirkel, Dagboek, Instellingen, help and info sheets) have the same colour as the heading instead of grey.
+
 ## [0.2.3] - 2026-12-14
 
 ### Changed
