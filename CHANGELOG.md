@@ -9,11 +9,17 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
-## [0.2.1] - 2026-12-14
+## [0.2.2] - 2026-12-14
 
 ### Changed
 
 - In a thought record, the belief slider under each thought now asks how strongly you believed it at that moment, in the situation itself, instead of how strongly you believe it now. That rating is the starting point that challenging the thought later compares with.
+
+## [0.2.1] - 2026-12-14
+
+### Changed
+
+- The lock screen has more space between "Pincode of wachtwoord" and its input field.
 
 ## [0.2.0] - 2026-12-13
 
