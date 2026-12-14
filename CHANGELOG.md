@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.5] - 2026-12-14
+
+### Changed
+
+- The logo on the lock screen is a circle instead of a rounded square.
+
 ## [0.2.4] - 2026-12-14
 
 ### Changed
