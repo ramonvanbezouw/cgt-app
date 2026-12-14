@@ -73,6 +73,7 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
     /* The app icon is a rounded square; on this screen it is shown as a circle. */
     .lock img {
       border-radius: 50%;
+      margin-bottom: 1.25rem;
     }
     .reason {
       max-width: 20rem;
