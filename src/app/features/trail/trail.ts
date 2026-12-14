@@ -57,6 +57,10 @@ import { TrailsService } from './trails.service';
       gap: 0.75rem;
       align-items: flex-start;
     }
+    /* The petal sits beside the belief at the bottom: belief and feelings as the step's result. */
+    .head > app-mini-petal {
+      align-self: flex-end;
+    }
     .head > app-icon {
       color: var(--soft);
       margin-top: 0.1rem;

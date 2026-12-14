@@ -44,6 +44,10 @@ import { ToolInfo } from '../../shared/tool-info';
     .pre {
       white-space: pre-wrap;
     }
+    /* Room between the feelings legend and the "strong feelings" nudge. */
+    .help-line {
+      margin-top: 1rem;
+    }
     .thoughts {
       list-style: none;
       padding: 0;
@@ -115,8 +119,12 @@ export class Detail {
     return !!e && EMOTIONS.some((x) => e.emotions[x] >= HIGH_INTENSITY);
   });
 
+  /** Oldest first, like the trail: the belief's story in the order it happened. */
   protected experimentsOf(thoughtId: string) {
-    return this.store.experimentsFor(this.id()).filter((x) => x.thoughtId === thoughtId);
+    return this.store
+      .experimentsFor(this.id())
+      .filter((x) => x.thoughtId === thoughtId)
+      .reverse();
   }
 
   protected async remove(): Promise<void> {
