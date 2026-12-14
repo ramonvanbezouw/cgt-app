@@ -9,6 +9,14 @@ const R = 80;
 /** Distance between the name and score lines of a label. */
 const LINE = 15;
 const N = EMOTIONS.length;
+/** Width of one digit of a score (Nunito figures are 0.6em at 12px). */
+const DIGIT = 7.2;
+/** Lucide arrow-right (24 box, 14 wide) drawn 8 wide, with this much space on each side. */
+const ARROW_SCALE = 8 / 14;
+const ARROW_W = 8;
+const ARROW_GAP = 5;
+/** Arrow centre relative to the score line's middle: optically centred on the figures. */
+const ARROW_DY = -1.3;
 
 interface Label {
   e: Emotion;
@@ -67,19 +75,33 @@ interface Label {
         >
           {{ 'emotions.' + l.e | transloco }}
         </text>
-        <text
-          [attr.x]="l.x"
-          [attr.y]="l.y + LINE"
-          [attr.text-anchor]="l.anchor"
-          dominant-baseline="middle"
-          class="score"
-        >
-          @if (before(); as b) {
-            {{ b[l.e] }} → {{ scores()[l.e] }}
-          } @else {
+        @if (before(); as b) {
+          @let row = scoreRow(l, b[l.e], scores()[l.e]);
+          <text
+            [attr.x]="row.x"
+            [attr.y]="l.y + LINE"
+            text-anchor="start"
+            dominant-baseline="middle"
+            class="score"
+          >
+            <tspan>{{ b[l.e] }}</tspan>
+            <tspan [attr.x]="row.afterX" class="current">{{ scores()[l.e] }}</tspan>
+          </text>
+          <g class="arrow" [attr.transform]="row.arrow">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </g>
+        } @else {
+          <text
+            [attr.x]="l.x"
+            [attr.y]="l.y + LINE"
+            [attr.text-anchor]="l.anchor"
+            dominant-baseline="middle"
+            class="score"
+          >
             {{ scores()[l.e] }}
-          }
-        </text>
+          </text>
+        }
       }
     </svg>
     @if (before()) {
@@ -144,6 +166,17 @@ interface Label {
       fill: var(--soft);
       font-weight: 700;
       font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .score .current {
+      fill: var(--ink);
+    }
+    .arrow {
+      fill: none;
+      stroke: var(--soft);
+      stroke-width: 2.19; /* 1.25 after the arrow is scaled down */
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .legend {
       display: flex;
@@ -202,6 +235,20 @@ export class PetalChart {
       anchor: Math.abs(s) < 0.3 ? 'middle' : s > 0 ? 'start' : 'end',
     };
   });
+
+  /** Places "5 → 7" as one group at the label's anchor, with a drawn arrow between the numbers. */
+  protected scoreRow(l: Label, before: number, after: number) {
+    const wb = String(before).length * DIGIT;
+    const width = wb + 2 * ARROW_GAP + ARROW_W + String(after).length * DIGIT;
+    const x = l.anchor === 'middle' ? l.x - width / 2 : l.anchor === 'end' ? l.x - width : l.x;
+    const cx = x + wb + ARROW_GAP + ARROW_W / 2;
+    const cy = l.y + LINE + ARROW_DY;
+    return {
+      x: +x.toFixed(1),
+      afterX: +(x + wb + 2 * ARROW_GAP + ARROW_W).toFixed(1),
+      arrow: `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${ARROW_SCALE.toFixed(3)}) translate(-12 -12)`,
+    };
+  }
 
   /** An emotion colour at a strength, mixed with the card colour into a solid fill. */
   protected mix(e: Emotion, percent: number): string {

@@ -13,7 +13,7 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 ### Fixed
 
-- In the feelings chart, when a feeling got stronger, the earlier petal was hidden inside the current one. It now shows as a clear line in the card colour. Petals are now solid, so the grid rings no longer show through them, and current petals have a thin edge in a deeper shade of their own colour.
+- In the feelings chart, when a feeling got stronger, the earlier petal was hidden inside the current one. It now shows as a clear line in the card colour. Petals are now solid, so the grid rings no longer show through them, current petals have a thin edge in a deeper shade of their own colour, and the before and after scores are joined by a thin drawn arrow with the current score in darker text.
 
 ## [0.2.7] - 2026-12-14
 
