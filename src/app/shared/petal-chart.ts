@@ -23,7 +23,8 @@ interface Label {
  * Each feeling has its own colour and a fixed position with its name beside it; a 0 has no
  * petal and its label says 0. With earlier scores, those are drawn as faint petals with a thin outline
  * on top of the current ones, so a change shows as the strong petal growing past or falling
- * short of the faint one.
+ * short of the faint one. Where a feeling grew, the earlier petal lies inside the current one and
+ * is drawn as a line in the card colour so it stays visible.
  */
 @Component({
   selector: 'app-petal-chart',
@@ -41,7 +42,12 @@ interface Label {
       }
       @for (p of petals(); track p.e) {
         @if (p.before) {
-          <path [attr.d]="p.before" [attr.fill]="'var(--emo-' + p.e + ')'" class="before" />
+          <path
+            [attr.d]="p.before"
+            [attr.fill]="'var(--emo-' + p.e + ')'"
+            class="before"
+            [class.grown]="p.grown"
+          />
         }
       }
       @for (l of labels; track l.e) {
@@ -110,6 +116,15 @@ interface Label {
       stroke-opacity: 0.6;
       stroke-width: 0.8;
       stroke-linejoin: round;
+    }
+    /* A feeling that grew hides its earlier petal inside the current one, where a faint fill and
+       grey line vanish against the petal's own colour. Cut the earlier shape out with a line in the
+       card colour instead, like the gaps between petals. */
+    .before.grown {
+      fill-opacity: 0;
+      stroke: var(--card);
+      stroke-opacity: 1;
+      stroke-width: 1.6;
     }
     text {
       fill: var(--ink);
@@ -186,6 +201,7 @@ export class PetalChart {
       e,
       now: petalPath(i, N, this.scores()[e], CX, CY, R),
       before: b ? petalPath(i, N, b[e], CX, CY, R) : null,
+      grown: !!b && this.scores()[e] > b[e],
     }));
   });
 }
