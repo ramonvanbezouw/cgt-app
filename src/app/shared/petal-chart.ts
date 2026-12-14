@@ -45,7 +45,7 @@ interface Label {
       }
       @for (p of petals(); track p.e) {
         @if (p.now) {
-          <path [attr.d]="p.now" [style.fill]="mix(p.e, 85)" class="now" />
+          <path [attr.d]="p.now" [style.fill]="mix(p.e, 85)" class="now" [style.stroke]="line(p.e)" />
         }
       }
       @for (p of petals(); track p.e) {
@@ -109,6 +109,10 @@ interface Label {
       fill: none;
       stroke: var(--line);
       stroke-width: 1;
+    }
+    .now {
+      stroke-width: 0.8;
+      stroke-linejoin: round;
     }
     .outline {
       fill: none;
@@ -197,6 +201,11 @@ export class PetalChart {
   /** An emotion colour at a strength, mixed with the card colour into a solid fill. */
   protected mix(e: Emotion, percent: number): string {
     return `color-mix(in srgb, var(--emo-${e}) ${percent}%, var(--card))`;
+  }
+
+  /** Outline of a current petal: its own colour, pulled toward the ink so the edge stays defined. */
+  protected line(e: Emotion): string {
+    return `color-mix(in srgb, var(--emo-${e}) 70%, var(--ink))`;
   }
 
   protected readonly petals = computed(() => {
