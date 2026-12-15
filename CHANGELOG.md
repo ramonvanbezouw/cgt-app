@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.10] - 2026-12-15
+
+### Changed
+
+- Restoring an encrypted backup now explains, between the label and the field, that it needs the pincode you had when you made the backup, which may differ from your current one.
+- The hint for choosing a pincode now sits between the label and the field instead of below it, so it is read before typing and the phone keyboard can't cover it.
+
 ## [0.2.9] - 2026-12-15
 
 ### Changed

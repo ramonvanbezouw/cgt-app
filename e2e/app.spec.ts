@@ -1353,7 +1353,7 @@ test('makes a backup, encrypted once a pincode is set, and restores it only with
   await expect(page.getByText('Backup restored.')).toBeVisible();
 
   // Asked for the pincode, the restore can still be called off.
-  const secret = page.getByLabel('This backup is encrypted. Enter the pincode you used back then.');
+  const secret = page.getByLabel('Backup pincode', { exact: true });
   await pickBackup(page, sealed.text);
   await secret.fill('2468');
   await page.locator('form').getByRole('button', { name: 'Cancel' }).click();

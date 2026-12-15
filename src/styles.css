@@ -487,5 +487,5 @@ input[type='range'] {
 }
 .field > .field-hint {
   display: block;
-  margin-top: 0.35rem;
+  margin-bottom: 0.5rem;
 }
