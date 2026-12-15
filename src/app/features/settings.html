@@ -85,9 +85,13 @@
     @if (pinFormOpen()) {
       <p class="notice small warn">{{ 'settings.pinWarning' | transloco }}</p>
       <form class="stack" (submit)="$event.preventDefault(); savePin()">
-        <label class="field">
-          <span class="label">{{ 'settings.newPin' | transloco }}</span>
+        <div class="field">
+          <label class="label" for="new-pin">{{ 'settings.newPin' | transloco }}</label>
+          <span id="pin-hint" class="small muted field-hint">{{
+            'settings.pinStrength' | transloco
+          }}</span>
           <input
+            id="new-pin"
             class="input"
             type="password"
             autocomplete="new-password"
@@ -95,10 +99,7 @@
             (input)="pin1.set($any($event.target).value)"
             aria-describedby="pin-hint pin-error"
           />
-          <span id="pin-hint" class="small muted field-hint">{{
-            'settings.pinStrength' | transloco
-          }}</span>
-        </label>
+        </div>
         <label class="field">
           <span class="label">{{ 'settings.repeatPin' | transloco }}</span>
           <input
@@ -247,15 +248,21 @@
     </div>
     @if (pendingImport(); as f) {
       <form class="stack" (submit)="$event.preventDefault(); restore(f, importSecret())">
-        <label class="field">
-          <span class="label">{{ 'settings.importSecret' | transloco }}</span>
+        <div class="field">
+          <label class="label" for="import-secret">{{ 'settings.importSecret' | transloco }}</label>
+          <span id="import-secret-hint" class="small muted field-hint">{{
+            'settings.importSecretHint' | transloco
+          }}</span>
           <input
+            id="import-secret"
             class="input"
             type="password"
+            autocomplete="off"
+            aria-describedby="import-secret-hint"
             [value]="importSecret()"
             (input)="importSecret.set($any($event.target).value)"
           />
-        </label>
+        </div>
         <div class="row">
           <button type="button" class="btn" (click)="pendingImport.set(null)">
             {{ 'common.cancel' | transloco }}
