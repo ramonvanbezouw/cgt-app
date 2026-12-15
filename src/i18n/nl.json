@@ -157,7 +157,8 @@
     "local": "Alles blijft op dit apparaat. Er gaat niets naar internet.",
     "disclaimer": "Deze app ondersteunt je oefeningen, maar vervangt geen behandeling.",
     "installTitle": "Zet Cogito op je beginscherm",
-    "installText": "Zo werkt de app offline en blijven je gegevens bewaard. Op een iPhone kan Safari gegevens van websites wissen die je 7 dagen niet gebruikt; een geïnstalleerde app heeft daar geen last van.",
+    "installText": "Zo werkt de app offline en blijven je gegevens bewaard.",
+    "installWebKit": "Op iPhone en iPad, en in Safari, kunnen gegevens worden gewist van websites die je 7 dagen niet gebruikt; een geïnstalleerde app heeft daar geen last van.",
     "installIos": "iPhone: tik op Deel en kies 'Zet op beginscherm'.",
     "installAndroid": "Android: open het menu en kies 'App installeren'.",
     "start": "Beginnen"
