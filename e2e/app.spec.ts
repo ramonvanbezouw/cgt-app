@@ -222,7 +222,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
     .fill('I am prepared and can handle a mistake');
   await page.getByRole('button', { name: 'Next' }).click();
 
-  await page.getByRole('slider', { name: /old thought now/ }).fill('40');
+  await page.getByRole('slider', { name: /original thought now/ }).fill('40');
   await page.getByRole('slider', { name: /helpful thought/ }).fill('70');
   await page.getByRole('slider', { name: /Afraid/ }).fill('4');
   await expectAccessible(page);
