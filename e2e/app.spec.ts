@@ -494,7 +494,9 @@ test('plans an experiment, fills in the outcome and keeps the lesson', async ({ 
   await page
     .getByRole('textbox', { name: 'Thought' })
     .fill('If I speak up, they think it is stupid');
-  await page.getByRole('slider', { name: 'How strongly do you believe this thought now?' }).fill('80');
+  await page
+    .getByRole('slider', { name: 'How strongly do you believe this thought now?' })
+    .fill('80');
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -533,7 +535,9 @@ test('plans an experiment, fills in the outcome and keeps the lesson', async ({ 
   await page.getByRole('button', { name: 'Next' }).click();
 
   // Re-rating starts at the belief from before.
-  const slider = page.getByRole('slider', { name: 'How strongly do you believe the original thought now?' });
+  const slider = page.getByRole('slider', {
+    name: 'How strongly do you believe the original thought now?',
+  });
   await expect(slider).toHaveValue('80');
   await slider.fill('45');
   await page.getByRole('checkbox', { name: 'Keep what I learned in My helpful thoughts' }).check();
