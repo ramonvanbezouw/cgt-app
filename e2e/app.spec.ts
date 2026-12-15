@@ -222,7 +222,7 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
     .fill('I am prepared and can handle a mistake');
   await page.getByRole('button', { name: 'Next' }).click();
 
-  await page.getByRole('slider', { name: /old thought now/ }).fill('40');
+  await page.getByRole('slider', { name: /original thought now/ }).fill('40');
   await page.getByRole('slider', { name: /helpful thought/ }).fill('70');
   await page.getByRole('slider', { name: /Afraid/ }).fill('4');
   await expectAccessible(page);
@@ -494,7 +494,9 @@ test('plans an experiment, fills in the outcome and keeps the lesson', async ({ 
   await page
     .getByRole('textbox', { name: 'Thought' })
     .fill('If I speak up, they think it is stupid');
-  await page.getByRole('slider', { name: 'How strongly do you believe the thought?' }).fill('80');
+  await page
+    .getByRole('slider', { name: 'How strongly do you believe this thought now?' })
+    .fill('80');
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -533,7 +535,9 @@ test('plans an experiment, fills in the outcome and keeps the lesson', async ({ 
   await page.getByRole('button', { name: 'Next' }).click();
 
   // Re-rating starts at the belief from before.
-  const slider = page.getByRole('slider', { name: 'How strongly do you believe the thought now?' });
+  const slider = page.getByRole('slider', {
+    name: 'How strongly do you believe the original thought now?',
+  });
   await expect(slider).toHaveValue('80');
   await slider.fill('45');
   await page.getByRole('checkbox', { name: 'Keep what I learned in My helpful thoughts' }).check();

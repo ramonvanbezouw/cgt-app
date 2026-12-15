@@ -325,7 +325,7 @@
         "title": "Rate again",
         "hint": "How do you look at it now?",
         "help": "Rate how you feel now, not how you think you should feel. A small change is a change too.",
-        "oldBelief": "How strongly do you believe the old thought now?",
+        "oldBelief": "How strongly do you believe the original thought now?",
         "helpfulBelief": "How strongly do you believe the helpful thought?",
         "feelings": "How strong are your feelings now?",
         "before": "before: {{value}}"
@@ -334,7 +334,7 @@
     "summary": {
       "title": "Challenge",
       "belief": "Belief",
-      "oldThought": "Old thought",
+      "oldThought": "Original thought",
       "helpfulThought": "Helpful thought",
       "before": "Before",
       "after": "Now",
@@ -556,7 +556,7 @@
     "fillOutcomeShort": "Outcome",
     "editPlan": "Edit plan",
     "testIt": "Test this thought",
-    "fromChallengeHint": "Does the old thought hold in real life? Test it with a behavioural experiment.",
+    "fromChallengeHint": "Does the original thought hold in real life? Test it with a behavioural experiment.",
     "keepAsHelpful": "Keep what I learned in My helpful thoughts",
     "savePlan": "Save plan",
     "confirmDelete": "Delete this experiment? This can't be undone.",
@@ -599,14 +599,15 @@
         "placeholder": "E.g. People react less negatively than I expect"
       },
       "rerate": {
-        "title": "How strongly do you believe the thought now?",
-        "hint": "Rate the thought again. A small change counts too.",
+        "title": "Rate again",
+        "hint": "How do you see the thought after the experiment? A small change counts too.",
         "help": "The slider starts at your score from before the experiment. If nothing changes, that's good to know too."
       }
     },
     "fields": {
       "thought": "Thought",
-      "beliefBefore": "How strongly do you believe the thought?",
+      "beliefBefore": "How strongly do you believe this thought now?",
+      "beliefBeforeOriginal": "How strongly do you believe the original thought now?",
       "prediction": "Prediction",
       "notice": "How will you notice whether it comes true?",
       "predictionBelief": "How sure are you it will come true?",
@@ -617,7 +618,7 @@
       "outcome": "What happened",
       "result": "Did the prediction come true?",
       "lesson": "What do I learn from this?",
-      "beliefAfter": "How strongly do you believe the thought now?"
+      "beliefAfter": "How strongly do you believe the original thought now?"
     },
     "results": {
       "yes": "Yes",
@@ -626,7 +627,7 @@
     },
     "detail": {
       "title": "Experiment",
-      "beliefInThought": "Belief in the thought",
+      "beliefInThought": "Belief in the original thought",
       "beliefNow": "You believe the thought {{value}}%.",
       "outcome": "Outcome",
       "afterwards": "After the experiment, fill in what happened.",

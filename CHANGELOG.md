@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.12] - 2026-12-15
+
+### Changed
+
+- Belief questions now say which thought they mean. In the experiment and in uitdagen they ask about "de oorspronkelijke gedachte" (instead of "de gedachte" or "de oude gedachte"), and the page labels follow. In the first experiment step the slider now sits right under the thought it rates, with the helpful thought below it as context. The experiment re-rating step is titled "Opnieuw scoren", like in uitdagen.
+
 ## [0.2.11] - 2026-12-15
 
 ### Changed
