@@ -6,6 +6,28 @@ A calm, private companion for CBT (CGT) exercises between therapy sessions. Phon
 
 Everything stays on the device, in IndexedDB. There is no server, no account and no analytics. The user keeps a backup file themselves. An optional pincode encrypts the stored data and the backup (PBKDF2 + AES-GCM, Web Crypto). If the pincode is forgotten the data cannot be recovered, by design.
 
+## Screenshots
+
+<table>
+  <tr>
+    <th>Overzicht</th>
+    <th>Gedachten</th>
+    <th>Spoor van een gedachte</th>
+  </tr>
+  <tr>
+    <td><img src="public/screenshots/overzicht.webp" alt="Overzicht in light mode: helpful thought, last 7 days with a petal per record, and a 'Verder met' card" width="200"></td>
+    <td><img src="public/screenshots/gedachten.webp" alt="Gedachten in light mode: search, situation and behaviour filters, and one card per thought with its belief percentage" width="200"></td>
+    <td><img src="public/screenshots/spoor.webp" alt="Spoor in light mode: a thought's 5G-schema, challenge and experiment cards with belief going from 80% to 20%" width="200"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/overzicht-dark.webp" alt="Overzicht in dark mode" width="200"></td>
+    <td><img src="docs/screenshots/gedachten-dark.webp" alt="Gedachten in dark mode" width="200"></td>
+    <td><img src="docs/screenshots/spoor-dark.webp" alt="Spoor in dark mode" width="200"></td>
+  </tr>
+</table>
+
+The light screenshots in `public/screenshots/` double as the install screenshots in the web app manifest. The dark ones live in `docs/screenshots/` so they don't ship with the app.
+
 ## What's in the app
 
 Four tabs: **Overzicht**, **Dagboek**, **Gedachten** and **Cirkel**. A "Need help?" page is always reachable.

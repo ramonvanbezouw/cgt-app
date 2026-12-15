@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.9] - 2026-12-15
+
+### Changed
+
+- The install screenshots (Overzicht, Gedachten, Spoor) are retaken from the current app, so they show today's Spoor cards and feeling colours. The README now shows them in light and dark mode.
+
 ## [0.2.8] - 2026-12-14
 
 ### Fixed
