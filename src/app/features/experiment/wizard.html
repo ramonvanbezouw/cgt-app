@@ -50,13 +50,14 @@
               ></textarea>
             </label>
           }
-          @if (challenge(); as c) {
-            <p class="small muted">{{ 'experiment.steps.thought.fromChallenge' | transloco }}</p>
-            <blockquote class="thought small helpful">{{ c.helpfulThought }}</blockquote>
-          }
           <label class="field">
             <span class="label"
-              >{{ 'experiment.fields.beliefBefore' | transloco }}
+              >{{
+                (challenge()
+                  ? 'experiment.fields.beliefBeforeOriginal'
+                  : 'experiment.fields.beliefBefore'
+                ) | transloco
+              }}
               <span class="val" aria-hidden="true">{{ x.beliefBefore }}%</span></span
             >
             <input
@@ -69,6 +70,10 @@
               (input)="patch({ beliefBefore: +$any($event.target).value })"
             />
           </label>
+          @if (challenge(); as c) {
+            <p class="small muted">{{ 'experiment.steps.thought.fromChallenge' | transloco }}</p>
+            <blockquote class="thought small helpful">{{ c.helpfulThought }}</blockquote>
+          }
         </div>
       }
       @case ('prediction') {
