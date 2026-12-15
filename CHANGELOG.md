@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.11] - 2026-12-15
+
+### Changed
+
+- The welcome screen only mentions that website data can be deleted after 7 days on iPhone, iPad and in Safari, where that rule applies. Other browsers no longer see it.
+
 ## [0.2.10] - 2026-12-15
 
 ### Changed

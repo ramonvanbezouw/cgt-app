@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Language } from '../core/models';
 import { SettingsService } from '../core/settings.service';
-import { isIos, isStandalone } from './platform';
+import { isIos, isStandalone, isWebKit } from './platform';
 
 /** First launch: what Cogito is, that data stays on the device, and how to install it. */
 @Component({
@@ -31,7 +31,12 @@ import { isIos, isStandalone } from './platform';
       @if (!standalone) {
         <section class="card" [class.strong]="ios">
           <h2>{{ 'welcome.installTitle' | transloco }}</h2>
-          <p>{{ 'welcome.installText' | transloco }}</p>
+          <p>
+            {{ 'welcome.installText' | transloco }}
+            @if (webKit) {
+              {{ 'welcome.installWebKit' | transloco }}
+            }
+          </p>
           <p class="small muted">
             {{ (ios ? 'welcome.installIos' : 'welcome.installAndroid') | transloco }}
           </p>
@@ -70,6 +75,7 @@ export class Welcome {
   protected readonly settings = inject(SettingsService);
   protected readonly standalone = isStandalone();
   protected readonly ios = isIos();
+  protected readonly webKit = isWebKit();
   protected readonly langs: { code: Language; label: string }[] = [
     { code: 'en', label: 'English' },
     { code: 'nl', label: 'Nederlands' },
