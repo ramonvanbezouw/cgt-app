@@ -157,7 +157,8 @@
     "local": "Everything stays on this device. Nothing is sent to the internet.",
     "disclaimer": "This app supports your exercises, but does not replace treatment.",
     "installTitle": "Add Cogito to your home screen",
-    "installText": "That way the app works offline and your data is kept. On iPhone, Safari can delete data of websites you haven't used for 7 days; an installed app is not affected.",
+    "installText": "That way the app works offline and your data is kept.",
+    "installWebKit": "On iPhone and iPad, and in Safari, data of websites you haven't used for 7 days can be deleted; an installed app is not affected.",
     "installIos": "iPhone: tap Share and choose 'Add to Home Screen'.",
     "installAndroid": "Android: open the menu and choose 'Install app'.",
     "start": "Start"

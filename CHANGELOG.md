@@ -15,6 +15,12 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
 - Belief questions now say which thought they mean. In the experiment and in uitdagen they ask about "de oorspronkelijke gedachte" (instead of "de gedachte" or "de oude gedachte"), and the page labels follow. In the first experiment step the slider now sits right under the thought it rates, with the helpful thought below it as context. The experiment re-rating step is titled "Opnieuw scoren", like in uitdagen.
 
+## [0.2.11] - 2026-12-15
+
+### Changed
+
+- The welcome screen only mentions that website data can be deleted after 7 days on iPhone, iPad and in Safari, where that rule applies. Other browsers no longer see it.
+
 ## [0.2.10] - 2026-12-15
 
 ### Changed
