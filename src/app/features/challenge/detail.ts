@@ -54,6 +54,10 @@ export class ChallengeDetail {
 
   readonly id = input.required<string>();
   protected readonly challenge = computed(() => this.store.getChallenge(this.id()));
+  /** Back leads to this thought's Spoor: the detail page is one step of it. */
+  protected readonly back = computed(() =>
+    this.challenge() ? ['/challenge', this.id(), 'trail'] : ['/thoughts'],
+  );
   protected readonly entry = computed(() => {
     const c = this.challenge();
     return c ? this.store.get(c.entryId) : undefined;
