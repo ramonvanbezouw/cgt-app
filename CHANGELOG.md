@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.13] - 2026-12-16
+
+### Changed
+
+- The "Vastzetten op overzicht" button now has a pin icon, the same one as on the pinned card on Overzicht. When pinned, "Losmaken" shows a crossed-out pin.
+
 ## [0.2.12] - 2026-12-15
 
 ### Changed
