@@ -57,7 +57,9 @@
             [attr.aria-pressed]="!!x.pinnedAt"
             (click)="togglePin()"
           >
-            {{ (x.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco }}
+            <app-icon [name]="x.pinnedAt ? 'unpin' : 'pinned'" />{{
+              (x.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco
+            }}
           </button>
         }
       </section>
