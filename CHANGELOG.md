@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.13] - 2026-12-19
+
+### Changed
+
+- The page that shows everything you did with one thought is now called "Verloop" instead of "Spoor", since "spoor" is not a term used in CGT. The link on each Gedachten card says "Bekijk het verloop", and the info sheet and README follow. The install screenshot is retaken.
+
 ## [0.2.12] - 2026-12-15
 
 ### Changed

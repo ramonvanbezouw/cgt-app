@@ -12,17 +12,17 @@ Everything stays on the device, in IndexedDB. There is no server, no account and
   <tr>
     <th>Overzicht</th>
     <th>Gedachten</th>
-    <th>Spoor van een gedachte</th>
+    <th>Verloop van een gedachte</th>
   </tr>
   <tr>
     <td><img src="public/screenshots/overzicht.webp" alt="Overzicht in light mode: helpful thought, last 7 days with a petal per record, and a 'Verder met' card" width="200"></td>
     <td><img src="public/screenshots/gedachten.webp" alt="Gedachten in light mode: search, situation and behaviour filters, and one card per thought with its belief percentage" width="200"></td>
-    <td><img src="public/screenshots/spoor.webp" alt="Spoor in light mode: a thought's 5G-schema, challenge and experiment cards with belief going from 80% to 20%" width="200"></td>
+    <td><img src="public/screenshots/verloop.webp" alt="Verloop in light mode: a thought's 5G-schema, challenge and experiment cards with belief going from 80% to 20%" width="200"></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/overzicht-dark.webp" alt="Overzicht in dark mode" width="200"></td>
     <td><img src="docs/screenshots/gedachten-dark.webp" alt="Gedachten in dark mode" width="200"></td>
-    <td><img src="docs/screenshots/spoor-dark.webp" alt="Spoor in dark mode" width="200"></td>
+    <td><img src="docs/screenshots/verloop-dark.webp" alt="Verloop in dark mode" width="200"></td>
   </tr>
 </table>
 
@@ -36,7 +36,7 @@ Four tabs: **Overzicht**, **Dagboek**, **Gedachten** and **Cirkel**. A "Need hel
 - **5G-schema** (thought record): one step per screen for a new record, all five on one page when editing. Drafts save automatically. Quick notes hold only the situation and feelings, to finish later.
 - **Uitdagen** (challenging a thought): helpful thoughts and a re-rating of belief and feelings. Re-rating sliders start at the earlier scores.
 - **Gedragsexperiment** (behavioural experiment): prediction, plan and outcome, nested under the challenge it tests.
-- **Gedachten** (thoughts): one card per thought, opening its **Spoor** (trail): 5G → Uitdagen → Experiment → Uitkomst, with the belief percentage at each step.
+- **Gedachten** (thoughts): one card per thought, opening its **Verloop** (course): 5G → Uitdagen → Experiment → Uitkomst, with the belief percentage at each step.
 - **Dagboek** (mood diary) and a day view.
 - **Cirkel** (circle of influence), linked both ways with the thought record it came from.
 - **Session overview**: a summary of a chosen period to take to a therapy session.

@@ -5,7 +5,7 @@ import { TrailData, Tools, allTrails } from './trail-model';
 
 /**
  * The trails of all thoughts, worked out once from the store and shared by the screens that
- * show them (Overzicht's "Verder met", the Gedachten list, a thought's Spoor).
+ * show them (Overzicht's "Verder met", the Gedachten list, a thought's Verloop).
  */
 @Injectable({ providedIn: 'root' })
 export class TrailsService {
