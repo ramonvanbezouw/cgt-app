@@ -14,6 +14,7 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 ### Changed
 
 - Page headers stay at the top while the page scrolls, on every screen: the title, back or close button, info button and, in the step-by-step screens, the step count and progress bar. A thin line under the header appears once content scrolls underneath it. The "new version ready" bar now scrolls away with the page, so it never covers the header.
+- In Instellingen, each "Mijn stappen" choice shows its name with the tool icons on a line below it. "+ Kernovertuigingen" no longer runs out of its box on a phone.
 
 ## [0.2.14] - 2026-12-19
 
