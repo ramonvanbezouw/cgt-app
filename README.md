@@ -30,15 +30,15 @@ The light screenshots in `public/screenshots/` double as the install screenshots
 
 ## What's in the app
 
-Four tabs: **Overzicht**, **Dagboek**, **Gedachten** and **Cirkel**. A "Need help?" page is always reachable.
+Four tabs: **Overzicht**, **Gedachten**, **Invloed** and **Stemming**. A "Need help?" page is always reachable.
 
 - **Overzicht** (overview): buttons for a new 5G-schema and a mood entry, a week strip with a mini petal per record (tap a day to open it), and one "Verder met" card for the next step. No counts or backlogs, and the app never draws conclusions for the user.
 - **5G-schema** (thought record): one step per screen for a new record, all five on one page when editing. Drafts save automatically. Quick notes hold only the situation and feelings, to finish later.
 - **Uitdagen** (challenging a thought): helpful thoughts and a re-rating of belief and feelings. Re-rating sliders start at the earlier scores.
 - **Gedragsexperiment** (behavioural experiment): prediction, plan and outcome, nested under the challenge it tests.
 - **Gedachten** (thoughts): one card per thought, opening its **Spoor** (trail): 5G → Uitdagen → Experiment → Uitkomst, with the belief percentage at each step.
-- **Dagboek** (mood diary) and a day view.
-- **Cirkel** (circle of influence), linked both ways with the thought record it came from.
+- **Stemming** (mood diary) and a day view.
+- **Invloed** (circle of influence), linked both ways with the thought record it came from.
 - **Session overview**: a summary of a chosen period to take to a therapy session.
 - **Feelings** are the five basic feelings, 0–10, drawn as leaf-shaped petals sized by area. Before/after shows the earlier scores as a faint petal on top. Every emotion colour is colour-blind checked and paired with its own shape.
 - **Settings**: "Mijn stappen" (which steps to show: record only, plus challenging, or plus experiments), theme, language, pincode with auto-lock, situation and behaviour labels, backup and restore (with undo after import), an opt-in calendar reminder (.ics), install steps for the home screen, update check, and wiping all data.

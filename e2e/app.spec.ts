@@ -339,7 +339,7 @@ test('makes a circle of influence from a record, with a step to tick off', async
   await expect(tick).toHaveAttribute('aria-pressed', 'true');
   await expectAccessible(page);
 
-  await page.getByRole('link', { name: 'Circle', exact: true }).click();
+  await page.getByRole('link', { name: 'Influence', exact: true }).click();
   await expect(page.getByText('1 of 1 steps done')).toBeVisible();
   await expect(page.getByText('from record')).toBeVisible();
   // The circle links back to the record it came from.
@@ -455,7 +455,7 @@ test('scores the mood of today, with an area and a note', async ({ page }) => {
   await expect(page.getByRole('list').getByText(/mood 3$/)).toBeAttached();
 
   // Re-opening the day starts at the earlier score.
-  await page.getByRole('link', { name: 'Diary', exact: true }).click();
+  await page.getByRole('link', { name: 'Mood', exact: true }).click();
   await expect(page.getByRole('slider', { name: /How is your mood/ })).toHaveValue('3');
   await page.getByRole('button', { name: 'work', exact: true }).last().click();
   await expectAccessible(page);
@@ -1027,7 +1027,7 @@ test('starts a positive data log from a core belief, writes in it and closes it'
 
   // The Spoor shows the log as a step, without percentages; the overview shows it quietly.
   await page.goto('./#/thoughts/e1/t1');
-  const step = page.getByRole('region', { name: 'Log' });
+  const step = page.getByRole('region', { name: 'Positive log' });
   await expect(step.getByText('I am okay in many ways')).toBeVisible();
   await expect(step.getByText('%')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Start a log' })).toHaveCount(0);
