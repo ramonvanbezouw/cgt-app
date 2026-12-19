@@ -48,7 +48,7 @@ export class ArrowDetail {
 
   readonly id = input.required<string>();
   protected readonly a = computed(() => this.store.getArrow(this.id()));
-  /** Back to the thought's Spoor while its record still exists. */
+  /** Back to the thought's Verloop while its record still exists. */
   protected readonly backLink = computed(() => {
     const a = this.a();
     return a && this.store.get(a.entryId) ? ['/thoughts', a.entryId, a.thoughtId] : ['/thoughts'];

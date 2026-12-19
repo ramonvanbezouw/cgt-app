@@ -23,9 +23,9 @@
     "home": "Overzicht",
     "fiveG": "5G",
     "challenge": "Uitdagen",
-    "circle": "Cirkel",
+    "circle": "Invloed",
     "settings": "Instellingen",
-    "diary": "Dagboek",
+    "diary": "Stemming",
     "thoughts": "Gedachten"
   },
   "emotions": {
@@ -303,7 +303,7 @@
         "situation": "Gebeurtenis"
       },
       "questions": {
-        "title": "Vragen",
+        "title": "Uitdaagvragen",
         "hint": "Kies de 2 of 3 vragen die het best bij deze gedachte passen, en beantwoord ze.",
         "help": "Niet elke vraag past bij elke gedachte. Kies de vragen waar je over gaat nadenken. Korte antwoorden zijn prima.",
         "chosen": "{{count}} gekozen",
@@ -322,9 +322,9 @@
         "placeholder": "Bijvoorbeeld: één verzet overleg zegt niets over mijn werk"
       },
       "rerate": {
-        "title": "Opnieuw scoren",
+        "title": "Opnieuw inschatten",
         "hint": "Hoe kijk je er nu naar?",
-        "help": "Scoor hoe je je nu voelt, niet hoe je denkt dat het zou moeten. Een kleine verandering is ook een verandering.",
+        "help": "Ga af op hoe het nu voelt, niet op hoe je denkt dat het zou moeten. Een kleine verandering is ook een verandering.",
         "oldBelief": "Hoe sterk geloof je de oorspronkelijke gedachte nu?",
         "helpfulBelief": "Hoe sterk geloof je de helpende gedachte?",
         "feelings": "Hoe sterk zijn je gevoelens nu?",
@@ -401,7 +401,7 @@
         "example": "Ik ben een loser."
       },
       "personalising": {
-        "name": "Persoonlijk betrekken",
+        "name": "Op jezelf betrekken",
         "desc": "Denken dat iets door jou komt, terwijl er meer meespeelt.",
         "example": "Hij is chagrijnig, dat ligt vast aan mij."
       },
@@ -411,7 +411,7 @@
         "example": "Dat compliment meende ze niet echt."
       },
       "mentalFilter": {
-        "name": "Mentaal filter",
+        "name": "Negatief filter",
         "desc": "Alleen de negatieve details zien.",
         "example": "Ik onthoud alleen die ene kritische opmerking."
       }
@@ -581,7 +581,7 @@
         "hint": "Wat ga je precies doen, en wanneer en waar?",
         "help": "Veiligheidsgedrag is iets wat je doet om je minder onzeker te voelen, zoals oogcontact vermijden of alles van tevoren uitschrijven. Laat je het weg, dan zie je beter of je voorspelling klopt.",
         "placeholder": "Bijv. Donderdag in het teamoverleg breng ik één idee in",
-        "extras": "Extra",
+        "extras": "Voorbereiding",
         "safetyPlaceholder": "Bijv. Ik lees het niet voor van papier",
         "obstaclesPlaceholder": "Bijv. Als het overleg uitvalt, doe ik het maandag",
         "alternativePlaceholder": "Bijv. Ze reageren gewoon, misschien met een vraag"
@@ -599,7 +599,7 @@
         "placeholder": "Bijv. Mensen reageren minder negatief dan ik verwacht"
       },
       "rerate": {
-        "title": "Opnieuw scoren",
+        "title": "Opnieuw inschatten",
         "hint": "Hoe kijk je na het experiment naar de gedachte? Ook een kleine verandering telt.",
         "help": "De schuif begint bij je score van voor het experiment. Verandert er niets, dan is dat ook goed om te weten."
       }
@@ -650,9 +650,9 @@
     "notInBackup": "Ze zitten niet in een back-up."
   },
   "trail": {
-    "title": "Spoor",
+    "title": "Verloop",
     "listTitle": "Uitgedaagde gedachten",
-    "open": "Bekijk het spoor",
+    "open": "Bekijk het verloop",
     "steps": {
       "fiveG": "5G-schema",
       "challenge": "Uitdagen",
@@ -671,7 +671,7 @@
     "stepOpen": "nog niet",
     "challengeHint": "Nog niet uitgedaagd",
     "challengeIt": "Daag deze gedachte uit",
-    "missing": "Dit spoor bestaat niet meer.",
+    "missing": "Dit verloop bestaat niet meer.",
     "arrowStart": "Kijk wat eronder zit",
     "layers": "{{count}} lagen",
     "layersOne": "1 laag",
@@ -707,7 +707,7 @@
     "isCore": "Dit is de kern",
     "underneath": "Wat eronder zit",
     "core": {
-      "step": "De kern",
+      "step": "Kernovertuiging",
       "hint": "Dit is wat je als laatste opschreef. Je kunt het nog in je eigen woorden zetten.",
       "help": "Zo'n diepe overtuiging is vaak al oud. Hij voelt meestal heel waar, ook als er veel tegen te zeggen is. Hoe sterk je hem gelooft, kan langzaam veranderen. Dat hoeft niet nu.",
       "belief": "Hoeveel geloof je dit nu?",
@@ -722,8 +722,8 @@
     "missing": "Deze pijltjestechniek bestaat niet meer."
   },
   "log": {
-    "title": "Logboek",
-    "since": "Logboek · sinds {{date}}",
+    "title": "Positief logboek",
+    "since": "Positief logboek · sinds {{date}}",
     "insteadOf": "In plaats van:",
     "start": "Begin een logboek",
     "open": "Naar het logboek",
@@ -804,9 +804,9 @@
     },
     "trail": {
       "title": "Je gedachten",
-      "what": "Elke kaart is één gedachte uit een 5G-schema, met alles wat je daarna met die gedachte deed. Samen heet dat het spoor.",
+      "what": "Elke kaart is één gedachte uit een 5G-schema, met alles wat je daarna met die gedachte deed. Samen heet dat het verloop.",
       "why": "CGT gaat in stappen die op elkaar voortbouwen: eerst je gedachten opmerken, dan ze van verschillende kanten bekijken, dan ze in het echt testen. Soms ga je dieper, naar de overtuiging eronder. Elke stap is oefenen; je hoeft niet alles te doen, en niet alles meteen.",
-      "how": "Open een kaart om het spoor te zien, van schema tot uitkomst. Welke stappen je ziet, kies je in Instellingen bij Mijn stappen. Heb je een behandelaar, dan kunnen jullie samen kiezen welke stap nu past."
+      "how": "Open een kaart om het verloop te zien, van schema tot uitkomst. Welke stappen je ziet, kies je in Instellingen bij Mijn stappen. Heb je een behandelaar, dan kunnen jullie samen kiezen welke stap nu past."
     },
     "fiveG": {
       "title": "Het 5G-schema",
@@ -818,7 +818,7 @@
       "title": "Een gedachte uitdagen",
       "what": "Je bekijkt één gedachte van verschillende kanten, als een onderzoeker, en zoekt een gedachte die beter bij alle feiten past.",
       "why": "Gedachten zijn geen feiten, maar op het moment zelf voelen ze wel zo. Door jezelf vragen te stellen en denkfouten te herkennen, ga je een gedachte toetsen in plaats van hem aan te nemen. Het doel is niet positief denken, maar realistisch en milder denken.",
-      "how": "Kies een paar vragen, kijk welke denkfouten je herkent en schrijf een helpende gedachte op die je echt een beetje gelooft. Scoor daarna opnieuw. Vaak zegt je verstand al iets anders dan je gevoel; dat is normaal. Het gevoel volgt meestal later, door te blijven oefenen."
+      "how": "Kies een paar vragen, kijk welke denkfouten je herkent en schrijf een helpende gedachte op die je echt een beetje gelooft. Schat daarna opnieuw in hoe sterk je de gedachten gelooft. Vaak zegt je verstand al iets anders dan je gevoel; dat is normaal. Het gevoel volgt meestal later, door te blijven oefenen."
     },
     "experiment": {
       "title": "Een gedragsexperiment",

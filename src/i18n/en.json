@@ -23,9 +23,9 @@
     "home": "Overview",
     "fiveG": "Records",
     "challenge": "Challenge",
-    "circle": "Circle",
+    "circle": "Influence",
     "settings": "Settings",
-    "diary": "Diary",
+    "diary": "Mood",
     "thoughts": "Thoughts"
   },
   "emotions": {
@@ -303,7 +303,7 @@
         "situation": "Situation"
       },
       "questions": {
-        "title": "Questions",
+        "title": "Challenge questions",
         "hint": "Choose the 2 or 3 questions that fit this thought best, and answer them.",
         "help": "Not every question fits every thought. Pick the ones that make you think. Short answers are fine.",
         "chosen": "{{count}} chosen",
@@ -581,7 +581,7 @@
         "hint": "What exactly will you do, and when and where?",
         "help": "Safety behaviour is something you do to feel less unsure, like avoiding eye contact or writing everything out in advance. Leaving it out shows better whether your prediction holds.",
         "placeholder": "E.g. On Thursday in the team meeting I'll suggest one idea",
-        "extras": "Extra",
+        "extras": "Preparation",
         "safetyPlaceholder": "E.g. I won't read it from paper",
         "obstaclesPlaceholder": "E.g. If the meeting is cancelled, I'll do it on Monday",
         "alternativePlaceholder": "E.g. They just respond, maybe with a question"
@@ -707,7 +707,7 @@
     "isCore": "This is the core",
     "underneath": "What lies underneath",
     "core": {
-      "step": "The core",
+      "step": "Core belief",
       "hint": "This is what you wrote last. You can still put it in your own words.",
       "help": "A deep belief like this is often old. It usually feels very true, even when there's a lot to say against it. How strongly you believe it can change slowly. That doesn't have to happen now.",
       "belief": "How much do you believe this now?",
@@ -722,8 +722,8 @@
     "missing": "This downward arrow no longer exists."
   },
   "log": {
-    "title": "Log",
-    "since": "Log · since {{date}}",
+    "title": "Positive log",
+    "since": "Positive log · since {{date}}",
     "insteadOf": "Instead of:",
     "start": "Start a log",
     "open": "Open the log",
