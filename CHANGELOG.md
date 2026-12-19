@@ -14,7 +14,6 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 ### Changed
 
 - The "Vastzetten op overzicht" button now has a pin icon, the same one as on the pinned card on Overzicht. When pinned, "Losmaken" shows a crossed-out pin.
-- The back arrow on the uitdagen and experiment pages now returns to the Spoor of that thought (or to Gedachten when there is none), so the separate "Bekijk het spoor" button is gone.
 
 ## [0.2.12] - 2026-12-15
 

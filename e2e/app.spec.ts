@@ -243,14 +243,6 @@ test('challenges a thought and pins the helpful thought', async ({ page }) => {
   await expect(continueCard.getByText('Next: Experiment')).toBeVisible();
   await expectAccessible(page);
 
-  // The pinned card opens the challenge; back from there leads to the thought's trail.
-  await page.getByRole('link', { name: /I am prepared and can handle a mistake/ }).click();
-  await expect(page.getByRole('button', { name: 'Unpin' })).toBeVisible();
-  await page.getByRole('link', { name: 'Back' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Everyone will see I am incompetent', level: 1 }),
-  ).toBeVisible();
-
   // The original scores are now locked.
   await page.getByRole('link', { name: 'Thoughts', exact: true }).click();
   await page.getByRole('link', { name: 'Trail: Everyone will see I am incompetent' }).click();

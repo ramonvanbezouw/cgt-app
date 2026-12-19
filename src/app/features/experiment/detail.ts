@@ -67,13 +67,6 @@ export class ExperimentDetail {
     const x = this.x();
     return x?.challengeId ? this.store.getChallenge(x.challengeId) : undefined;
   });
-  /** Back leads to the Spoor of the thought this experiment tests, when it has one. */
-  protected readonly back = computed(() => {
-    const x = this.x();
-    if (x?.challengeId && this.challenge()) return ['/challenge', x.challengeId, 'trail'];
-    if (x?.entryId && x.thoughtId) return ['/thoughts', x.entryId, x.thoughtId];
-    return ['/thoughts'];
-  });
   protected readonly created = computed(() => {
     const x = this.x();
     return x ? formatDateTime(x.createdAt, this.settings.language()) : '';

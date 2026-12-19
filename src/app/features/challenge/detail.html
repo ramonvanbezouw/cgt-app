@@ -1,6 +1,6 @@
 <div class="page">
   <div class="page-head">
-    <a [routerLink]="back()" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
+    <a routerLink="/thoughts" class="icon-btn" [attr.aria-label]="'common.back' | transloco"
       ><app-icon name="back"
     /></a>
     <h1 tabindex="-1">{{ 'challenge.summary.title' | transloco }}</h1>
@@ -36,6 +36,9 @@
               (c.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco
             }}
           </button>
+          <a class="btn" [routerLink]="['/challenge', c.id, 'trail']"
+            ><app-icon name="trail" />{{ 'trail.open' | transloco }}</a
+          >
         </div>
       }
     </section>
