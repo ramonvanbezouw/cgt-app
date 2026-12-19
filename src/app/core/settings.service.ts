@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
-import { DEFAULT_SETTINGS, Language, PHASES, Phase, Settings } from './models';
+import { DEFAULT_SETTINGS, Language, PHASES, Phase, Settings, ThemePreference } from './models';
 import { idbGet, idbPut } from './storage/idb';
 
 @Injectable({ providedIn: 'root' })
@@ -7,7 +7,8 @@ export class SettingsService {
   private readonly doc = inject(DOCUMENT);
   private readonly _settings = signal<Settings>({ ...DEFAULT_SETTINGS });
   private readonly systemDark = signal(false);
-  private loaded = false;
+  /** Becomes true once stored settings are read; until then public/theme.js's colours stand. */
+  private readonly loaded = signal(false);
 
   readonly settings = this._settings.asReadonly();
   readonly language = computed<Language>(() => this._settings().language ?? detectLanguage());
@@ -32,8 +33,11 @@ export class SettingsService {
     }
     effect(() => {
       const root = this.doc.documentElement;
-      root.dataset['theme'] = this.effectiveTheme();
       root.lang = this.language();
+      // Until stored settings are read, keep the colours public/theme.js picked from its mirror,
+      // so an explicit choice doesn't flip to the system's for a moment.
+      if (!this.loaded()) return;
+      root.dataset['theme'] = this.effectiveTheme();
       const meta = this.doc.querySelector('meta[name="theme-color"]');
       meta?.setAttribute('content', this.effectiveTheme() === 'dark' ? '#14181A' : '#F4F5F2');
     });
@@ -47,12 +51,15 @@ export class SettingsService {
   async load(): Promise<void> {
     const stored = await idbGet<Partial<Settings>>('kv', 'settings');
     this._settings.set({ ...DEFAULT_SETTINGS, ...stored });
-    this.loaded = true;
+    this.loaded.set(true);
+    rememberTheme(this._settings().theme);
   }
 
   async update(patch: Partial<Settings>): Promise<void> {
     this._settings.update((s) => ({ ...s, ...patch }));
-    if (this.loaded) await idbPut('kv', 'settings', this._settings());
+    if (!this.loaded()) return;
+    if (patch.theme) rememberTheme(patch.theme);
+    await idbPut('kv', 'settings', this._settings());
   }
 
   markIntroSeen(tool: string): Promise<void> {
@@ -61,7 +68,20 @@ export class SettingsService {
 
   async reset(): Promise<void> {
     this._settings.set({ ...DEFAULT_SETTINGS });
+    rememberTheme(DEFAULT_SETTINGS.theme);
     await idbPut('kv', 'settings', this._settings());
+  }
+}
+
+/** Key public/theme.js reads to colour the page before the app starts. Only the theme, nothing personal. */
+export const THEME_KEY = 'cogito-theme';
+
+function rememberTheme(theme: ThemePreference): void {
+  try {
+    if (theme === 'auto') localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Storage blocked: the page just follows the system colours until the app starts.
   }
 }
 

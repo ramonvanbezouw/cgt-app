@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.15] - 2026-12-19
+
+### Fixed
+
+- Opening the installed app no longer flashes white before the app appears. The page now gets its light or dark colours before anything else loads, also when you picked light or dark yourself in Instellingen (that choice is kept in the browser next to the app's data, nothing else).
+- The Android start screen is now plain teal with only the white flower, instead of a teal tile on a dark background. Android always shows this screen while the app starts; this makes the tile blend in. Android picks up the change the next time it refreshes the installed app (can take a day), or right away after reinstalling.
+
 ## [0.2.14] - 2026-12-19
 
 ### Changed
