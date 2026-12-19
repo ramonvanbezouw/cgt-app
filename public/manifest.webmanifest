@@ -12,7 +12,7 @@
   "screenshots": [
     { "src": "screenshots/overzicht.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Overzicht" },
     { "src": "screenshots/gedachten.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Gedachten" },
-    { "src": "screenshots/spoor.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Spoor van een gedachte" }
+    { "src": "screenshots/verloop.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Verloop van een gedachte" }
   ],
   "icons": [
     { "src": "icons/icon-72x72.png", "sizes": "72x72", "type": "image/png", "purpose": "any" },

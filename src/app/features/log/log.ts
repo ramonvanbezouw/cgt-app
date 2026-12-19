@@ -59,7 +59,7 @@ export class LogPage {
   protected readonly earlier = computed(() =>
     this.store.logs().filter((l) => l.closedAt && l.id !== this.id()),
   );
-  /** Back to where it started: the Spoor of its first thought, while that still exists. */
+  /** Back to where it started: the Verloop of its first thought, while that still exists. */
   protected readonly backLink = computed(() => {
     const a = this.arrows()[0];
     return a ? ['/thoughts', a.entryId, a.thoughtId] : ['/thoughts'];

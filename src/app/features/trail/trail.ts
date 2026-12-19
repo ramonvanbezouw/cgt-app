@@ -13,7 +13,7 @@ import { ToolInfo } from '../../shared/tool-info';
 import { TrailsService } from './trails.service';
 
 /**
- * The trail (spoor) of one thought, top to bottom: the 5G record it came from, the challenge,
+ * The trail (verloop) of one thought, top to bottom: the 5G record it came from, the challenge,
  * then each experiment with its outcome. The next step starts from here. Cards stay neutral; only the feelings carry
  * colour. It shows what happened and draws no conclusions.
  */

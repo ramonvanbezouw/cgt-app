@@ -228,7 +228,7 @@ export class ThoughtsFields {
 
   /**
    * Removing a written thought is confirmed. When work hangs off it, the user hears that the
-   * work stays (on the thought's Spoor); an empty, just-added thought goes without asking.
+   * work stays (on the thought's Verloop); an empty, just-added thought goes without asking.
    */
   protected async remove(id: string): Promise<void> {
     const e = this.entry();

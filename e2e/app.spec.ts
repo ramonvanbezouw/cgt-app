@@ -1025,7 +1025,7 @@ test('starts a positive data log from a core belief, writes in it and closes it'
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Rated again: old 85%, new 35%')).toBeVisible();
 
-  // The Spoor shows the log as a step, without percentages; the overview shows it quietly.
+  // The Verloop shows the log as a step, without percentages; the overview shows it quietly.
   await page.goto('./#/thoughts/e1/t1');
   const step = page.getByRole('region', { name: 'Positive log' });
   await expect(step.getByText('I am okay in many ways')).toBeVisible();

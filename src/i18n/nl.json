@@ -650,9 +650,9 @@
     "notInBackup": "Ze zitten niet in een back-up."
   },
   "trail": {
-    "title": "Spoor",
+    "title": "Verloop",
     "listTitle": "Uitgedaagde gedachten",
-    "open": "Bekijk het spoor",
+    "open": "Bekijk het verloop",
     "steps": {
       "fiveG": "5G-schema",
       "challenge": "Uitdagen",
@@ -671,7 +671,7 @@
     "stepOpen": "nog niet",
     "challengeHint": "Nog niet uitgedaagd",
     "challengeIt": "Daag deze gedachte uit",
-    "missing": "Dit spoor bestaat niet meer.",
+    "missing": "Dit verloop bestaat niet meer.",
     "arrowStart": "Kijk wat eronder zit",
     "layers": "{{count}} lagen",
     "layersOne": "1 laag",
@@ -804,9 +804,9 @@
     },
     "trail": {
       "title": "Je gedachten",
-      "what": "Elke kaart is één gedachte uit een 5G-schema, met alles wat je daarna met die gedachte deed. Samen heet dat het spoor.",
+      "what": "Elke kaart is één gedachte uit een 5G-schema, met alles wat je daarna met die gedachte deed. Samen heet dat het verloop.",
       "why": "CGT gaat in stappen die op elkaar voortbouwen: eerst je gedachten opmerken, dan ze van verschillende kanten bekijken, dan ze in het echt testen. Soms ga je dieper, naar de overtuiging eronder. Elke stap is oefenen; je hoeft niet alles te doen, en niet alles meteen.",
-      "how": "Open een kaart om het spoor te zien, van schema tot uitkomst. Welke stappen je ziet, kies je in Instellingen bij Mijn stappen. Heb je een behandelaar, dan kunnen jullie samen kiezen welke stap nu past."
+      "how": "Open een kaart om het verloop te zien, van schema tot uitkomst. Welke stappen je ziet, kies je in Instellingen bij Mijn stappen. Heb je een behandelaar, dan kunnen jullie samen kiezen welke stap nu past."
     },
     "fiveG": {
       "title": "Het 5G-schema",
