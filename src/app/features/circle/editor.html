@@ -16,9 +16,9 @@
         }
       </span>
       <app-tool-info tool="circle" icon="circle" [firstUse]="intro.show()" (seen)="intro.close()" />
-    </div>
-    <div class="progress" aria-hidden="true">
-      <span [style.width.%]="stage() === 'place' ? 50 : 100"></span>
+      <div class="progress" aria-hidden="true">
+        <span [style.width.%]="stage() === 'place' ? 50 : 100"></span>
+      </div>
     </div>
 
     @if (stage() === 'place') {
