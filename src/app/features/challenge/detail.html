@@ -32,7 +32,9 @@
             [attr.aria-pressed]="!!c.pinnedAt"
             (click)="togglePin()"
           >
-            {{ (c.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco }}
+            <app-icon [name]="c.pinnedAt ? 'unpin' : 'pinned'" />{{
+              (c.pinnedAt ? 'challenge.unpin' : 'challenge.pin') | transloco
+            }}
           </button>
           <a class="btn" [routerLink]="['/challenge', c.id, 'trail']"
             ><app-icon name="trail" />{{ 'trail.open' | transloco }}</a

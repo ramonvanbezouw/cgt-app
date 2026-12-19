@@ -14,6 +14,8 @@ the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 ### Changed
 
 - Terms checked from a Dutch CGT therapist's point of view. The bottom tabs "Dagboek" and "Cirkel" are now "Stemming" and "Invloed" (same icons; the pages keep "Stemmingsdagboek" and "Cirkel van invloed" as titles). Re-rating in uitdagen and the experiment is now "Opnieuw inschatten", like in the positief logboek. The logboek's titles say "Positief logboek". The last pijltjestechniek step is titled "Kernovertuiging" (the button "Dit is de kern" stays). In uitdagen the questions step is "Uitdaagvragen", the denkfouten "Persoonlijk betrekken" and "Mentaal filter" are "Op jezelf betrekken" and "Negatief filter", and the experiment plan's "Extra" heading is "Voorbereiding".
+- The page that shows everything you did with one thought is now called "Verloop" instead of "Spoor", since "spoor" is not a term used in CGT. The link on each Gedachten card says "Bekijk het verloop", and the info sheet and README follow. The install screenshot is retaken.
+- The "Vastzetten op overzicht" button now has a pin icon, the same one as on the pinned card on Overzicht. When pinned, "Losmaken" shows a crossed-out pin.
 
 ## [0.2.12] - 2026-12-15
 
