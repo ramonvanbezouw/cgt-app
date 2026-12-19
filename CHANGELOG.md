@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json`
 and adds a section here; CI checks both. After a merge to `main` deploys, CI tags
 the commit `vX.Y.Z` and publishes a GitHub release with these notes.
 
+## [0.2.16] - 2026-12-19
+
+### Changed
+
+- Page headers stay at the top while the page scrolls, on every screen: the title, back or close button, info button and, in the step-by-step screens, the step count and progress bar. A thin line under the header appears once content scrolls underneath it. The "new version ready" bar now scrolls away with the page, so it never covers the header.
+- In Instellingen, each "Mijn stappen" choice shows its name with the tool icons on a line below it. "+ Kernovertuigingen" no longer runs out of its box on a phone.
+
 ## [0.2.15] - 2026-12-19
 
 ### Fixed

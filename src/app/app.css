@@ -15,10 +15,8 @@ main:focus {
   top: 0.5rem;
 }
 
+/* Scrolls away with the page, so it never covers the page header that stays at the top. */
 .update {
-  position: sticky;
-  top: 0;
-  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;

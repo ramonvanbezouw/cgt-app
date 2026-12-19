@@ -13,9 +13,9 @@
         'fiveG.stepOf' | transloco: { step: nav.index() + 1, total: nav.total() }
       }}</span>
       <app-tool-info tool="fiveG" icon="fiveG" [firstUse]="intro.show()" (seen)="intro.close()" />
-    </div>
-    <div class="progress" aria-hidden="true">
-      <span [style.width.%]="((nav.index() + 1) / nav.total()) * 100"></span>
+      <div class="progress" aria-hidden="true">
+        <span [style.width.%]="((nav.index() + 1) / nav.total()) * 100"></span>
+      </div>
     </div>
 
     <div class="row head">
