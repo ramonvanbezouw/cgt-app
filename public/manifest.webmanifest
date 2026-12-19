@@ -7,8 +7,8 @@
   "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "scope": "./",
   "start_url": "./",
-  "background_color": "#14181A",
-  "theme_color": "#14181A",
+  "background_color": "#3D7A80",
+  "theme_color": "#3D7A80",
   "screenshots": [
     { "src": "screenshots/overzicht.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Overzicht" },
     { "src": "screenshots/gedachten.webp", "sizes": "1080x2400", "type": "image/webp", "form_factor": "narrow", "label": "Gedachten" },

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Phase } from './models';
-import { SettingsService } from './settings.service';
+import { SettingsService, THEME_KEY } from './settings.service';
 
 describe('SettingsService phase', () => {
   it('each phase switches on its own step and the ones before it', async () => {
@@ -15,5 +15,27 @@ describe('SettingsService phase', () => {
     expect(await flags('core')).toEqual([true, true, true]);
     // Missing means everything.
     expect(await flags(undefined)).toEqual([true, true, true]);
+  });
+});
+
+describe('SettingsService theme', () => {
+  afterEach(() => localStorage.removeItem(THEME_KEY));
+
+  it('mirrors an explicit theme for the pre-start script, and forgets it for auto', async () => {
+    const s = TestBed.inject(SettingsService);
+    await s.load();
+    await s.update({ theme: 'dark' });
+    TestBed.tick();
+    expect(localStorage.getItem(THEME_KEY)).toBe('dark');
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    await s.update({ theme: 'auto' });
+    expect(localStorage.getItem(THEME_KEY)).toBeNull();
+  });
+
+  it('leaves the pre-start colours alone until stored settings are read', () => {
+    document.documentElement.dataset['theme'] = 'dark';
+    TestBed.inject(SettingsService);
+    TestBed.tick();
+    expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 });
